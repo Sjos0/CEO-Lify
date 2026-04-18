@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player profile and personal wealth",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "personalCash": { "type": "number" },
+        "totalNetWorth": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["uid", "email", "personalCash", "totalNetWorth", "createdAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Player's company",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "businessCategory": { "type": "string" },
+        "companyCash": { "type": "number" },
+        "storageCapacity": { "type": "number" },
+        "showroomCapacity": { "type": "number" },
+        "level": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["ownerId", "name", "type", "businessCategory", "companyCash", "storageCapacity", "showroomCapacity", "level", "createdAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Item in company inventory",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "itemId": { "type": "string" },
+        "name": { "type": "string" },
+        "quantity": { "type": "number" },
+        "location": { "type": "string", "enum": ["stock", "showroom"] },
+        "costPrice": { "type": "number" },
+        "sellPrice": { "type": "number" },
+        "qualityStars": { "type": "number" }
+      },
+      "required": ["companyId", "ownerId", "itemId", "name", "quantity", "location", "costPrice", "sellPrice", "qualityStars"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Company employee",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "salary": { "type": "number" },
+        "skills": {
+          "type": "object",
+          "properties": {
+            "comms": { "type": "number" },
+            "exp": { "type": "number" },
+            "team": { "type": "number" }
+          }
+        },
+        "rating": { "type": "number" }
+      },
+      "required": ["companyId", "ownerId", "name", "role", "salary", "skills", "rating"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Log of events for a company",
+      "type": "object",
+      "properties": {
+        "companyId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["sale", "expense", "alert", "system"] },
+        "value": { "type": "number" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["companyId", "ownerId", "message", "type", "value", "timestamp"]
+    },
+    "Email": {
+      "title": "Email",
+      "description": "An email message sent to the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "sender": { "type": "string" },
+        "subject": { "type": "string" },
+        "content": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "hasAttachment": { "type": "boolean" },
+        "attachmentType": { "type": "string", "enum": ["cash"] },
+        "attachmentValue": { "type": "number" },
+        "isClaimed": { "type": "boolean" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["ownerId", "sender", "subject", "content", "isRead", "hasAttachment", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles"
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Companies"
+    },
+    "/inventory/{inventoryId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Inventory items"
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employees"
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Activity logs"
+    },
+    "/emails/{emailId}": {
+      "schema": { "$ref": "#/entities/Email" },
+      "description": "Emails"
+    }
+  }
+}

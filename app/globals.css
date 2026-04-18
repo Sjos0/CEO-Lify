@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --color-brand-500: #9C27B0;
+  --color-brand-600: #7B1FA2;
+  --color-bg-light: #F3F4F6;
+  --color-bg-dark: #1A1B2E;
+  --color-success: #4CAF50;
+  --color-warning: #FF9800;
+  --color-danger: #F44336;
+  --color-star: #FFB400;
+  --font-jersey: var(--font-jersey);
+  --font-sans: var(--font-jersey);
+
+  /* Aumentar apenas as letras para compensar a escala da Pixel Font, sem quebrar os rems (margens) do layout */
+  --text-xs: 0.85rem;
+  --text-sm: 1.1rem;
+  --text-base: 1.25rem;
+  --text-lg: 1.4rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 1.8rem;
+  --text-3xl: 2.2rem;
+  --text-4xl: 2.8rem;
+}
+
+body {
+  background-color: var(--color-bg-dark);
+  color: #111827;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+}
+
+/* Remove tap highlight on mobile and default focus outline */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+*:focus {
+  outline: none;
+}
+
+/* Mobile container simulation */
+.mobile-container {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: var(--color-bg-light);
+  position: relative;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  overflow-x: hidden;
+}
+
+/* Animations */
+@keyframes float-up-fade {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-80px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: float-up-fade 2s ease-out forwards;
+}

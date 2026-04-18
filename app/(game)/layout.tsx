@@ -1,0 +1,68 @@
+'use client';
+
+import { useAuth } from '@/hooks/useAuth';
+import { useTurns } from '@/hooks/useTurns';
+import { useRouter, usePathname } from 'next/navigation';
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { Home, User, Briefcase, Bell, Menu } from 'lucide-react';
+
+import DeveloperMode from '@/components/DeveloperMode';
+
+export default function GameLayout({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  useTurns();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+
+  if (loading || !user) {
+    return <div className="flex items-center justify-center min-h-screen bg-bg-dark text-white">Carregando...</div>;
+  }
+
+  const navItems = [
+    { name: 'Início', href: '/dashboard', icon: Home },
+    { name: 'CEO', href: '/ceo', icon: User },
+    { name: 'Negócios', href: '/empresa', icon: Briefcase },
+    { name: 'Alertas', href: '/logs', icon: Bell },
+    { name: 'Menu', href: '/menu', icon: Menu },
+  ];
+
+  // Hide nav on mode selection
+  const isSelecionarModo = pathname === '/selecionar-modo';
+  const hideNav = true; // Temporariamente oculto a pedido do usuário em todas as telas Game
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <main className="flex-1">
+        {children}
+      </main>
+
+      {!hideNav && (
+        <nav className="fixed bottom-0 w-full max-w-[480px] bg-white border-t border-gray-200 flex justify-around items-center h-16 px-2 z-50">
+          {navItems.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link 
+                key={item.name} 
+                href={item.href}
+                className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${isActive ? 'text-[#9C27B0]' : 'text-gray-500 hover:text-gray-900'}`}
+              >
+                <Icon size={24} />
+                <span className="text-[10px] font-medium">{item.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      <DeveloperMode />
+    </div>
+  );
+}

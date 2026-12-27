@@ -3,19 +3,17 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { ensureProfile } from '@/lib/newGame';
 
 export default function Home() {
   const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading) {
-      if (user) {
-        router.push('/selecionar-modo');
-      } else {
-        router.push('/login');
-      }
-    }
+    if (loading || !user) return;
+    ensureProfile(user.uid)
+      .then((p: any) => router.replace(p.firstName && p.lastName ? '/selecionar-modo' : '/completar-perfil'))
+      .catch(console.error);
   }, [user, loading, router]);
 
   return (

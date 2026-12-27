@@ -10,14 +10,13 @@ export function getCurrentRound(ignoreOverride = false): number {
     }
   }
 
-  // Data base para a Rodada 0. 
-  // Configurado para iniciar em 15 de Abril de 2026.
-  const START_DATE = new Date('2026-04-15T00:00:00-03:00').getTime();
-  const now = Date.now();
-  
-  const diff = now - START_DATE;
-  const daysPassed = Math.floor(diff / (1000 * 60 * 60 * 24));
-  
-  // A rodada nunca pode ser menor que 0
-  return Math.max(0, daysPassed);
+  // A temporada começa no dia em que o jogo é criado: Rodada 1, depois +1 por dia.
+  if (typeof window === 'undefined') return 1;
+  const raw = localStorage.getItem('ceolify-db');
+  const createdAt: number | undefined = raw ? JSON.parse(raw).users?.local?.createdAt : undefined;
+  if (!createdAt) return 1;
+
+  const meiaNoite = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+  const daysPassed = Math.round((meiaNoite(Date.now()) - meiaNoite(createdAt)) / 86_400_000);
+  return Math.max(1, daysPassed + 1);
 }

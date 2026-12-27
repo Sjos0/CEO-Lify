@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/lib/localdb';
-import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch, deleteField, updateDoc, addDoc } from '@/lib/localdb';
+import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch, deleteDoc, updateDoc, addDoc } from '@/lib/localdb';
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserProfile, Email } from '@/types';
@@ -241,38 +241,11 @@ export default function DashboardPage() {
         await batch.commit();
       }
 
-      // Reset user profile
-      const userRef = doc(db, 'users', user.uid);
-      await updateDoc(userRef, {
-        firstName: deleteField(),
-        lastName: deleteField(),
-        personalCash: 0,
-        totalNetWorth: 0,
-        startedAtRound: currentRound,
-        lastRoundUpdate: currentRound,
-        history: deleteField(),
-        turns: 50,
-        lastTurnUpdate: Date.now()
-      });
+      // Apaga o perfil: a tela inicial recria tudo, com temporada e rodada em 1
+      await deleteDoc(doc(db, 'users', user.uid));
+      localStorage.removeItem('devRoundOverride');
 
-      // Re-create the first lore email
-      const emailsRef = collection(db, 'emails');
-      await addDoc(emailsRef, {
-        ownerId: user.uid,
-        sender: 'Pai',
-        subject: 'Bem vindo ao CEO Game',
-        content: 'Filho,\n\nSei que você sempre sonhou em ter seu próprio negócio. A jornada não será fácil, haverá altos e baixos, mas acredito no seu potencial.\n\nEstou te enviando uma pequena ajuda para você dar o primeiro passo. Use com sabedoria.\n\nEstou orgulhoso de você.\n\nCom carinho,\nPai',
-        isRead: false,
-        hasAttachment: true,
-        attachmentType: 'cash',
-        attachmentValue: 50000,
-        isClaimed: false,
-        timestamp: Date.now()
-      });
-
-      setIsSettingsOpen(false);
-      setShowResetConfirm(false);
-      router.push('/completar-perfil');
+      router.push('/');
     } catch (error) {
       console.error('Error resetting game:', error);
       alert('Erro ao resetar o jogo.');

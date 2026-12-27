@@ -32,4 +32,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" CEO-lify.apk --title "CEO-lify $GITHUB_REF_NAME" --notes "APK Android. Sem login, dados no aparelho, backup e restauração pelo seletor de arquivos (Google Drive)."
+        run: gh release create "$GITHUB_REF_NAME" CEO-lify.apk --prerelease --title "CEO-lify $GITHUB_REF_NAME" --notes "APK Android. Sem login, dados no aparelho, backup e restauração pelo seletor de arquivos (Google Drive)."

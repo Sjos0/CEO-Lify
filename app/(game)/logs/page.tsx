@@ -1,8 +1,8 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { collection, query, where, orderBy, limit, onSnapshot } from '@/lib/localdb';
 import { useEffect, useState } from 'react';
 import { ActivityLog } from '@/types';
 

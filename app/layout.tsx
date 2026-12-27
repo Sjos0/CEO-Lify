@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import { Jersey_15 } from 'next/font/google';
 import './globals.css'; // Global styles
 import { AuthProvider } from '@/hooks/useAuth';
+import BackButton from '@/components/BackButton';
 
 const jersey = Jersey_15({
   weight: '400',
@@ -19,6 +20,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="pt-BR" className={jersey.variable}>
       <body suppressHydrationWarning className="font-jersey">
+        <BackButton />
         <AuthProvider>
           <div className="mobile-container">
             {children}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CEO-lify</string>
+    <string name="title_activity_main">CEO-lify</string>
+    <string name="package_name">com.sjos0.ceolify</string>
+    <string name="custom_url_scheme">com.sjos0.ceolify</string>
+</resources>

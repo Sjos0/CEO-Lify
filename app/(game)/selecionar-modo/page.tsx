@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useState, useEffect } from 'react';
 import { getCurrentRound } from '@/lib/gameLoop';
+import BackupPanel from '@/components/BackupPanel';
 
 export default function SelecionarModoPage() {
   const router = useRouter();
@@ -47,6 +48,8 @@ export default function SelecionarModoPage() {
           Temporada 1 (Rodada {currentRound}/120)
         </p>
       </button>
+
+      <BackupPanel />
     </div>
   );
 }

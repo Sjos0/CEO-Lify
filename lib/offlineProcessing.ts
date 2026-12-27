@@ -1,5 +1,5 @@
-import { db } from '@/config/firebase';
-import { collection, query, where, getDocs, doc, writeBatch, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { collection, query, where, getDocs, doc, writeBatch, updateDoc } from '@/lib/localdb';
 
 export async function processOfflineRoundsForUser(userId: string, missedRounds: number) {
   if (missedRounds <= 0) return;

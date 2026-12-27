@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { doc, onSnapshot } from '@/lib/localdb';
 
 const MAX_TURNS = 50;
 const TURN_REGEN_MINUTES = 5;

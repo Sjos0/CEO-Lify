@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { X, Mail, MailOpen } from 'lucide-react';
 import { Email } from '@/types';
-import { db } from '@/config/firebase';
-import { doc, updateDoc, increment } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { doc, updateDoc, increment } from '@/lib/localdb';
 import { useAuth } from '@/hooks/useAuth';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-error';
 

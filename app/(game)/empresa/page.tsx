@@ -1,8 +1,8 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { collection, query, where, onSnapshot } from '@/lib/localdb';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Company, InventoryItem } from '@/types';

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { doc, onSnapshot, updateDoc } from '@/lib/localdb';
 import { Settings, X } from 'lucide-react';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { UserProfile } from '@/types';

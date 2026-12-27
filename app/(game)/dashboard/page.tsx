@@ -1,8 +1,8 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch, deleteField, updateDoc, addDoc } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch, deleteField, updateDoc, addDoc } from '@/lib/localdb';
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserProfile, Email } from '@/types';

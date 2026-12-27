@@ -1,8 +1,8 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { doc, getDoc, collection, addDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { doc, getDoc, collection, addDoc, updateDoc, writeBatch } from '@/lib/localdb';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-error';

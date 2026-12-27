@@ -1,20 +1,7 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# CEO-lify
 
-# Run and deploy your AI Studio app
+Simulador de gestão de empresas para Android (Next.js + Capacitor, backup em Kotlin).
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/8cfe07e9-95f3-4353-bd89-2bf6f94e0dfc
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- Sem login e sem banco externo: o save fica no aparelho.
+- Backup e restauração: tela "Selecionar Modo" (escolha o Google Drive na janela do Android).
+- APK: gerado pelo GitHub Actions. Uma tag `v*` publica o release.

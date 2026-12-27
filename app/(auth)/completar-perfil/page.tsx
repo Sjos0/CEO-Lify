@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { db } from '@/config/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/localdb';
+import { doc, updateDoc } from '@/lib/localdb';
 
 export default function CompletarPerfilPage() {
   const { user } = useAuth();

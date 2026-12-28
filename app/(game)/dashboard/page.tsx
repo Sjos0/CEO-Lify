@@ -1,5 +1,6 @@
 'use client';
 
+import ConfigButton from '@/components/ConfigButton';
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/lib/localdb';
 import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch, deleteDoc, updateDoc, addDoc } from '@/lib/localdb';
@@ -252,7 +253,8 @@ export default function DashboardPage() {
   return (
     <div className="bg-gray-100 min-h-screen pb-40 relative font-sans">
       {/* Header */}
-      <div className="bg-[#9C27B0] text-white pt-12 pb-24 px-6">
+      <div className="relative bg-[#9C27B0] text-white pt-12 pb-24 px-6">
+        <ConfigButton />
         <div className="flex justify-between items-start">
           <div className="relative">
             <h2 className="text-lg opacity-90 font-medium">Olá, {profile.firstName ? `${profile.firstName} ${profile.lastName}` : profile.displayName}</h2>

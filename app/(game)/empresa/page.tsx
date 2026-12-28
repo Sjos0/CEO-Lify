@@ -19,7 +19,7 @@ type Rota =
   | { t: 'expor'; area: AreaId; id: string };
 interface Pedido { operacao: string; valor: number; fazer: () => Promise<void>; volta?: number }
 
-const campo = 'w-full rounded-xl border-2 border-stone-800 bg-white p-3 text-lg';
+const campo = 'w-full rounded-xl border border-gray-200 bg-white p-3 text-lg';
 
 export default function EmpresaPage() {
   const { user } = useAuth();
@@ -106,7 +106,7 @@ export default function EmpresaPage() {
         <Icone loja={loja} id={p.id} />
         <span className="flex-1">
           <span className="block text-lg font-bold">{p.nome}</span>
-          <span className="text-amber-600">★ {p.estrelas}</span>
+          <span className="text-[#FFB400]">★ {p.estrelas}</span>
         </span>
         <span className="text-right">{detalhe}</span>
       </span>
@@ -147,9 +147,9 @@ export default function EmpresaPage() {
         <div className="grid grid-cols-2 gap-3">
           {menu.map(({ t, nome, info, I }) => (
             <Cartao key={t} onClick={() => ir({ t })}>
-              <I size={32} className="mb-2 text-[#15803d]" />
+              <I size={32} className="mb-2 text-[#9C27B0]" />
               <span className="block text-xl font-bold">{nome}</span>
-              <span className="text-stone-500">{info}</span>
+              <span className="text-gray-500">{info}</span>
             </Cartao>
           ))}
         </div>
@@ -193,7 +193,7 @@ export default function EmpresaPage() {
       <Cartao key={a.id} onClick={() => ir({ t: 'area', area: a.id })}>
         <Linha rotulo={a.nome} valor={`${naArea(itens, a.id)}/${a.cap}`} />
         <Barra usado={naArea(itens, a.id)} total={a.cap} />
-        <span className="text-sm text-stone-500">Atenção dos clientes: {'●'.repeat(a.peso)}{'○'.repeat(4 - a.peso)}</span>
+        <span className="text-sm text-gray-500">Atenção dos clientes: {'●'.repeat(a.peso)}{'○'.repeat(4 - a.peso)}</span>
       </Cartao>
     ));
   } else if (rota.t === 'area' || rota.t === 'escolher') {
@@ -234,8 +234,8 @@ export default function EmpresaPage() {
           <Linha rotulo="Lucro (un.)" valor={brl(precoVenda(i.cost, margem) - i.cost)} />
           <Linha rotulo="No estoque" valor={i.stock} />
         </Cartao>
-        <label className="block font-bold">Margem {margem}% <span className="font-normal text-stone-500">(sugerida {min}–{max}%)</span>
-          <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} className="w-full accent-[#15803d]" />
+        <label className="block font-bold">Margem {margem}% <span className="font-normal text-gray-500">(sugerida {min}–{max}%)</span>
+          <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} className="w-full accent-[#9C27B0]" />
         </label>
         <p className="font-bold">Quantidade na área (0 retira)</p>
         {passos(i.stock + (i.areas[area]?.qtd ?? 0))}
@@ -250,7 +250,7 @@ export default function EmpresaPage() {
         {equipe.map((e) => (
           <Cartao key={e.id}>
             <p className="text-xl font-bold">{FUNCOES[e.funcao as Funcao].nome}</p>
-            <p className="text-stone-500">{FUNCOES[e.funcao as Funcao].faz}</p>
+            <p className="text-gray-500">{FUNCOES[e.funcao as Funcao].faz}</p>
             <Linha rotulo="Custo mensal" valor={brl(custoMensal(e.funcao))} />
             {e.funcao === 'comprador' && (
               <div className="my-3 space-y-2">
@@ -264,7 +264,7 @@ export default function EmpresaPage() {
                 <label className="block">Caixa mínimo (R$)
                   <input className={campo} inputMode="numeric" value={e.caixaMinimo} onChange={(ev) => ajustarComprador(e.id, e.estrategia, Number(ev.target.value.replace(/\D/g, '')))} />
                 </label>
-                <p className="text-sm text-stone-500">Compra de 10 em 10 o que está nas áreas e tem menos de 5 no estoque.</p>
+                <p className="text-sm text-gray-500">Compra de 10 em 10 o que está nas áreas e tem menos de 5 no estoque.</p>
               </div>
             )}
             <button className="mt-2 text-red-700 underline" onClick={() => setPedido({ operacao: 'Demitir', valor: 0, fazer: () => demitir(e.id) })}>Demitir</button>
@@ -277,7 +277,7 @@ export default function EmpresaPage() {
     corpo = (Object.keys(FUNCOES) as Funcao[]).filter((f) => !equipe.some((e) => e.funcao === f)).map((f) => (
       <Cartao key={f} onClick={() => setPedido({ operacao: `Contratar ${FUNCOES[f].nome}`, valor: 0, volta: 1, fazer: () => contratar(user.uid, empresa.id, f) })}>
         <p className="text-xl font-bold">{FUNCOES[f].nome}</p>
-        <p className="text-stone-500">{FUNCOES[f].faz}</p>
+        <p className="text-gray-500">{FUNCOES[f].faz}</p>
         <Linha rotulo="Salário" valor={brl(FUNCOES[f].salario)} />
         <Linha rotulo="Custo mensal com encargos" valor={brl(custoMensal(f))} />
         <Linha rotulo="Por rodada" valor={brl(custoMensal(f) / 30)} />
@@ -302,22 +302,22 @@ export default function EmpresaPage() {
     titulo = 'Atividade';
     const meus = logs.filter((l) => l.companyId === empresa.id).sort((a, b) => b.timestamp - a.timestamp).slice(0, 30);
     corpo = meus.length
-      ? meus.map((l) => <Cartao key={l.id}><p className="text-sm text-stone-500">{new Date(l.timestamp).toLocaleString('pt-BR')}</p><p>{l.message}</p></Cartao>)
+      ? meus.map((l) => <Cartao key={l.id}><p className="text-sm text-gray-500">{new Date(l.timestamp).toLocaleString('pt-BR')}</p><p>{l.message}</p></Cartao>)
       : <p>Nada aconteceu ainda.</p>;
   }
 
   return (
     <Tela titulo={titulo} voltar={voltar}>
-      {aviso && <p role="status" className="rounded-xl border-2 border-stone-800 bg-amber-100 p-3">{aviso}</p>}
+      {aviso && <p role="status" className="rounded-xl border border-gray-200 bg-purple-100 p-3">{aviso}</p>}
       {corpo}
-      <footer className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t-4 border-amber-500 bg-[#14532d] py-3 text-center text-white">
+      <footer className="fixed inset-x-0 bottom-0 grid grid-cols-3 bg-[#9C27B0] py-3 text-center text-white">
         <p><span className="block text-sm opacity-70">Rodada</span>{getCurrentRound()}</p>
         <p><span className="block text-sm opacity-70">Turnos</span>{turnos}/50</p>
         <p><span className="block text-sm opacity-70">Caixa</span>{brl(empresa.companyCash ?? 0)}</p>
       </footer>
       {pedido && (
         <div className="fixed inset-0 z-20 flex items-end bg-black/50" onClick={() => setPedido(null)}>
-          <div className="w-full space-y-3 rounded-t-2xl bg-[#fdf6e3] p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full space-y-3 rounded-t-2xl bg-gray-100 p-5" onClick={(e) => e.stopPropagation()}>
             <p className="text-2xl font-bold">{pedido.operacao}?</p>
             <Linha rotulo="Turnos a gastar" valor={pedido.operacao === 'Demitir' ? 0 : 1} />
             <Linha rotulo="Valor" valor={brl(pedido.valor)} />

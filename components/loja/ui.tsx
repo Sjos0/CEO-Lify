@@ -12,8 +12,8 @@ export const Icone = ({ loja, id, t = 48 }: { loja: Loja; id: string; t?: number
 
 export function Tela({ titulo, voltar, children }: { titulo: string; voltar: () => void; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#fdf6e3] pb-28 text-stone-900">
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b-4 border-amber-500 bg-[#14532d] p-4 text-white">
+    <div className="min-h-screen bg-gray-100 pb-28 text-gray-900">
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-[#9C27B0] shadow-md p-4 text-white">
         <button aria-label="Voltar" className="rounded-lg bg-white/15 p-2" onClick={voltar}><ArrowLeft size={20} /></button>
         <h1 className="text-2xl font-bold">{titulo}</h1>
       </header>
@@ -23,23 +23,23 @@ export function Tela({ titulo, voltar, children }: { titulo: string; voltar: () 
 }
 
 export function Cartao({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) {
-  const c = 'w-full rounded-xl border-2 border-stone-800 bg-white p-4 text-left shadow-[0_4px_0_#292524]';
-  return onClick ? <button className={`${c} active:translate-y-1 active:shadow-none`} onClick={onClick}>{children}</button> : <div className={c}>{children}</div>;
+  const c = 'w-full rounded-2xl bg-white p-4 text-left shadow-sm';
+  return onClick ? <button className={`${c} active:scale-95`} onClick={onClick}>{children}</button> : <div className={c}>{children}</div>;
 }
 
 export const Botao = ({ children, onClick, leve }: { children: React.ReactNode; onClick: () => void; leve?: boolean }) => (
   <button onClick={onClick}
-    className={`w-full rounded-xl border-2 border-stone-800 px-4 py-3 text-lg font-bold ${leve ? 'bg-white' : 'bg-amber-400'}`}>
+    className={`w-full rounded-xl px-4 shadow-sm py-3 text-lg font-bold ${leve ? 'border border-gray-200 bg-white text-gray-800' : 'bg-[#9C27B0] text-white'}`}>
     {children}
   </button>
 );
 
 export const Linha = ({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) => (
-  <p className="flex justify-between gap-3"><span className="text-stone-500">{rotulo}</span><span className="font-bold">{valor}</span></p>
+  <p className="flex justify-between gap-3"><span className="text-gray-500">{rotulo}</span><span className="font-bold">{valor}</span></p>
 );
 
 export const Barra = ({ usado, total }: { usado: number; total: number }) => (
-  <div className="my-2 h-3 overflow-hidden rounded-full bg-stone-200">
-    <div className="h-full bg-[#15803d] transition-all duration-500" style={{ width: `${Math.min(100, (usado / total) * 100)}%` }} />
+  <div className="my-2 h-3 overflow-hidden rounded-full bg-gray-200">
+    <div className="h-full bg-[#9C27B0] transition-all duration-500" style={{ width: `${Math.min(100, (usado / total) * 100)}%` }} />
   </div>
 );

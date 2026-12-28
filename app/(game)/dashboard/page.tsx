@@ -13,7 +13,6 @@ import WikiDrawer from '@/components/WikiDrawer';
 import TurnTimerPopup from '@/components/TurnTimerPopup';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-error';
 import { getCurrentRound } from '@/lib/gameLoop';
-import { processOfflineRoundsForUser } from '@/lib/offlineProcessing';
 import { formatCompactMoney } from '@/lib/utils';
 
 export default function DashboardPage() {
@@ -171,10 +170,7 @@ export default function DashboardPage() {
 
     const lastRoundUpdate = profile.lastRoundUpdate ?? startRound;
     if (currentRound > lastRoundUpdate) {
-      const missedRounds = currentRound - lastRoundUpdate;
       updatesToUser.lastRoundUpdate = currentRound;
-      // Triggers the background simulation for the company operations missed:
-      processOfflineRoundsForUser(user.uid, missedRounds).catch(console.error);
     }
     
     if (Object.keys(updatesToUser).length > 0) {

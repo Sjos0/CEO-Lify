@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTurns } from '@/hooks/useTurns';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { processarVendas } from '@/lib/comercio';
 import Link from 'next/link';
 import { Home, User, Briefcase, Bell, Menu } from 'lucide-react';
 
@@ -20,6 +21,15 @@ export default function GameLayout({ children }: { children: React.ReactNode }) 
       router.push('/');
     }
   }, [user, loading, router]);
+
+  // Vendas automáticas: ao abrir o app (tempo fechado) e a cada 30s.
+  useEffect(() => {
+    if (!user) return;
+    const rodar = () => processarVendas(user.uid).catch(console.error);
+    rodar();
+    const t = setInterval(rodar, 30_000);
+    return () => clearInterval(t);
+  }, [user]);
 
   if (loading || !user) {
     return <div className="flex items-center justify-center min-h-screen bg-bg-dark text-white">Carregando...</div>;

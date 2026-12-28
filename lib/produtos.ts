@@ -28,3 +28,19 @@ export const CATALOGO: Record<Loja, Produto[]> = {
 export const MARGEM_SUGERIDA: Record<Loja, [number, number]> = {
   bijuterias: [30, 35], ferragens: [20, 25], roupas: [15, 20],
 };
+
+// Categorias usadas na compra e no estoque: [nome, ids]
+export const CATEGORIAS: Record<Loja, [string, string[]][]> = {
+  ferragens: [
+    ['Ferramentas', ['alicate-universal', 'alicate-de-bico', 'martelo-de-madeira', 'chave-de-fenda']],
+    ['Ferragens', ['arame-galvanizado', 'arame-recozido', 'parafuso', 'arruela', 'prego', 'bucha', 'cadeado', 'dobradica', 'macaneta']],
+  ],
+  bijuterias: [
+    ['Joias', ['anel', 'brinco', 'colar', 'pulseira', 'pingente', 'tornozeleira', 'broche']],
+    ['Acessórios', ['tiara', 'presilha', 'relogio-simples']],
+  ],
+  roupas: [
+    ['Parte de cima', ['camiseta', 'camisa', 'jaqueta', 'moletom', 'vestido']],
+    ['Parte de baixo e outros', ['calca-jeans', 'bermuda', 'saia', 'meia', 'bone']],
+  ],
+};

@@ -2,145 +2,330 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { Boxes, Store, Users, Wallet, ReceiptText } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
-import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
-import { CAPACIDADE, comprar, expor, transferir, precoVenda, type Item } from '@/lib/comercio';
+import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
+import {
+  AREAS, CAPACIDADE, FUNCOES, MAX_EQUIPE, ajustarComprador, comprar, contratar, custoMensal, demitir, expor,
+  naArea, naLoja, noEstoque, normalizar, precoVenda, transferir, type AreaId, type Estrategia, type Funcao, type Item,
+} from '@/lib/comercio';
+import { getCurrentRound } from '@/lib/gameLoop';
+import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
-const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const Icone = ({ loja, id }: { loja: Loja; id: string }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={`/produtos/${loja}/${id}.png`} alt="" width={48} height={48} style={{ imageRendering: 'pixelated' }} />
-);
-const campo = 'w-full rounded-lg border border-gray-300 p-2 text-gray-900';
-const botao = 'rounded-lg bg-[#9C27B0] px-4 py-2 font-bold text-white';
-const abas = ['Comprar', 'Estoque', 'Mostruário'] as const;
+type Rota =
+  | { t: 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' }
+  | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
+  | { t: 'expor'; area: AreaId; id: string };
+interface Pedido { operacao: string; valor: number; fazer: () => Promise<void>; volta?: number }
+
+const campo = 'w-full rounded-xl border-2 border-stone-800 bg-white p-3 text-lg';
 
 export default function EmpresaPage() {
   const { user } = useAuth();
   const router = useRouter();
   const [empresas, setEmpresas] = useState<any[]>();
   const [todos, setTodos] = useState<Item[]>([]);
+  const [equipeToda, setEquipe] = useState<any[]>([]);
+  const [logs, setLogs] = useState<any[]>([]);
   const [turnos, setTurnos] = useState(0);
   const [atual, setAtual] = useState(0);
-  const [aba, setAba] = useState<(typeof abas)[number]>('Comprar');
-  const [aberto, setAberto] = useState('');
-  const [qtd, setQtd] = useState('');
+  const [pilha, setPilha] = useState<Rota[]>([{ t: 'loja' }]);
+  const [qtd, setQtd] = useState(10);
   const [margem, setMargem] = useState(0);
   const [valor, setValor] = useState('');
-  const [erro, setErro] = useState('');
+  const [pedido, setPedido] = useState<Pedido | null>(null);
+  const [aviso, setAviso] = useState('');
 
   useEffect(() => {
     if (!user) return;
-    const lista = (s: any) => s.docs.map((d: any) => ({ ...d.data(), id: d.id }));
-    const u1 = onSnapshot(query(collection(db, 'companies'), where('ownerId', '==', user.uid)), (s) => setEmpresas(lista(s)));
-    const u2 = onSnapshot(query(collection(db, 'inventory'), where('ownerId', '==', user.uid)), (s) => setTodos(lista(s)));
-    const u3 = onSnapshot(doc(db, 'users', user.uid), (s) => setTurnos(s.data()?.turns ?? 0));
-    return () => { u1(); u2(); u3(); };
+    const ouvir = (col: string, set: (v: any[]) => void) =>
+      onSnapshot(query(collection(db, col), where('ownerId', '==', user.uid)), (s) => set(s.docs.map((d) => ({ ...d.data(), id: d.id }))));
+    const fim = [
+      ouvir('companies', setEmpresas),
+      ouvir('inventory', (v) => setTodos(v.map((d) => normalizar(d, d.id)))),
+      ouvir('employees', setEquipe),
+      ouvir('activity_logs', setLogs),
+      onSnapshot(doc(db, 'users', user.uid), (s) => setTurnos(s.data()?.turns ?? 0)),
+    ];
+    return () => fim.forEach((f) => f());
   }, [user]);
 
-  if (!user || !empresas) return <div className="p-6 text-gray-500">Carregando...</div>;
-  const empresa = empresas[atual] ?? empresas[0];
-  const loja = empresa?.offerId as Loja;
-  const itens = todos.filter((i) => i.companyId === empresa?.id);
-  const produtos = CATALOGO[loja] ?? [];
+  // O botão voltar do Android desfaz uma tela por vez.
+  useEffect(() => {
+    const voltou = () => {
+      setPedido(null);
+      setAviso('');
+      setPilha((p) => (p.length > 1 ? p.slice(0, -1) : p));
+    };
+    window.addEventListener('popstate', voltou);
+    return () => window.removeEventListener('popstate', voltou);
+  }, []);
 
-  const agir = async (fn: () => Promise<void>) => {
+  if (!user || !empresas) return <div className="p-6">Carregando...</div>;
+  const empresa = empresas[atual] ?? empresas[0];
+  if (!empresa)
+    return (
+      <Tela titulo="Negócios" voltar={() => router.push('/dashboard')}>
+        <p>Você ainda não tem uma loja.</p>
+        <Botao onClick={() => router.push('/empresa/ofertas')}>Fundar loja</Botao>
+      </Tela>
+    );
+
+  const loja = empresa.offerId as Loja;
+  const itens = todos.filter((i) => i.companyId === empresa.id);
+  const equipe = equipeToda.filter((e) => e.companyId === empresa.id);
+  const rota = pilha[pilha.length - 1];
+  const produto = (id: string) => CATALOGO[loja].find((p) => p.id === id)!;
+  const item = (id: string) => itens.find((i) => i.productId === id);
+
+  const ir = (r: Rota) => {
+    history.pushState(null, '');
+    setAviso('');
+    setPilha((p) => [...p, r]);
+  };
+  const voltar = () => (pilha.length > 1 ? history.back() : router.push('/dashboard'));
+  const confirmar = async () => {
+    const p = pedido!;
+    setPedido(null);
     try {
-      await fn();
-      setErro('');
-      setAberto('');
+      await p.fazer();
+      for (let i = 0; i < (p.volta ?? 0); i++) {
+        history.back();
+        await new Promise((r) => window.addEventListener('popstate', r, { once: true }));
+      }
+      setAviso('✓ Feito!');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha na operação.');
+      setAviso(e instanceof Error ? e.message : 'Falha na operação.');
     }
   };
-  const abrir = (id: string, q: number, m = 0) => {
-    setAberto(aberto === id ? '' : id);
-    setQtd(String(q));
-    setMargem(m);
-    setErro('');
-  };
 
-  const linha = (produto: Produto) => {
-    const item = itens.find((i) => i.productId === produto.id);
-    if (aba === 'Estoque' && !item?.stock) return null;
-    if (aba === 'Mostruário' && !item?.shelf) return null;
-    const n = Number(qtd);
-    return (
-      <div key={produto.id} className="rounded-xl bg-white p-3 shadow-sm">
-        <button className="flex w-full items-center gap-3 text-left" onClick={() =>
-          abrir(produto.id, aba === 'Comprar' ? 10 : item!.shelf || Math.min(item!.stock, 10), item?.margin || MARGEM_SUGERIDA[loja][0])}>
-          <Icone loja={loja} id={produto.id} />
-          <span className="flex-1">
-            <span className="block font-bold text-gray-900">{produto.nome}</span>
-            <span className="text-sm text-gray-500">★ {produto.estrelas} · custo {brl(produto.custo)}</span>
-          </span>
-          <span className="text-right text-sm text-gray-700">
-            {aba === 'Comprar' && <>estoque {item?.stock ?? 0}</>}
-            {aba === 'Estoque' && <>{item!.stock} un.</>}
-            {aba === 'Mostruário' && <>{item!.shelf} un.<br />{brl(precoVenda(item!.cost, item!.margin))}</>}
-          </span>
-        </button>
-        {aberto === produto.id && (
-          <div className="mt-3 space-y-2 border-t pt-3 text-sm text-gray-700">
-            <label className="block">{aba === 'Comprar' ? 'Quantidade a comprar' : 'Unidades no mostruário (0 retira)'}
-              <input className={campo} inputMode="numeric" value={qtd} onChange={(e) => setQtd(e.target.value.replace(/\D/g, ''))} />
-            </label>
-            {aba !== 'Comprar' && (
-              <label className="block">Margem {margem}% (sugerida {MARGEM_SUGERIDA[loja].join('–')}%) · venda {brl(precoVenda(produto.custo, margem))}
-                <input className="w-full" type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} />
-              </label>
-            )}
-            <button className={botao} onClick={() => agir(() =>
-              aba === 'Comprar' ? comprar(user.uid, empresa.id, produto, n, itens) : expor(user.uid, item!, n, margem, itens))}>
-              {aba === 'Comprar' ? `Comprar por ${brl(produto.custo * n)}` : 'Confirmar'} · 1 turno
-            </button>
-          </div>
+  const linhaProduto = (p: Produto, detalhe: React.ReactNode, onClick: () => void) => (
+    <Cartao key={p.id} onClick={onClick}>
+      <span className="flex items-center gap-3">
+        <Icone loja={loja} id={p.id} />
+        <span className="flex-1">
+          <span className="block text-lg font-bold">{p.nome}</span>
+          <span className="text-amber-600">★ {p.estrelas}</span>
+        </span>
+        <span className="text-right">{detalhe}</span>
+      </span>
+    </Cartao>
+  );
+  const categorias = (mostrar: (p: Produto) => React.ReactNode) =>
+    CATEGORIAS[loja].map(([nome, ids]) => {
+      const linhas = ids.map((id) => mostrar(produto(id))).filter(Boolean);
+      return linhas.length ? <section key={nome} className="space-y-3"><h2 className="text-xl font-bold">{nome}</h2>{linhas}</section> : null;
+    });
+  const passos = (max: number) => (
+    <div className="flex items-center gap-2">
+      {[-10, -1].map((n) => <Botao key={n} leve onClick={() => setQtd((q) => Math.max(0, q + n))}>{n}</Botao>)}
+      <span className="min-w-16 text-center text-3xl font-bold">{qtd}</span>
+      {[1, 10].map((n) => <Botao key={n} leve onClick={() => setQtd((q) => Math.min(max, q + n))}>+{n}</Botao>)}
+    </div>
+  );
+
+  let titulo = empresa.name;
+  let corpo: React.ReactNode = null;
+
+  if (rota.t === 'loja') {
+    const menu = [
+      { t: 'areas', nome: 'Áreas de venda', info: `${itens.reduce((a, i) => a + naLoja(i), 0)}/150 expostos`, I: Store },
+      { t: 'estoque', nome: 'Estoque', info: `${noEstoque(itens)}/${CAPACIDADE} guardados`, I: Boxes },
+      { t: 'equipe', nome: 'Equipe', info: `${equipe.length}/${MAX_EQUIPE} pessoas`, I: Users },
+      { t: 'caixa', nome: 'Caixa', info: brl(empresa.companyCash ?? 0), I: Wallet },
+      { t: 'atividade', nome: 'Atividade', info: 'Vendas e gastos', I: ReceiptText },
+    ] as const;
+    corpo = (
+      <>
+        {empresas.length > 1 && (
+          <select className={campo} value={atual} onChange={(e) => setAtual(Number(e.target.value))}>
+            {empresas.map((e, i) => <option key={e.id} value={i}>{e.name}</option>)}
+          </select>
         )}
-      </div>
+        {empresa.divida > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Salários atrasados: {brl(empresa.divida)}. A equipe parou.</p>}
+        <div className="grid grid-cols-2 gap-3">
+          {menu.map(({ t, nome, info, I }) => (
+            <Cartao key={t} onClick={() => ir({ t })}>
+              <I size={32} className="mb-2 text-[#15803d]" />
+              <span className="block text-xl font-bold">{nome}</span>
+              <span className="text-stone-500">{info}</span>
+            </Cartao>
+          ))}
+        </div>
+        <Botao leve onClick={() => router.push('/empresa/ofertas')}>+ Fundar outra loja</Botao>
+      </>
     );
-  };
-
-  const linhas = produtos.map(linha).filter(Boolean);
-  const noEstoque = itens.reduce((a, i) => a + i.stock, 0);
-  const exposto = itens.reduce((a, i) => a + i.shelf, 0);
+  } else if (rota.t === 'estoque') {
+    titulo = 'Estoque';
+    const linhas = categorias((p) => {
+      const i = item(p.id);
+      return i?.stock ? linhaProduto(p, `${i.stock} un.`, () => ir({ t: 'areas' })) : null;
+    });
+    corpo = (
+      <>
+        <Barra usado={noEstoque(itens)} total={CAPACIDADE} />
+        <Botao onClick={() => ir({ t: 'comprar' })}>+ Comprar produtos</Botao>
+        {noEstoque(itens) ? linhas : <p>Estoque vazio.</p>}
+      </>
+    );
+  } else if (rota.t === 'comprar') {
+    titulo = 'Comprar';
+    corpo = categorias((p) => linhaProduto(p, <>{brl(p.custo)}<br />tem {item(p.id)?.stock ?? 0}</>, () => { setQtd(10); ir({ t: 'produto', id: p.id }); }));
+  } else if (rota.t === 'produto') {
+    const p = produto(rota.id);
+    titulo = p.nome;
+    corpo = (
+      <>
+        <Cartao>
+          <div className="flex justify-center"><Icone loja={loja} id={p.id} t={128} /></div>
+          <Linha rotulo="Custo (un.)" valor={brl(p.custo)} />
+          <Linha rotulo="No estoque" valor={item(p.id)?.stock ?? 0} />
+          <Linha rotulo="Total" valor={brl(p.custo * qtd)} />
+        </Cartao>
+        {passos(CAPACIDADE - noEstoque(itens))}
+        <Botao onClick={() => setPedido({ operacao: `Comprar ${qtd}x ${p.nome}`, valor: p.custo * qtd, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, qtd, itens) })}>Comprar</Botao>
+      </>
+    );
+  } else if (rota.t === 'areas') {
+    titulo = 'Áreas de venda';
+    corpo = AREAS.map((a) => (
+      <Cartao key={a.id} onClick={() => ir({ t: 'area', area: a.id })}>
+        <Linha rotulo={a.nome} valor={`${naArea(itens, a.id)}/${a.cap}`} />
+        <Barra usado={naArea(itens, a.id)} total={a.cap} />
+        <span className="text-sm text-stone-500">Atenção dos clientes: {'●'.repeat(a.peso)}{'○'.repeat(4 - a.peso)}</span>
+      </Cartao>
+    ));
+  } else if (rota.t === 'area' || rota.t === 'escolher') {
+    const area = AREAS.find((a) => a.id === rota.area)!;
+    const escolher = rota.t === 'escolher';
+    titulo = escolher ? 'Escolher produto' : area.nome;
+    const abrir = (i: Item) => {
+      const v = i.areas[area.id];
+      setQtd(v?.qtd ?? Math.min(10, i.stock));
+      setMargem(v?.margem ?? MARGEM_SUGERIDA[loja][0]);
+      ir({ t: 'expor', area: area.id, id: i.productId });
+    };
+    const visiveis = itens.filter((i) => (escolher ? i.stock > 0 && !i.areas[area.id] : i.areas[area.id]));
+    corpo = (
+      <>
+        <Barra usado={naArea(itens, area.id)} total={area.cap} />
+        {!escolher && <Botao onClick={() => ir({ t: 'escolher', area: area.id })}>+ Adicionar produto</Botao>}
+        {visiveis.map((i) => {
+          const v = i.areas[area.id];
+          return linhaProduto(produto(i.productId), v ? <>{v.qtd}/{v.alvo} un.<br />{brl(precoVenda(i.cost, v.margem))}</> : `${i.stock} no estoque`, () => abrir(i));
+        })}
+        {!visiveis.length && <p>{escolher ? 'Nada no estoque para expor aqui.' : 'Área vazia.'}</p>}
+      </>
+    );
+  } else if (rota.t === 'expor') {
+    const p = produto(rota.id);
+    const i = item(rota.id)!;
+    const area = rota.area;
+    const nova = !i.areas[area];
+    const [min, max] = MARGEM_SUGERIDA[loja];
+    titulo = p.nome;
+    corpo = (
+      <>
+        <Cartao>
+          <div className="flex justify-center"><Icone loja={loja} id={p.id} t={96} /></div>
+          <Linha rotulo="Custo" valor={brl(i.cost)} />
+          <Linha rotulo="Venda" valor={brl(precoVenda(i.cost, margem))} />
+          <Linha rotulo="Lucro (un.)" valor={brl(precoVenda(i.cost, margem) - i.cost)} />
+          <Linha rotulo="No estoque" valor={i.stock} />
+        </Cartao>
+        <label className="block font-bold">Margem {margem}% <span className="font-normal text-stone-500">(sugerida {min}–{max}%)</span>
+          <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} className="w-full accent-[#15803d]" />
+        </label>
+        <p className="font-bold">Quantidade na área (0 retira)</p>
+        {passos(i.stock + (i.areas[area]?.qtd ?? 0))}
+        <Botao onClick={() => setPedido({ operacao: `Arrumar ${p.nome}`, valor: 0, volta: nova ? 2 : 1, fazer: () => expor(user.uid, i, area, qtd, margem, itens) })}>Confirmar</Botao>
+      </>
+    );
+  } else if (rota.t === 'equipe') {
+    titulo = 'Equipe';
+    corpo = (
+      <>
+        {equipe.length < MAX_EQUIPE && <Botao onClick={() => ir({ t: 'contratar' })}>+ Contratar</Botao>}
+        {equipe.map((e) => (
+          <Cartao key={e.id}>
+            <p className="text-xl font-bold">{FUNCOES[e.funcao as Funcao].nome}</p>
+            <p className="text-stone-500">{FUNCOES[e.funcao as Funcao].faz}</p>
+            <Linha rotulo="Custo mensal" valor={brl(custoMensal(e.funcao))} />
+            {e.funcao === 'comprador' && (
+              <div className="my-3 space-y-2">
+                <label className="block">Estratégia
+                  <select className={campo} value={e.estrategia} onChange={(ev) => ajustarComprador(e.id, ev.target.value as Estrategia, e.caixaMinimo)}>
+                    <option value="vendidos">Mais vendidos</option>
+                    <option value="lucro">Maior lucro</option>
+                    <option value="qualidade">Mais estrelas</option>
+                  </select>
+                </label>
+                <label className="block">Caixa mínimo (R$)
+                  <input className={campo} inputMode="numeric" value={e.caixaMinimo} onChange={(ev) => ajustarComprador(e.id, e.estrategia, Number(ev.target.value.replace(/\D/g, '')))} />
+                </label>
+                <p className="text-sm text-stone-500">Compra de 10 em 10 o que está nas áreas e tem menos de 5 no estoque.</p>
+              </div>
+            )}
+            <button className="mt-2 text-red-700 underline" onClick={() => setPedido({ operacao: 'Demitir', valor: 0, fazer: () => demitir(e.id) })}>Demitir</button>
+          </Cartao>
+        ))}
+      </>
+    );
+  } else if (rota.t === 'contratar') {
+    titulo = 'Contratar';
+    corpo = (Object.keys(FUNCOES) as Funcao[]).filter((f) => !equipe.some((e) => e.funcao === f)).map((f) => (
+      <Cartao key={f} onClick={() => setPedido({ operacao: `Contratar ${FUNCOES[f].nome}`, valor: 0, volta: 1, fazer: () => contratar(user.uid, empresa.id, f) })}>
+        <p className="text-xl font-bold">{FUNCOES[f].nome}</p>
+        <p className="text-stone-500">{FUNCOES[f].faz}</p>
+        <Linha rotulo="Salário" valor={brl(FUNCOES[f].salario)} />
+        <Linha rotulo="Custo mensal com encargos" valor={brl(custoMensal(f))} />
+        <Linha rotulo="Por rodada" valor={brl(custoMensal(f) / 30)} />
+      </Cartao>
+    ));
+  } else if (rota.t === 'caixa') {
+    titulo = 'Caixa';
+    const n = Number(valor);
+    const mover = (sinal: number, nome: string) => setPedido({
+      operacao: `${nome} ${brl(n)}`, valor: sinal > 0 ? n : 0,
+      fazer: async () => { await transferir(user.uid, empresa.id, sinal * n); setValor(''); },
+    });
+    corpo = (
+      <>
+        <Cartao><Linha rotulo="Caixa da loja" valor={brl(empresa.companyCash ?? 0)} /></Cartao>
+        <input className={campo} inputMode="numeric" placeholder="Valor" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, ''))} />
+        <Botao onClick={() => mover(1, 'Depositar')}>Depositar do cofre pessoal</Botao>
+        <Botao leve onClick={() => mover(-1, 'Retirar')}>Retirar para o cofre pessoal</Botao>
+      </>
+    );
+  } else {
+    titulo = 'Atividade';
+    const meus = logs.filter((l) => l.companyId === empresa.id).sort((a, b) => b.timestamp - a.timestamp).slice(0, 30);
+    corpo = meus.length
+      ? meus.map((l) => <Cartao key={l.id}><p className="text-sm text-stone-500">{new Date(l.timestamp).toLocaleString('pt-BR')}</p><p>{l.message}</p></Cartao>)
+      : <p>Nada aconteceu ainda.</p>;
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 pb-10">
-      <div className="flex items-center gap-3 bg-[#9C27B0] p-5 text-white">
-        <button aria-label="Voltar" className="rounded-full bg-white p-2 text-gray-800" onClick={() => router.push('/dashboard')}><ArrowLeft size={20} /></button>
-        <h1 className="flex-1 text-center text-2xl font-bold">{empresa?.name ?? 'Negócios'}</h1>
-        <button aria-label="Fundar empresa" className="rounded-full bg-white/20 px-3 py-1 text-2xl" onClick={() => router.push('/empresa/ofertas')}>+</button>
-      </div>
-      {!empresa ? (
-        <p className="p-6 text-center text-gray-500">Toque em + para fundar seu primeiro negócio.</p>
-      ) : (
-        <div className="space-y-3 p-4">
-          {empresas.length > 1 && (
-            <select className={campo} value={atual} onChange={(e) => { setAtual(Number(e.target.value)); setAberto(''); }}>
-              {empresas.map((e, i) => <option key={e.id} value={i}>{e.name}</option>)}
-            </select>
-          )}
-          <div className="rounded-xl bg-white p-4 text-gray-800 shadow-sm">
-            <p className="font-bold">Caixa: {brl(empresa.companyCash ?? 0)}</p>
-            <p className="text-sm">Turnos: {turnos} · Estoque {noEstoque}/{CAPACIDADE} · Mostruário {exposto}/{CAPACIDADE}</p>
-            <div className="mt-2 flex gap-2">
-              <input className={campo} inputMode="numeric" placeholder="Valor" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, ''))} />
-              <button className={botao} onClick={() => agir(async () => { await transferir(user.uid, empresa.id, Number(valor)); setValor(''); })}>Depositar</button>
-              <button className={botao} onClick={() => agir(async () => { await transferir(user.uid, empresa.id, -Number(valor)); setValor(''); })}>Retirar</button>
-            </div>
+    <Tela titulo={titulo} voltar={voltar}>
+      {aviso && <p role="status" className="rounded-xl border-2 border-stone-800 bg-amber-100 p-3">{aviso}</p>}
+      {corpo}
+      <footer className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t-4 border-amber-500 bg-[#14532d] py-3 text-center text-white">
+        <p><span className="block text-sm opacity-70">Rodada</span>{getCurrentRound()}</p>
+        <p><span className="block text-sm opacity-70">Turnos</span>{turnos}/50</p>
+        <p><span className="block text-sm opacity-70">Caixa</span>{brl(empresa.companyCash ?? 0)}</p>
+      </footer>
+      {pedido && (
+        <div className="fixed inset-0 z-20 flex items-end bg-black/50" onClick={() => setPedido(null)}>
+          <div className="w-full space-y-3 rounded-t-2xl bg-[#fdf6e3] p-5" onClick={(e) => e.stopPropagation()}>
+            <p className="text-2xl font-bold">{pedido.operacao}?</p>
+            <Linha rotulo="Turnos a gastar" valor={pedido.operacao === 'Demitir' ? 0 : 1} />
+            <Linha rotulo="Valor" valor={brl(pedido.valor)} />
+            <Botao onClick={confirmar}>Confirmar</Botao>
+            <Botao leve onClick={() => setPedido(null)}>Cancelar</Botao>
           </div>
-          <div className="flex gap-2">
-            {abas.map((a) => (
-              <button key={a} onClick={() => { setAba(a); setAberto(''); setErro(''); }}
-                className={`flex-1 rounded-lg py-2 font-bold ${aba === a ? 'bg-[#9C27B0] text-white' : 'bg-white text-gray-700'}`}>{a}</button>
-            ))}
-          </div>
-          {erro && <p className="rounded-lg bg-red-100 p-3 text-red-700">{erro}</p>}
-          {linhas.length ? linhas : <p className="p-4 text-center text-gray-500">{aba === 'Estoque' ? 'Estoque vazio. Compre produtos.' : 'Nada exposto. Abra o Estoque e exponha um produto.'}</p>}
         </div>
       )}
-    </div>
+    </Tela>
   );
 }

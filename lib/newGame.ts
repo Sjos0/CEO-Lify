@@ -14,7 +14,7 @@ export async function ensureProfile(uid: string) {
   await addDoc(collection(db, 'emails'), {
     ownerId: uid,
     sender: 'Pai',
-    subject: 'Bem vindo ao CEO Game',
+    subject: 'Bem vindo ao Counter',
     content: 'Filho,\n\nSei que você sempre sonhou em ter seu próprio negócio. A jornada não será fácil, haverá altos e baixos, mas acredito no seu potencial.\n\nEstou te enviando uma pequena ajuda para você dar o primeiro passo. Use com sabedoria.\n\nEstou orgulhoso de você.\n\nCom carinho,\nPai',
     isRead: false, hasAttachment: true, attachmentType: 'cash', attachmentValue: 50000,
     isClaimed: false, timestamp: Date.now(),

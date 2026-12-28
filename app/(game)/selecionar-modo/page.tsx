@@ -34,7 +34,7 @@ export default function SelecionarModoPage() {
       <div className="mt-16 mb-8">
         <h1 className="text-4xl text-white font-light mb-6 tracking-wide">Selecionar Modo</h1>
         <p className="text-white text-lg leading-relaxed opacity-90 font-light">
-          Seja bem vindo ao Ceogame, escolha abaixo o modo de jogo:
+          Seja bem vindo ao Counter, escolha abaixo o modo de jogo:
         </p>
       </div>
 

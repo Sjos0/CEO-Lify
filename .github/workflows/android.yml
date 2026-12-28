@@ -25,11 +25,11 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
           cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../CEO-lify.apk
+          cp app/build/outputs/apk/release/app-release.apk ../Counter.apk
       - uses: actions/upload-artifact@v4
-        with: { name: CEO-lify-apk, path: CEO-lify.apk }
+        with: { name: Counter-apk, path: Counter.apk }
       - name: Publicar release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" CEO-lify.apk --prerelease --title "CEO-lify $GITHUB_REF_NAME" --notes "APK Android. Sem login, dados no aparelho, backup e restauração pelo seletor de arquivos (Google Drive)."
+        run: gh release create "$GITHUB_REF_NAME" Counter.apk --prerelease --title "Counter $GITHUB_REF_NAME" --notes "APK Android. Sem login, dados no aparelho, backup e restauração pelo seletor de arquivos (Google Drive)."

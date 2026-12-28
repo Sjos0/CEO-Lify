@@ -1,4 +1,4 @@
-# CEO-lify
+# Counter
 
 Simulador de gestão de empresas para Android (Next.js + Capacitor, backup em Kotlin).
 

@@ -50,7 +50,7 @@ export default function CompletarPerfilPage() {
   return (
     <div className="flex flex-col min-h-screen bg-[#1A1B2E] text-white p-6">
       <div className="mt-12 mb-8">
-        <h1 className="text-3xl font-bold mb-2 text-[#9C27B0]">CEO Game</h1>
+        <h1 className="text-3xl font-bold mb-2 text-[#9C27B0]">Counter</h1>
         <p className="text-gray-400">Complete seu perfil para começar sua jornada.</p>
       </div>
 

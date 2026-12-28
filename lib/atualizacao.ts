@@ -8,7 +8,7 @@ export const Update = registerPlugin<{
   addListener(e: 'progress', f: (d: { percent: number }) => void): Promise<PluginListenerHandle>;
 }>('Update');
 
-const RELEASES = 'https://api.github.com/repos/Sjos0/CEO-lify/releases?per_page=20';
+const RELEASES = 'https://api.github.com/repos/Sjos0/Counter/releases?per_page=20';
 const maior = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true }) > 0;
 export interface Versao { versao: string; url: string }
 

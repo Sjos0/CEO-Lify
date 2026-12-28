@@ -13,7 +13,7 @@ const jersey = Jersey_15({
 });
 
 export const metadata: Metadata = {
-  title: 'CEO Sim',
+  title: 'Counter',
   description: 'Simulador de gestão de empresas',
 };
 

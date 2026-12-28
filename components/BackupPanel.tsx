@@ -15,7 +15,7 @@ export default function BackupPanel() {
 
   const exportar = async () => {
     try {
-      const name = `ceolify-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const name = `counter-backup-${new Date().toISOString().slice(0, 10)}.json`;
       await Backup.exportBackup({ name, data: localStorage.getItem(STORE_KEY) ?? '{}' });
       setMsg('Backup salvo.');
     } catch (e) {
@@ -26,7 +26,7 @@ export default function BackupPanel() {
   const escolher = async () => {
     try {
       const { data } = await Backup.importBackup();
-      if (!JSON.parse(data)?.users?.local) throw new Error('Arquivo não é um backup do CEO-lify.');
+      if (!JSON.parse(data)?.users?.local) throw new Error('Arquivo não é um backup do Counter.');
       setPending(data);
       setMsg('');
     } catch (e) {

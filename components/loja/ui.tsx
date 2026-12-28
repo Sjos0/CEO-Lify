@@ -23,7 +23,7 @@ export function Tela({ titulo, voltar, children }: { titulo: string; voltar: () 
 }
 
 export function Cartao({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) {
-  const c = 'w-full rounded-2xl bg-white p-4 text-left shadow-sm';
+  const c = 'flex h-full w-full flex-col items-stretch justify-start rounded-2xl bg-white p-4 text-left shadow-sm';
   return onClick ? <button className={`${c} active:scale-95`} onClick={onClick}>{children}</button> : <div className={c}>{children}</div>;
 }
 

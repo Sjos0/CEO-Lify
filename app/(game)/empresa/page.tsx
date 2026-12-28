@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Boxes, Store, Users, Wallet, ReceiptText } from 'lucide-react';
+import PixelIcone from '@/components/loja/PixelIcone';
 import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
@@ -130,11 +130,11 @@ export default function EmpresaPage() {
 
   if (rota.t === 'loja') {
     const menu = [
-      { t: 'areas', nome: 'Áreas de venda', info: `${itens.reduce((a, i) => a + naLoja(i), 0)}/150 expostos`, I: Store },
-      { t: 'estoque', nome: 'Estoque', info: `${noEstoque(itens)}/${CAPACIDADE} guardados`, I: Boxes },
-      { t: 'equipe', nome: 'Equipe', info: `${equipe.length}/${MAX_EQUIPE} pessoas`, I: Users },
-      { t: 'caixa', nome: 'Caixa', info: brl(empresa.companyCash ?? 0), I: Wallet },
-      { t: 'atividade', nome: 'Atividade', info: 'Vendas e gastos', I: ReceiptText },
+      { t: 'areas', nome: 'Áreas de venda', info: `${itens.reduce((a, i) => a + naLoja(i), 0)}/150 expostos`, icone: 'areas' },
+      { t: 'estoque', nome: 'Estoque', info: `${noEstoque(itens)}/${CAPACIDADE} guardados`, icone: 'estoque' },
+      { t: 'equipe', nome: 'Equipe', info: `${equipe.length}/${MAX_EQUIPE} pessoas`, icone: 'equipe' },
+      { t: 'caixa', nome: 'Caixa', info: brl(empresa.companyCash ?? 0), icone: 'caixa' },
+      { t: 'atividade', nome: 'Atividade', info: 'Vendas e gastos', icone: 'atividade' },
     ] as const;
     corpo = (
       <>
@@ -145,9 +145,9 @@ export default function EmpresaPage() {
         )}
         {empresa.divida > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Salários atrasados: {brl(empresa.divida)}. A equipe parou.</p>}
         <div className="grid grid-cols-2 gap-3">
-          {menu.map(({ t, nome, info, I }) => (
+          {menu.map(({ t, nome, info, icone }) => (
             <Cartao key={t} onClick={() => ir({ t })}>
-              <I size={32} className="mb-2 text-[#9C27B0]" />
+              <span className="mb-2 block text-[#9C27B0]"><PixelIcone nome={icone} t={40} /></span>
               <span className="block text-xl font-bold">{nome}</span>
               <span className="text-gray-500">{info}</span>
             </Cartao>

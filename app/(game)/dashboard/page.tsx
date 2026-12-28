@@ -1,6 +1,6 @@
 'use client';
 
-import ConfigButton from '@/components/ConfigButton';
+import { BotaoAtualizacao } from '@/components/Atualizacao';
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/lib/localdb';
 import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch, deleteDoc, updateDoc, addDoc } from '@/lib/localdb';
@@ -254,7 +254,6 @@ export default function DashboardPage() {
     <div className="bg-gray-100 min-h-screen pb-40 relative font-sans">
       {/* Header */}
       <div className="relative bg-[#9C27B0] text-white pt-12 pb-24 px-6">
-        <ConfigButton />
         <div className="flex justify-between items-start">
           <div className="relative">
             <h2 className="text-lg opacity-90 font-medium">Olá, {profile.firstName ? `${profile.firstName} ${profile.lastName}` : profile.displayName}</h2>
@@ -423,6 +422,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="space-y-4">
+                    <BotaoAtualizacao />
                     <button 
                       onClick={() => setShowResetConfirm(true)}
                       className="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-4 px-4 rounded-xl transition-colors"

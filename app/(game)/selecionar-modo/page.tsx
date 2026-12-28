@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useState, useEffect } from 'react';
 import { getCurrentRound } from '@/lib/gameLoop';
-import ConfigButton from '@/components/ConfigButton';
 import BackupPanel from '@/components/BackupPanel';
 
 export default function SelecionarModoPage() {
@@ -32,7 +31,6 @@ export default function SelecionarModoPage() {
 
   return (
     <div className="relative min-h-screen bg-[#b800ff] p-6 flex flex-col">
-      <ConfigButton />
       <div className="mt-16 mb-8">
         <h1 className="text-4xl text-white font-light mb-6 tracking-wide">Selecionar Modo</h1>
         <p className="text-white text-lg leading-relaxed opacity-90 font-light">

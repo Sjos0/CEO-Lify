@@ -1,5 +1,6 @@
 'use client';
 
+import Abertura from '@/components/Abertura';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -16,9 +17,5 @@ export default function Home() {
       .catch(console.error);
   }, [user, loading, router]);
 
-  return (
-    <div className="flex items-center justify-center min-h-screen bg-bg-dark">
-      <div className="animate-pulse text-white">Carregando...</div>
-    </div>
-  );
+  return <Abertura />;
 }

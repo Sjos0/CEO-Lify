@@ -568,3 +568,59 @@ export async function processarVendas(userId: string) {
     await batch.commit();
   }
 }
+
+/** Cada troca de nome custa mais: R$ 500, R$ 750, R$ 1.000... */
+export const custoRenomear = (c: any) => 500 + 250 * (c.renomeacoes ?? 0);
+
+export async function renomear(userId: string, companyId: string, nome: string) {
+  const u = await ler('users', userId);
+  const c = await ler('companies', companyId);
+  const novo = nome.trim().slice(0, 30);
+  if (!novo || novo === c.name) throw new Error('Digite um nome diferente.');
+  const custo = custoRenomear(c);
+  if (custo > (u.personalCash ?? 0)) throw new Error('Saldo pessoal insuficiente.');
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'companies', companyId), { ...c, name: novo, renomeacoes: (c.renomeacoes ?? 0) + 1 });
+  batch.update(doc(db, 'users', userId), { personalCash: increment(-custo) });
+  await batch.commit();
+}
+
+/** Declaração de encerramento: o que volta para a conta pessoal e o que é cobrado. */
+export function declaracao(loja: any, itens: Item[], equipe: any[], rodada: number) {
+  const c = structuredClone(loja);
+  gerarContas(c, equipe, rodada);
+  const soma = (l: { valor: number }[]) => centavos(l.reduce((a, x) => a + x.valor, 0));
+  const investido = patrimonioDe(c);
+  const imovel = centavos(investido * 0.7);
+  const estoque = centavos(itens.reduce((a, i) => a + (i.stock + naLoja(i)) * i.cost, 0) * 0.5);
+  const caixa = centavos(c.companyCash ?? 0);
+  const receber = soma(c.receber ?? []);
+  const contas = soma((c.contas ?? []).filter((x: Conta) => x.vence <= rodada));
+  const multas = centavos(ativos(c, rodada).reduce((a, k) => a + CAMPANHAS.find((s) => s.id === k.id)!.multa, 0));
+  return { investido, taxas: centavos(investido - imovel), imovel, estoque, caixa, receber, contas, multas, total: centavos(imovel + estoque + caixa + receber - contas - multas) };
+}
+
+/** Fecha a loja: quita as dívidas e credita (ou debita) o saldo na conta pessoal. */
+export async function fecharLoja(userId: string, companyId: string) {
+  const c = await ler('companies', companyId);
+  if (!c) return;
+  const inventario = await lista('inventory', 'companyId', companyId);
+  const equipe = await lista('employees', 'companyId', companyId);
+  const d = declaracao(c, inventario.map((x) => normalizar(x.data(), x.id)), equipe.map((x) => x.data()), getCurrentRound());
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'companies', companyId));
+  for (const x of inventario) batch.delete(doc(db, 'inventory', x.id));
+  for (const x of equipe) batch.delete(doc(db, 'employees', x.id));
+  batch.update(doc(db, 'users', userId), { personalCash: increment(d.total) });
+  await batch.commit();
+}
+
+/** Com a conta pessoal negativa, sacar o caixa da loja não gasta turno. */
+export async function sacarCaixa(userId: string, companyId: string) {
+  const c = await ler('companies', companyId);
+  if (!(c.companyCash > 0)) return;
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'users', userId), { personalCash: increment(c.companyCash) });
+  batch.set(doc(db, 'companies', companyId), { ...c, companyCash: 0 });
+  await batch.commit();
+}

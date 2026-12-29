@@ -7,7 +7,7 @@ import { doc, collection, query, where, orderBy, onSnapshot, getDocs, writeBatch
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserProfile, Email } from '@/types';
-import { Briefcase, Mail, BookOpen, BarChart2, TrendingUp, Settings, X, AlertTriangle } from 'lucide-react';
+import { BarChart2, TrendingUp, Settings, X, AlertTriangle } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import EmailDrawer from '@/components/EmailDrawer';
 import WikiDrawer from '@/components/WikiDrawer';
@@ -15,6 +15,7 @@ import TurnTimerPopup from '@/components/TurnTimerPopup';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-error';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { formatCompactMoney } from '@/lib/utils';
+import Abertura from '@/components/Abertura';
 import GraficoFluxo from '@/components/loja/Fluxo';
 import { patrimonioDe } from '@/lib/comercio';
 
@@ -120,7 +121,7 @@ export default function DashboardPage() {
     prevCashRef.current = profile?.personalCash ?? null;
   }, [profile?.personalCash]);
 
-  if (!profile) return <div className="p-6">Carregando...</div>;
+  if (!profile) return <Abertura />;
 
   const unreadEmailsCount = emails.filter(e => !e.isRead).length;
 
@@ -223,9 +224,8 @@ export default function DashboardPage() {
             onClick={() => router.push('/empresa')}
             className="bg-white rounded-2xl p-4 shadow-sm flex flex-col items-center justify-center gap-3 aspect-square transition-transform active:scale-95 focus:outline-none"
           >
-            <div className="w-12 h-12 bg-purple-50 rounded-full flex items-center justify-center text-[#9C27B0]">
-              <Briefcase size={24} />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icones/negocios.png" alt="" width={64} height={64} style={{ imageRendering: 'pixelated' }} />
             <span className="text-sm text-gray-600 font-medium">Negócios</span>
           </button>
           
@@ -238,9 +238,8 @@ export default function DashboardPage() {
                 {unreadEmailsCount}
               </div>
             )}
-            <div className="w-12 h-12 bg-purple-50 rounded-full flex items-center justify-center text-[#9C27B0]">
-              <Mail size={24} />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icones/email.png" alt="" width={64} height={64} style={{ imageRendering: 'pixelated' }} />
             <span className="text-sm text-gray-600 font-medium">Emails</span>
           </button>
           
@@ -248,9 +247,8 @@ export default function DashboardPage() {
             onClick={() => setIsWikiDrawerOpen(true)}
             className="bg-white rounded-2xl p-4 shadow-sm flex flex-col items-center justify-center gap-3 aspect-square transition-transform active:scale-95 focus:outline-none"
           >
-            <div className="w-12 h-12 bg-purple-50 rounded-full flex items-center justify-center text-[#9C27B0]">
-              <BookOpen size={24} />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icones/wiki.png" alt="" width={64} height={64} style={{ imageRendering: 'pixelated' }} />
             <span className="text-sm text-gray-600 font-medium">Wiki</span>
           </button>
         </div>

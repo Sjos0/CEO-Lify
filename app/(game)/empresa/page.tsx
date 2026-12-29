@@ -7,7 +7,7 @@ import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import {
   AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, configurarPrazo, cuidarPublicidade, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
-  cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, naArea, naLoja,
+  cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
   nivelDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
   type AreaId, type Conta, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
@@ -15,13 +15,15 @@ import Equipe from '@/components/loja/Equipe';
 import { ComprarMercadorias, ReporMercadorias } from '@/components/loja/Estrategias';
 import { Estoque, Painel, Valores, exposto } from '@/components/loja/Resumo';
 import Contas from '@/components/loja/Contas';
+import Declaracao from '@/components/loja/Declaracao';
+import Abertura from '@/components/Abertura';
 import Dinheiro from '@/components/loja/Dinheiro';
 import GraficoFluxo from '@/components/loja/Fluxo';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
 type Rota =
-  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' | 'fcomprar' | 'frepor' }
+  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' | 'fcomprar' | 'frepor' | 'config' | 'falencia' }
   | { t: 'candidatos'; funcao: Funcao } | { t: 'contrato'; id: string } | { t: 'detalhe'; e: { msg: string; detalhes?: string[] } }
   | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
   | { t: 'expor'; area: AreaId; id: string };
@@ -37,6 +39,7 @@ export default function EmpresaPage() {
   const [equipeToda, setEquipe] = useState<any[]>([]);
   const [aba, setAba] = useState<'feed' | 'relatorios'>('feed');
   const [prazo, setPrazo] = useState(1);
+  const [novoNome, setNovoNome] = useState('');
   const [abaEquipe, setAbaEquipe] = useState<'pessoas' | 'funcoes'>('pessoas');
   const [turnos, setTurnos] = useState(0);
   const [pessoal, setPessoal] = useState(0);
@@ -73,7 +76,7 @@ export default function EmpresaPage() {
     return () => window.removeEventListener('popstate', voltou);
   }, []);
 
-  if (!user || !empresas) return <div className="p-6">Carregando...</div>;
+  if (!user || !empresas) return <Abertura />;
   const empresa = empresas.find((e) => e.id === atual) ?? empresas[0];
   const rodada = getCurrentRound();
   if (!empresa)
@@ -461,6 +464,35 @@ export default function EmpresaPage() {
         <p className="mt-2 text-gray-500">{operador ? 'Aumenta um pouco as vendas. Parte do dinheiro entra só na rodada seguinte.' : 'Exige um Operador de Caixa.'}</p>
       </Cartao>
     );
+  } else if (rota.t === 'config') {
+    titulo = 'Configurações';
+    const custo = custoRenomear(empresa);
+    corpo = (
+      <>
+        <Cartao>
+          <p className="mb-2 text-xl font-bold">Nome da loja</p>
+          <input aria-label="Novo nome" className={campo} maxLength={30} placeholder={empresa.name} value={novoNome} onChange={(e) => setNovoNome(e.target.value)} />
+          <div className="my-2"><Linha rotulo="Custo (conta pessoal)" valor={<span className="text-red-600">-{brl(custo)}</span>} /></div>
+          <Botao onClick={() => setPedido({ operacao: `Mudar o nome para ${novoNome.trim()}`, valor: custo, turnos: 0, fazer: async () => { await renomear(user.uid, empresa.id, novoNome); setNovoNome(''); } })}>Mudar nome</Botao>
+        </Cartao>
+        <Cartao>
+          <p className="text-xl font-bold">Encerrar o negócio</p>
+          <p className="mb-3 text-gray-500">Venda ou peça falência. Veja a declaração antes de confirmar.</p>
+          <Botao leve onClick={() => ir({ t: 'falencia' })}>Vender ou pedir falência</Botao>
+        </Cartao>
+      </>
+    );
+  } else if (rota.t === 'falencia') {
+    titulo = 'Encerrar loja';
+    corpo = (
+      <Declaracao empresa={empresa} itens={itens} equipe={equipe} fechar={async () => {
+        const id = empresa.id;
+        history.go(-(pilha.length - 1));
+        setPilha([{ t: 'lista' }]);
+        setAtual('');
+        await fecharLoja(user.uid, id);
+      }} />
+    );
   } else if (rota.t === 'detalhe') {
     const e = rota.e;
     titulo = 'Detalhes';
@@ -507,7 +539,10 @@ export default function EmpresaPage() {
   }
 
   return (
-    <Tela titulo={titulo} voltar={voltar}>
+    <Tela titulo={titulo} voltar={voltar} direita={rota.t === 'loja' && (
+      // eslint-disable-next-line @next/next/no-img-element
+      <button aria-label="Configurações da loja" className="shrink-0 rounded-lg bg-white p-1" onClick={() => ir({ t: 'config' })}><img src="/icones/config.png" alt="" width={36} height={36} style={{ imageRendering: 'pixelated' }} /></button>
+    )}>
       {aviso && <p role="status" className="rounded-xl border border-gray-200 bg-purple-100 p-3">{aviso}</p>}
       {corpo}
       <footer className="fixed inset-x-0 bottom-0 grid grid-cols-3 bg-[#9C27B0] py-3 text-center text-white">

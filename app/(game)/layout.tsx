@@ -3,11 +3,14 @@
 import { useAuth } from '@/hooks/useAuth';
 import { useTurns } from '@/hooks/useTurns';
 import { useRouter, usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { db, doc, onSnapshot } from '@/lib/localdb';
 import { processarVendas } from '@/lib/comercio';
 import Link from 'next/link';
 import { Home, User, Briefcase, Bell, Menu } from 'lucide-react';
 
+import Divida from '@/components/loja/Divida';
+import Abertura from '@/components/Abertura';
 import DeveloperMode from '@/components/DeveloperMode';
 
 export default function GameLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +18,13 @@ export default function GameLayout({ children }: { children: React.ReactNode }) 
   useTurns();
   const router = useRouter();
   const pathname = usePathname();
+  const [saldo, setSaldo] = useState<number>();
+  const negativo = (saldo ?? 0) < 0;
+
+  useEffect(() => {
+    if (!user) return;
+    return onSnapshot(doc(db, 'users', user.uid), (s) => setSaldo(s.data()?.personalCash ?? 0));
+  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -31,9 +41,11 @@ export default function GameLayout({ children }: { children: React.ReactNode }) 
     return () => clearInterval(t);
   }, [user]);
 
-  if (loading || !user) {
-    return <div className="flex items-center justify-center min-h-screen bg-bg-dark text-white">Carregando...</div>;
+  if (loading || !user || saldo === undefined) {
+    return <Abertura />;
   }
+
+  if (negativo) return <Divida userId={user.uid} saldo={saldo} />;
 
   const navItems = [
     { name: 'Início', href: '/dashboard', icon: Home },

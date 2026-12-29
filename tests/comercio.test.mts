@@ -116,3 +116,15 @@ test('a cada 4 minutos; compra o personalizado; margem do repositor é fixa', ()
   assert.equal(itens[0].areas.centro.margem, 25);
   assert.equal(c.feed.filter((e: any) => e.msg.includes('comprou')).length, 1);
 });
+
+test('renomear fica mais caro; falência cobra contas e devolve 70%', async () => {
+  await setDoc(doc(db, 'users', 'u'), { turns: 50, personalCash: 600 });
+  await R.renomear('u', 'c', 'Nova');
+  await assert.rejects(() => R.renomear('u', 'c', 'Outra'), /insuficiente/);
+  const c = await loja();
+  const d = R.declaracao({ ...c, companyCash: 0, contas: [{ id: 'x', desc: 'x', valor: 1e9, vence: 1 }] }, [], [], 2);
+  assert.equal(d.imovel, d.investido * 0.7);
+  assert.ok(d.total < 0);
+  await R.fecharLoja('u', 'c');
+  assert.equal((await getDoc(doc(db, 'companies', 'c'))).data(), undefined);
+});

@@ -10,12 +10,13 @@ export const Icone = ({ loja, id, t = 48 }: { loja: Loja; id: string; t?: number
   <img src={`/produtos/${loja}/${id}.png`} alt="" width={t} height={t} style={{ imageRendering: 'pixelated' }} />
 );
 
-export function Tela({ titulo, voltar, children }: { titulo: string; voltar: () => void; children: React.ReactNode }) {
+export function Tela({ titulo, voltar, direita, children }: { titulo: string; voltar: () => void; direita?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-100 pb-28 text-gray-900">
       <header className="sticky top-0 z-10 flex items-center gap-3 bg-[#9C27B0] shadow-md p-4 text-white">
         <button aria-label="Voltar" className="rounded-lg bg-white/15 p-2" onClick={voltar}><ArrowLeft size={20} /></button>
-        <h1 className="text-2xl font-bold">{titulo}</h1>
+        <h1 className={`text-2xl font-bold ${direita ? 'min-w-0 flex-1 truncate text-center' : ''}`}>{titulo}</h1>
+        {direita}
       </header>
       <main className="space-y-3 p-4">{children}</main>
     </div>
@@ -35,7 +36,7 @@ export const Botao = ({ children, onClick, leve }: { children: React.ReactNode; 
 );
 
 export const Linha = ({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) => (
-  <p className="flex justify-between gap-3"><span className="text-gray-500">{rotulo}</span><span className="font-bold">{valor}</span></p>
+  <p className="flex justify-between gap-3"><span className="text-gray-500">{rotulo}</span><span className="whitespace-nowrap font-bold">{valor}</span></p>
 );
 
 export const Barra = ({ usado, total }: { usado: number; total: number }) => (

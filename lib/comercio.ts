@@ -426,17 +426,15 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const eventos: Evento[] = [];
   const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
 
-  const naHora = (f: Funcao) => {
-    const ultimos = (c.ultimos ??= {});
-    if (t - (ultimos[f] ?? -Infinity) < INTERVALO_FUNCIONARIO) return false;
-    ultimos[f] = t;
-    return true;
-  };
+  // O relógio só reinicia quando o funcionário faz algo; sem trabalho, ele segue de prontidão.
+  const ultimos = (c.ultimos ??= {});
+  const naHora = (f: Funcao) => t - (ultimos[f] ?? -Infinity) >= INTERVALO_FUNCIONARIO;
   const comprador = ativa.get('comprador');
   if (comprador && naHora('comprador')) {
     const cfg = ajustes(c, equipe).comprador;
     const { gasto, feito } = abastecer(c, itens, c.companyCash - cfg.caixaMinimo, cfg, nivelDe(comprador).lote, comprador);
     if (gasto) {
+      ultimos.comprador = t;
       c.companyCash = centavos(c.companyCash - gasto);
       anotar(c, rodada, 'despesa', gasto);
       eventos.push({ t, msg: `Comprador ${quem(comprador)} comprou`, detalhes: feito });
@@ -446,7 +444,10 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   if (repositor) fixarMargens(c, itens);
   if (repositor && naHora('repositor')) {
     const feito = repor(itens, c, nivelDe(repositor).lote);
-    if (feito.length) eventos.push({ t, msg: `Repositor ${quem(repositor)} repôs`, detalhes: feito });
+    if (feito.length) {
+      ultimos.repositor = t;
+      eventos.push({ t, msg: `Repositor ${quem(repositor)} repôs`, detalhes: feito });
+    }
   }
 
   // Mais movimento à tarde e menos de madrugada; a média do dia não muda.

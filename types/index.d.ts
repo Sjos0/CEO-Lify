@@ -78,4 +78,7 @@ export interface Email {
   attachmentValue?: number;
   isClaimed?: boolean;
   timestamp: number;
+  tipo?: 'relatorio' | 'alerta' | 'marco' | 'novidade';
+  rodada?: number;
+  acao?: { rotulo: string; href: string };
 }

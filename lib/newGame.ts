@@ -1,4 +1,5 @@
 import { db, doc, getDoc, setDoc, addDoc, collection } from '@/lib/localdb';
+import { VERSAO } from '@/lib/correio';
 
 // Cria o perfil local e o e-mail inicial na primeira abertura; devolve o perfil.
 export async function ensureProfile(uid: string) {
@@ -9,7 +10,7 @@ export async function ensureProfile(uid: string) {
   const profile = {
     uid, email: '', displayName: 'CEO', photoURL: '',
     personalCash: 0, totalNetWorth: 0, createdAt: Date.now(),
-    turns: 50, lastTurnUpdate: Date.now(), startedAtRound: 1, lastRoundUpdate: 1,
+    turns: 50, lastTurnUpdate: Date.now(), startedAtRound: 1, lastRoundUpdate: 1, versaoVista: VERSAO,
   };
   await addDoc(collection(db, 'emails'), {
     ownerId: uid,

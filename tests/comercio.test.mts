@@ -128,3 +128,24 @@ test('renomear fica mais caro; falência cobra contas e devolve 70%', async () =
   await R.fecharLoja('u', 'c');
   assert.equal((await getDoc(doc(db, 'companies', 'c'))).data(), undefined);
 });
+
+const { atualizarCorreio }: any = await import("../lib/correio.ts").then((m: any) => m.default ?? m);
+const { getDocs, collection }: any = await import("../lib/localdb.ts").then((m: any) => m.default ?? m);
+const emails = async () => (await getDocs(collection(db, 'emails'))).docs.map((d: any) => d.id).sort();
+
+test('correio: relatório, aviso e marco chegam uma vez só', async () => {
+  await setDoc(doc(db, 'users', 'u'), { turns: 50, personalCash: 0, createdAt: Date.now() - 86_400_000 });
+  await setDoc(doc(db, 'users', 'local'), { createdAt: Date.now() - 86_400_000 }); // define a rodada 2
+  await setDoc(doc(db, 'companies', 'c'), { ownerId: 'u', offerId: 'ferragens', companyCash: 0, fluxo: { 1: { receita: 100, despesa: 40 } }, contas: [{ id: 'x_1', desc: 'x', valor: 50, vence: 1 }] });
+  await atualizarCorreio('u');
+  const primeiro = await emails();
+  assert.deepEqual(primeiro, ['aviso_c_atraso_2', 'marco_primeiro_lucro', 'rel_c_1', 'versao_1.6.0']);
+  await atualizarCorreio('u');
+  assert.deepEqual(await emails(), primeiro);
+});
+
+test('comprador sem trabalho não reinicia o relógio', () => {
+  const c: any = { offerId: 'ferragens', companyCash: 0 };
+  R.simularLeva(c, [], [{ funcao: 'comprador', nivel: 0 }], 0, 1, () => 0.999999);
+  assert.equal(c.ultimos.comprador, undefined);
+});

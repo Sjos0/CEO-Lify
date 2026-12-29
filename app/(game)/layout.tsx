@@ -6,6 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { db, doc, onSnapshot } from '@/lib/localdb';
 import { processarVendas } from '@/lib/comercio';
+import { atualizarCorreio } from '@/lib/correio';
 import Link from 'next/link';
 import { Home, User, Briefcase, Bell, Menu } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export default function GameLayout({ children }: { children: React.ReactNode }) 
   // Vendas automáticas: ao abrir o app (tempo fechado) e a cada 5s.
   useEffect(() => {
     if (!user) return;
-    const rodar = () => processarVendas(user.uid).catch(console.error);
+    const rodar = () => processarVendas(user.uid).then(() => atualizarCorreio(user.uid)).catch(console.error);
     rodar();
     const t = setInterval(rodar, 5_000);
     return () => clearInterval(t);

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import PixelIcone from '@/components/loja/PixelIcone';
 import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
@@ -14,6 +13,8 @@ import {
 } from '@/lib/comercio';
 import Equipe from '@/components/loja/Equipe';
 import { ComprarMercadorias, ReporMercadorias } from '@/components/loja/Estrategias';
+import { Estoque, Painel, Valores, exposto } from '@/components/loja/Resumo';
+import Contas from '@/components/loja/Contas';
 import Dinheiro from '@/components/loja/Dinheiro';
 import GraficoFluxo from '@/components/loja/Fluxo';
 import { getCurrentRound } from '@/lib/gameLoop';
@@ -150,7 +151,7 @@ export default function EmpresaPage() {
   );
   const custoServicos = (tipo: string) => contratos.map((k) => CAMPANHAS.find((c) => c.id === k.id)!).filter((c) => c.tipo === tipo);
   const linhaServico = (nome: string, lista: { parcela: number }[]) => (
-    <Linha rotulo={`${nome}: ${lista.length} contrato(s)`} valor={`${brl(lista.reduce((a, c) => a + c.parcela, 0))}/rodada`} />
+    <Linha rotulo={`${nome}: ${lista.length} contrato(s)`} valor={<span className="text-red-600">-{brl(lista.reduce((a, c) => a + c.parcela, 0))}/rodada</span>} />
   );
   const estruturas = [
     { nome: 'Mostruário', nivel: empresa.nivelMostruario ?? 1, info: `${150 * (empresa.nivelMostruario ?? 1)} produtos, ${25 * (empresa.nivelMostruario ?? 1)} m²`, campo: 'nivelMostruario' as const },
@@ -180,36 +181,33 @@ export default function EmpresaPage() {
       </>
     );
   } else if (rota.t === 'loja') {
-    const menu = [
-      { t: 'areas', nome: 'Áreas de venda', info: `${itens.reduce((a, i) => a + naLoja(i), 0)} expostos`, icone: 'areas' },
-      { t: 'estoque', nome: 'Estoque', info: `${noEstoque(itens)}/${capEstoque(empresa)}`, icone: 'estoque' },
-    ] as const;
+    const tudo = exposto(loja, itens);
+    const devendo = contas.filter((x) => x.vence <= rodada + 1).reduce((a, x) => a + x.valor, 0);
     corpo = (
       <>
         {atraso.length > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Há contas vencidas. A equipe parou até você pagar em Financeiro.</p>}
-        <div className="grid grid-cols-2 gap-3">
-          {menu.map(({ t, nome, info, icone }) => (
-            <Cartao key={t} onClick={() => ir({ t })}>
-              <span className="mb-2 block text-[#9C27B0]"><PixelIcone nome={icone} t={40} /></span>
-              <span className="block text-xl font-bold">{nome}</span>
-              <span className="text-gray-500">{info}</span>
-            </Cartao>
-          ))}
-        </div>
         {empresa.resumo && Date.now() - empresa.resumo.t < 10 * 60_000 && <p className="entra rounded-xl bg-white p-3 shadow-sm">{empresa.resumo.msg}</p>}
         <Botao onClick={() => { aberto.current = Date.now(); ir({ t: 'atividade' }); }}>Ver atividade em tempo real</Botao>
-        {secao('Funcionários', 'equipe', <>
-          <Linha rotulo="Pessoas" valor={`${equipe.length}/${maxEquipe(empresa)}`} />
-          {equipe.map((e) => <Linha key={e.id} rotulo={e.nome ?? FUNCOES[e.funcao as Funcao].nome} valor={`★ ${nivelDe(e).estrelas}`} />)}
-        </>)}
+        <Painel titulo="Mostruário" caixa={`${tudo.qtd}/${AREAS.reduce((a, x) => a + capArea(empresa, x.id), 0)}`} legenda="Produtos" estrelas={tudo.estrelas} onClick={() => ir({ t: 'areas' })}>
+          <Valores custo={tudo.custo} venda={tudo.venda} />
+        </Painel>
+        <Estoque loja={loja} itens={itens} total={capEstoque(empresa)} onClick={() => ir({ t: 'estoque' })} />
+        <Painel titulo="Funcionários" caixa={`${equipe.length}/${maxEquipe(empresa)}`} legenda="Pessoas" onClick={() => ir({ t: 'equipe' })}>
+          {ATRIBUTOS.map((a, j) => {
+            const media = equipe.reduce((t, e) => t + 'DCBA'.indexOf(nivelDe(e).atributos[j]), 0) / (equipe.length || 1);
+            return <Linha key={a} rotulo={a} valor={equipe.length ? 'DCBA'[Math.round(media)] : '-'} />;
+          })}
+          <Linha rotulo="Mensal:" valor={<span className="whitespace-nowrap text-red-600">-{brl(equipe.reduce((t, e) => t + nivelDe(e).custo, 0))}</span>} />
+        </Painel>
         {secao('Serviços', 'servicos', <>
-          <Linha rotulo="Essenciais: 2 contratos" valor="R$ 300/rodada" />
+          <Linha rotulo="Essenciais: 2 contratos" valor={<span className="text-red-600">-R$ 300/rodada</span>} />
           {linhaServico('Publicidade', custoServicos('Publicidade'))}
           {linhaServico('Tecnologia', custoServicos('Tecnologia'))}
         </>)}
         {secao('Estrutura', 'estrutura', estruturas.map((e) => <Linha key={e.nome} rotulo={`${e.nome} (nível ${e.nivel})`} valor={e.info} />))}
         {secao('Financeiro', 'caixa', <>
           <Linha rotulo="Caixa" valor={<Dinheiro valor={empresa.companyCash ?? 0} />} />
+          <Linha rotulo="A pagar" valor={<span className="text-red-600">-{brl(devendo)}</span>} />
           <Linha rotulo="Patrimônio" valor={brl(patrimonioDe(empresa))} />
           <GraficoFluxo lojas={[empresa]} rodada={rodada} />
         </>)}
@@ -247,14 +245,15 @@ export default function EmpresaPage() {
       </>
     );
   } else if (rota.t === 'areas') {
-    titulo = 'Áreas de venda';
-    corpo = AREAS.map((a) => (
-      <Cartao key={a.id} onClick={() => ir({ t: 'area', area: a.id })}>
-        <Linha rotulo={a.nome} valor={`${naArea(itens, a.id)}/${capArea(empresa, a.id)}`} />
-        <Barra usado={naArea(itens, a.id)} total={capArea(empresa, a.id)} />
-        <span className="text-sm text-gray-500">Atenção dos clientes: {'●'.repeat(a.peso)}{'○'.repeat(4 - a.peso)}</span>
-      </Cartao>
-    ));
+    titulo = 'Mostruário';
+    corpo = AREAS.map((a) => {
+      const t = exposto(loja, itens, a.id);
+      return (
+        <Painel key={a.id} titulo={a.nome} caixa={`${t.qtd}/${capArea(empresa, a.id)}`} legenda="Produtos" estrelas={t.estrelas} onClick={() => ir({ t: 'area', area: a.id })}>
+          <Valores custo={t.custo} venda={t.venda} />
+        </Painel>
+      );
+    });
   } else if (rota.t === 'area' || rota.t === 'escolher') {
     const area = AREAS.find((a) => a.id === rota.area)!;
     const escolher = rota.t === 'escolher';
@@ -422,10 +421,10 @@ export default function EmpresaPage() {
         </div>
         <Cartao onClick={() => ir({ t: 'contas' })}>
           <span className="mb-2 block text-xl font-bold">Contas a pagar ›</span>
-          {atraso.length > 0 && <Linha rotulo={`Vencidas (${atraso.length})`} valor={brl(atraso.reduce((a, x) => a + x.valor, 0))} />}
+          {atraso.length > 0 && <Linha rotulo={`Vencidas (${atraso.length})`} valor={<span className="text-red-600">-{brl(atraso.reduce((a, x) => a + x.valor, 0))}</span>} />}
           {[0, 1, 2, 3].map((d) => {
             const l = contas.filter((x) => x.vence === rodada + d);
-            return l.length ? <Linha key={d} rotulo={`Rodada ${rodada + d} (${l.length})`} valor={brl(l.reduce((a, x) => a + x.valor, 0))} /> : null;
+            return l.length ? <Linha key={d} rotulo={`Rodada ${rodada + d} (${l.length})`} valor={<span className="text-red-600">-{brl(l.reduce((a, x) => a + x.valor, 0))}</span>} /> : null;
           })}
         </Cartao>
         <Cartao>
@@ -443,19 +442,12 @@ export default function EmpresaPage() {
       catch (e) { setAviso(e instanceof Error ? e.message : 'Falha ao pagar.'); }
     };
     const total = contas.filter((x) => x.vence <= rodada + 1).reduce((a, x) => a + x.valor, 0);
+    const temAssistente = equipe.some((e) => e.funcao === 'financeiro');
     corpo = (
-      <>
-        {equipe.some((e) => e.funcao === 'financeiro')
-          ? <Botao onClick={() => setPedido({ operacao: 'Pagar contas da rodada', valor: total, fazer: () => pagarTudo(user.uid, empresa.id) })}>Pedir ao Assistente Financeiro</Botao>
-          : <p className="text-gray-500">Contrate um Assistente Financeiro para pagar tudo com 1 turno.</p>}
-        {contas.map((x) => (
-          <Cartao key={x.id}>
-            <Linha rotulo={x.desc} valor={brl(x.valor)} />
-            <p className={x.vence < rodada ? 'text-red-700' : 'text-gray-500'}>{x.vence < rodada ? 'Vencida na' : 'Vence na'} rodada {x.vence}</p>
-            <button className="mt-2 rounded-lg bg-[#9C27B0] px-4 py-2 text-white" onClick={() => pagar(x.id)}>Pagar</button>
-          </Cartao>
-        ))}
-      </>
+      <Contas key={empresa.id} contas={contas} rodada={rodada} caixa={empresa.companyCash ?? 0} temAssistente={temAssistente} pagar={pagar}
+        assistente={() => (temAssistente
+          ? setPedido({ operacao: 'Pagar contas da rodada', valor: total, fazer: () => pagarTudo(user.uid, empresa.id) })
+          : ir({ t: 'contratar' }))} />
     );
   } else if (rota.t === 'pagamento') {
     titulo = 'Pagamento';

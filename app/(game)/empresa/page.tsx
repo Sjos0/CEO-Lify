@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import PixelIcone from '@/components/loja/PixelIcone';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,6 +12,7 @@ import {
   nivelDe, noEstoque, normalizar, pagarContas, patrimonioDe, precoVenda, transferir,
   type AreaId, type Conta, type Estrategia, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
+import Dinheiro from '@/components/loja/Dinheiro';
 import GraficoFluxo from '@/components/loja/Fluxo';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
@@ -34,6 +35,8 @@ export default function EmpresaPage() {
   const [aba, setAba] = useState<'feed' | 'relatorios'>('feed');
   const [prazo, setPrazo] = useState(1);
   const [turnos, setTurnos] = useState(0);
+  const [pessoal, setPessoal] = useState(0);
+  const aberto = useRef(0); // só anima o que chegar depois de abrir a atividade
   const [atual, setAtual] = useState('');
   const [pilha, setPilha] = useState<Rota[]>([{ t: 'lista' }]);
   const [qtd, setQtd] = useState(10);
@@ -50,7 +53,7 @@ export default function EmpresaPage() {
       ouvir('companies', setEmpresas),
       ouvir('inventory', (v) => setTodos(v.map((d) => normalizar(d, d.id)))),
       ouvir('employees', setEquipe),
-      onSnapshot(doc(db, 'users', user.uid), (s) => setTurnos(s.data()?.turns ?? 0)),
+      onSnapshot(doc(db, 'users', user.uid), (s) => { setTurnos(s.data()?.turns ?? 0); setPessoal(s.data()?.personalCash ?? 0); }),
     ];
     return () => fim.forEach((f) => f());
   }, [user]);
@@ -190,7 +193,8 @@ export default function EmpresaPage() {
             </Cartao>
           ))}
         </div>
-        <Botao onClick={() => ir({ t: 'atividade' })}>Ver atividade em tempo real</Botao>
+        {empresa.resumo && Date.now() - empresa.resumo.t < 10 * 60_000 && <p className="entra rounded-xl bg-white p-3 shadow-sm">{empresa.resumo.msg}</p>}
+        <Botao onClick={() => { aberto.current = Date.now(); ir({ t: 'atividade' }); }}>Ver atividade em tempo real</Botao>
         {secao('Funcionários', 'equipe', <>
           <Linha rotulo="Pessoas" valor={`${equipe.length}/${MAX_EQUIPE}`} />
           {equipe.map((e) => <Linha key={e.id} rotulo={e.nome ?? FUNCOES[e.funcao as Funcao].nome} valor={`★ ${nivelDe(e).estrelas}`} />)}
@@ -202,7 +206,7 @@ export default function EmpresaPage() {
         </>)}
         {secao('Estrutura', 'estrutura', estruturas.map((e) => <Linha key={e.nome} rotulo={`${e.nome} (nível ${e.nivel})`} valor={e.info} />))}
         {secao('Financeiro', 'caixa', <>
-          <Linha rotulo="Caixa" valor={brl(empresa.companyCash ?? 0)} />
+          <Linha rotulo="Caixa" valor={<Dinheiro valor={empresa.companyCash ?? 0} />} />
           <Linha rotulo="Patrimônio" valor={brl(patrimonioDe(empresa))} />
           <GraficoFluxo lojas={[empresa]} rodada={rodada} />
         </>)}
@@ -413,7 +417,10 @@ export default function EmpresaPage() {
     });
     corpo = (
       <>
-        <Cartao><Linha rotulo="Caixa (saldo disponível)" valor={brl(empresa.companyCash ?? 0)} /></Cartao>
+        <Cartao>
+          <Linha rotulo="Caixa da loja" valor={<Dinheiro valor={empresa.companyCash ?? 0} />} />
+          <Linha rotulo="Sua conta pessoal" valor={brl(pessoal)} />
+        </Cartao>
         <input className={campo} inputMode="numeric" placeholder="Valor" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, ''))} />
         <div className="flex gap-3">
           <Botao onClick={() => mover(1, 'Depositar')}>Depositar</Botao>
@@ -470,15 +477,17 @@ export default function EmpresaPage() {
         <p className="font-bold">Rodada {rodada}</p>
         <Barra usado={passado} total={100} />
         {aba === 'feed' && (feed.length ? feed.map((e: any, n: number) => (
-          <Cartao key={`${e.t}-${n}`} onClick={e.detalhes ? () => ir({ t: 'detalhe', e }) : undefined}>
+          <div key={`${e.t}-${e.msg}`} className={e.t > aberto.current ? 'entra' : ''} style={{ animationDelay: `${(e.d ?? 0) * 0.4}s` }}>
+          <Cartao onClick={e.detalhes ? () => ir({ t: 'detalhe', e }) : undefined}>
             <span className="flex items-center gap-3">
               {e.produto && <Icone loja={loja} id={e.produto} />}
               <span className="flex-1">
                 <span className="block">{e.msg}{e.detalhes ? ' ›' : ''}</span>
-                <span className="text-sm text-gray-500">{hora(e.t)}, {ha(e.t)} {Date.now() - e.t < 5 * 60000 && <b className="text-red-600">NOVO</b>}</span>
+                <span className="text-sm text-gray-500">{hora(e.t)}, {ha(e.t)} {Date.now() - e.t < 25_000 && <b className="novo text-red-600">NOVO</b>}</span>
               </span>
             </span>
           </Cartao>
+          </div>
         )) : <p>Nada aconteceu ainda. Exponha produtos nas áreas de venda.</p>)}
         {aba === 'relatorios' && (horas.length ? horas.map((h) => (
           <Cartao key={h.h}>
@@ -502,7 +511,7 @@ export default function EmpresaPage() {
       <footer className="fixed inset-x-0 bottom-0 grid grid-cols-3 bg-[#9C27B0] py-3 text-center text-white">
         <p><span className="block text-sm opacity-70">Rodada</span>{rodada}</p>
         <p><span className="block text-sm opacity-70">Turnos</span>{turnos}/50</p>
-        <p><span className="block text-sm opacity-70">Caixa</span>{brl(empresa.companyCash ?? 0)}</p>
+        <p><span className="block text-sm opacity-70">Caixa</span><span className="rounded-full bg-white px-2"><Dinheiro valor={empresa.companyCash ?? 0} /></span></p>
       </footer>
       {pedido && (
         <div className="fixed inset-0 z-20 flex items-end bg-black/50" onClick={() => setPedido(null)}>

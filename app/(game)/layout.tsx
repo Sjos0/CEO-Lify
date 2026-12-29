@@ -22,12 +22,12 @@ export default function GameLayout({ children }: { children: React.ReactNode }) 
     }
   }, [user, loading, router]);
 
-  // Vendas automáticas: ao abrir o app (tempo fechado) e a cada 30s.
+  // Vendas automáticas: ao abrir o app (tempo fechado) e a cada 5s.
   useEffect(() => {
     if (!user) return;
     const rodar = () => processarVendas(user.uid).catch(console.error);
     rodar();
-    const t = setInterval(rodar, 30_000);
+    const t = setInterval(rodar, 5_000);
     return () => clearInterval(t);
   }, [user]);
 

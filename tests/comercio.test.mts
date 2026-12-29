@@ -59,7 +59,9 @@ function rodada(nivel: number, campanha?: string) {
   const itens: any[] = CATALOGO.ferragens.slice(0, 10).map((p) => ({ id: p.id, productId: p.id, cost: p.custo, stock: 10,
     areas: { centro: { qtd: 4, alvo: 4, margem: 20 }, frente: { qtd: 3, alvo: 3, margem: 20 } } }));
   const equipe = (['comprador', 'repositor', 'vendedor'] as const).map((funcao) => ({ funcao, nivel, estrategia: 'vendidos', caixaMinimo: 0 }));
-  for (let i = 0; i < 720; i++) R.simularLeva(c, itens, equipe, i * 120000, 1, sorte);
+  const levas = new Set<number>();
+  for (let i = 0; i < 86_400_000 / R.INTERVALO_VISITA; i++) levas.add(R.simularLeva(c, itens, equipe, i * R.INTERVALO_VISITA, 1, sorte).visitantes);
+  assert.ok(levas.size >= 3, 'o número de visitantes precisa variar');
   const custo = 3 * R.NIVEIS[nivel].custo + 300 + (R.CAMPANHAS.find((x) => x.id === campanha)?.parcela ?? 0) + (campanha ? 2500 : 0);
   const lucro = itens.reduce((a, i) => a + (i.vendidos ?? 0) * i.cost * 0.2, 0) - custo;
   return Math.round(lucro);

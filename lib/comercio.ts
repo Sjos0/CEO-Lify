@@ -6,10 +6,11 @@ import { comercioOffers, propertiesList } from '@/lib/gameData';
 
 export const CAPACIDADE = 150;
 export const MAX_EQUIPE = 3;
-export const INTERVALO_VISITA = 2 * 60 * 1000;
-const MAX_VISITAS = 720; // até 24h com o app fechado
+export const INTERVALO_VISITA = 20 * 1000;
+const POR_DOIS_MIN = (2 * 60 * 1000) / INTERVALO_VISITA;
+const MAX_VISITAS = 4320; // até 24h com o app fechado
 const DIA = 24 * 60 * 60 * 1000;
-/** Visitantes por leva sem publicidade: lojas de item barato precisam de mais gente. */
+/** Média de visitantes a cada 2 minutos sem publicidade: lojas de item barato precisam de mais gente. */
 export const BASE_VISITAS: Record<Loja, number> = { bijuterias: 8, ferragens: 4, roupas: 1.5 };
 export const ESSENCIAIS = [{ id: 'energia', nome: 'Energia', valor: 150 }, { id: 'agua', nome: 'Água', valor: 150 }];
 export const CAMPANHAS = [
@@ -22,9 +23,9 @@ export const CAMPANHAS = [
 
 /** Salário + encargos por rodada. O nível define o desempenho. */
 export const NIVEIS = [
-  { nome: 'Iniciante', estrelas: 2, custo: 1945.2, atributos: ['C', 'D', 'C', 'D'], lote: 8, venda: 1.15 },
-  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], lote: 16, venda: 1.25 },
-  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], lote: 30, venda: 1.4 },
+  { nome: 'Iniciante', estrelas: 2, custo: 1945.2, atributos: ['C', 'D', 'C', 'D'], ritmo: 1 / 2, lote: 30, venda: 1.15 },
+  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], ritmo: 1 / 3, lote: 22, venda: 1.25 },
+  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], ritmo: 1 / 2, lote: 30, venda: 1.4 },
 ] as const;
 export const ATRIBUTOS = ['Experiência', 'Trabalho em grupo', 'Profissionalismo', 'Comunicação'];
 export const CANDIDATOS: Record<Funcao, string[]> = {
@@ -40,7 +41,7 @@ export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
 
 export interface Conta { id: string; desc: string; valor: number; vence: number }
 export interface Contrato { id: string; inicio: number; prazo: number }
-export interface Evento { t: number; msg: string; detalhes?: string[]; produto?: string }
+export interface Evento { t: number; msg: string; detalhes?: string[]; produto?: string; d?: number }
 export interface Hora { h: number; vendas: number; receita: number; lucro: number; visitantes: number; compradores: number }
 export type Fluxo = Record<string, { receita: number; despesa: number }>;
 
@@ -302,6 +303,14 @@ function abastecer(c: any, itens: Item[], caixa: number, estrategia: Estrategia,
   return { gasto: centavos(gasto), feito };
 }
 
+/** Sorteio de chegadas: a média se mantém, mas o número varia. */
+function chegadas(media: number, sorte: () => number) {
+  const limite = Math.exp(-media);
+  let n = 0;
+  for (let p = sorte(); p > limite; p *= sorte()) n++;
+  return n;
+}
+
 /** Uma leva de visitantes no instante `t`. Altera a loja e os itens recebidos. */
 export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rodada: number, sorte: () => number = Math.random) {
   const loja = c.offerId as Loja;
@@ -311,7 +320,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
 
   const comprador = ativa.get('comprador');
-  if (comprador) {
+  if (comprador && sorte() < nivelDe(comprador).ritmo) {
     const { gasto, feito } = abastecer(c, itens, c.companyCash - (comprador.caixaMinimo ?? 0), comprador.estrategia, nivelDe(comprador).lote);
     if (gasto) {
       c.companyCash = centavos(c.companyCash - gasto);
@@ -320,20 +329,27 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     }
   }
   const repositor = ativa.get('repositor');
-  if (repositor) {
+  if (repositor && sorte() < nivelDe(repositor).ritmo) {
     const feito = repor(itens, c, nivelDe(repositor).lote);
     if (feito.length) eventos.push({ t, msg: `Repositor ${quem(repositor)} repôs`, detalhes: feito });
   }
 
-  // Parte fracionária vira chance de mais um visitante.
-  const inteiro = (n: number) => Math.floor(n) + (sorte() < n % 1 ? 1 : 0);
+  // Mais movimento à tarde e menos de madrugada; a média do dia não muda.
+  const agito = 1 + 0.5 * Math.sin((2 * Math.PI * (new Date(t).getHours() - 9)) / 24);
   const fator = BASE_VISITAS[loja] / 4;
-  let total = inteiro(BASE_VISITAS[loja] * (1 + 0.2 * ((c.nivelMostruario ?? 1) - 1)));
-  for (const k of ativos(c, rodada)) {
-    const s = CAMPANHAS.find((x) => x.id === k.id)!;
-    const n = inteiro(s.visitas * fator);
+  const origens = [
+    { nome: '', media: BASE_VISITAS[loja] * (1 + 0.2 * ((c.nivelMostruario ?? 1) - 1)) },
+    ...ativos(c, rodada).map((k) => {
+      const s = CAMPANHAS.find((x) => x.id === k.id)!;
+      return { nome: s.nome, media: s.visitas * fator };
+    }),
+  ];
+  let total = 0;
+  const vindos: string[] = [];
+  for (const o of origens) {
+    const n = chegadas((o.media * agito) / POR_DOIS_MIN, sorte);
     total += n;
-    if (n) eventos.push({ t, msg: `${s.nome} trouxe ${n} visitante(s).` });
+    if (n && o.nome) vindos.push(`${n} por ${o.nome}`);
   }
 
   const vendedor = ativa.get('vendedor');
@@ -349,7 +365,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
     if (!vaga || !produto) { feedbacks.push('Não encontrou produtos.'); continue; }
     if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * bonus) { feedbacks.push('Não teve interesse pelos produtos.'); continue; }
-    const n = Math.min(vaga.qtd, sorte() < 0.5 ? 2 : 1);
+    const n = Math.min(vaga.qtd, sorte() < 0.6 ? 2 : 1);
     const valor = precoVenda(alvo.i.cost, vaga.margem) * n;
     vaga.qtd -= n;
     (alvo.i as any).vendidos = ((alvo.i as any).vendidos ?? 0) + n;
@@ -360,7 +376,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   }
   for (const [i, v] of vendas)
     eventos.push({ t, produto: i.productId, msg: `Venda de ${v.n}x ${CATALOGO[loja].find((p) => p.id === i.productId)!.nome} por R$ ${v.valor.toFixed(2).replace(".", ",")} à vista` });
-  if (total) eventos.push({ t, msg: `${total} visitante(s) no seu estabelecimento.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
+  if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
 
   c.companyCash = centavos(c.companyCash + receita);
   if (receita) anotar(c, rodada, 'receita', receita);
@@ -371,7 +387,10 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   hora.vendas += unidades; hora.visitantes += total; hora.compradores += compradores;
   hora.receita = centavos(hora.receita + receita); hora.lucro = centavos(hora.lucro + lucro);
   c.horas = horas.slice(-24);
-  c.feed = [...eventos.reverse(), ...(c.feed ?? [])].slice(0, 60);
+  // `d` é a ordem de entrada na tela; o milissegundo extra deixa cada aviso único.
+  eventos.forEach((e, n) => { e.d = n; e.t = t + n; });
+  c.feed = [...eventos.reverse(), ...(c.feed ?? [])].slice(0, 100);
+  return { visitantes: total, unidades, receita };
 }
 
 /** Processa tudo que aconteceu desde a última vez. */
@@ -388,9 +407,16 @@ export async function processarVendas(userId: string) {
     const rodada = getCurrentRound();
     const diasAtras = (t: number) => Math.round((new Date(agora).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DIA);
     const inicio = c.lastSaleAt ?? agora;
-    for (let v = 1; v <= Math.min(visitas, MAX_VISITAS); v++) {
+    const soma = { visitantes: 0, unidades: 0, receita: 0 };
+    const primeira = Math.max(1, visitas - MAX_VISITAS + 1); // fora por mais de 24h: vale o período recente
+    for (let v = primeira; v <= visitas; v++) {
       const t = inicio + v * INTERVALO_VISITA;
-      simularLeva(c, itens, equipe, t, Math.max(1, rodada - diasAtras(t)));
+      const r = simularLeva(c, itens, equipe, t, Math.max(1, rodada - diasAtras(t)));
+      soma.visitantes += r.visitantes; soma.unidades += r.unidades; soma.receita += r.receita;
+    }
+    // Ausência de 5 minutos ou mais vira um resumo.
+    if (visitas * INTERVALO_VISITA >= 5 * 60_000 && soma.visitantes) {
+      c.resumo = { t: agora, msg: `Enquanto você esteve fora: ${soma.visitantes} visitantes, ${soma.unidades} unidades vendidas e R$ ${soma.receita.toFixed(2).replace('.', ',')} em vendas.` };
     }
     gerarContas(c, equipe, rodada);
     c.lastSaleAt = inicio + visitas * INTERVALO_VISITA;

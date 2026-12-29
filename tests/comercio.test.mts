@@ -106,3 +106,13 @@ test('quarta vaga exige ampliar; repositor segue a ordem do jogador; a prazo ent
   R.simularLeva(d, [], op, 0, 2, () => 0.999);
   assert.ok(Math.abs(d.companyCash - antes - devido) < 0.01);
 });
+
+test('a cada 4 minutos; compra o personalizado; margem do repositor é fixa', () => {
+  const c: any = { offerId: 'ferragens', companyCash: 5000, funcoes: { comprador: { estrategia: 'escolhidos', caixaMinimo: 0, produtos: ['cadeado'] }, repositor: { margens: { prego: 25 } } } };
+  const itens: any[] = [{ id: 'p', productId: 'prego', cost: 5, stock: 0, areas: { centro: { qtd: 5, alvo: 5, margem: 70 } } }];
+  const equipe = ['comprador', 'repositor'].map((funcao) => ({ funcao, nivel: 0, companyId: 'c', ownerId: 'u' }));
+  for (let i = 0; i < 24; i++) R.simularLeva(c, itens, equipe, i * R.INTERVALO_VISITA, 1, () => 0.999999);
+  assert.equal(itens.find((i) => i.productId === 'cadeado').stock, 30);
+  assert.equal(itens[0].areas.centro.margem, 25);
+  assert.equal(c.feed.filter((e: any) => e.msg.includes('comprou')).length, 1);
+});

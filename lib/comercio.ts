@@ -23,9 +23,9 @@ export const CAMPANHAS = [
 
 /** Salário + encargos por rodada. O nível define o desempenho. */
 export const NIVEIS = [
-  { nome: 'Iniciante', estrelas: 2.5, custo: 1430, atributos: ['C', 'D', 'C', 'D'], ritmo: 1 / 3, lote: 24, convence: 0.12 },
-  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], ritmo: 1 / 2, lote: 30, convence: 0.2 },
-  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], ritmo: 2 / 3, lote: 36, convence: 0.33 },
+  { nome: 'Iniciante', estrelas: 2.5, custo: 1430, atributos: ['C', 'D', 'C', 'D'], lote: 60, convence: 0.12 },
+  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], lote: 90, convence: 0.2 },
+  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], lote: 120, convence: 0.33 },
 ] as const;
 export const ATRIBUTOS = ['Experiência', 'Trabalho em grupo', 'Profissionalismo', 'Comunicação'];
 export const CANDIDATOS: Record<Funcao, string[]> = {
@@ -44,13 +44,16 @@ export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
   marketing: { nome: 'Assistente de Marketing', faz: 'Contrata ou renova as publicidades escolhidas com 1 turno. Comande em Serviços.' },
   caixa: { nome: 'Operador de Caixa', faz: 'Processa vendas a prazo. Ative em Financeiro > Pagamento.' },
 };
-export const ESTRATEGIAS_COMPRA = { vendidos: 'Mais vendidos', equilibrado: 'Equilibrados (o que há menos)', menor: 'Menor preço', maior: 'Maior preço', lucro: 'Maior lucro', qualidade: 'Mais estrelas', escolhidos: 'Até 3 produtos escolhidos' };
-export const ESTRATEGIAS_REPOSICAO = { ordem: 'Minha ordem', vazios: 'Mais vazios primeiro', vendidos: 'Mais vendidos', lucro: 'Maior lucro', qualidade: 'Mais estrelas' };
+const COMUNS = { vendidos: 'Mais vendidos', qualidade: 'Maior qualidade', equilibrado: 'Equilibrados', menor: 'Menor preço', maior: 'Maior preço' };
+export const ESTRATEGIAS_COMPRA = { ...COMUNS, escolhidos: 'Personalizado' };
+export const ESTRATEGIAS_REPOSICAO = { ...COMUNS, ordem: 'Minha ordem' };
 export type Reposicao = keyof typeof ESTRATEGIAS_REPOSICAO;
+/** Comprador e repositor agem a cada 4 minutos; o nível define quantas unidades por vez. */
+export const INTERVALO_FUNCIONARIO = 4 * 60 * 1000;
 
 export interface Funcoes {
   comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[] };
-  repositor: Partial<Record<AreaId, { estrategia: Reposicao; ordem: string[] }>>;
+  repositor: Partial<Record<AreaId, { estrategia: Reposicao; ordem: string[] }>> & { margens?: Record<string, number> };
   marketing: { campanhas: string[]; prazo: number };
 }
 /** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
@@ -344,17 +347,30 @@ export async function transferir(userId: string, companyId: string, valor: numbe
 }
 
 const doCatalogo = (c: any, i: Item) => CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)!;
-const lucroDe = (c: any, i: Item) => doCatalogo(c, i).custo * Math.max(0, ...Object.values(i.areas).map((v) => v!.margem));
+
+/** Quanto maior, maior a prioridade. Estratégia antiga ou desconhecida não muda a ordem. */
+function nota(estrategia: string, p: Produto, vendidos = 0) {
+  if (estrategia === 'vendidos') return vendidos;
+  if (estrategia === 'qualidade') return p.estrelas;
+  if (estrategia === 'equilibrado') return p.estrelas / p.custo;
+  if (estrategia === 'menor') return -p.custo;
+  return estrategia === 'maior' ? p.custo : 0;
+}
+
+/** A margem fixada no Repositor prevalece sobre a do mostruário. */
+function fixarMargens(c: any, itens: Item[]) {
+  const margens = ajustes(c).repositor.margens ?? {};
+  for (const i of itens)
+    if (margens[i.productId] !== undefined) for (const v of Object.values(i.areas)) v!.margem = margens[i.productId];
+}
 
 function repor(itens: Item[], c: any, max: number) {
   const feito: string[] = [];
   const cfg = ajustes(c).repositor;
   for (const { id, nome } of AREAS) {
     const { estrategia = 'ordem', ordem = [] } = cfg[id] ?? {};
-    const fila = ordenados(itens, id, ordem);
-    const nota = (i: any) => estrategia === 'vazios' ? -i.areas[id].qtd / (i.areas[id].alvo || 1)
-      : estrategia === 'vendidos' ? i.vendidos ?? 0 : estrategia === 'lucro' ? lucroDe(c, i) : estrategia === 'qualidade' ? doCatalogo(c, i).estrelas : 0;
-    for (const i of fila.sort((a, b) => nota(b) - nota(a))) {
+    const peso = (i: any) => nota(estrategia, doCatalogo(c, i), i.vendidos);
+    for (const i of ordenados(itens, id, ordem).sort((a, b) => peso(b) - peso(a))) {
       const vaga = i.areas[id]!;
       const n = Math.max(0, Math.min(vaga.alvo - vaga.qtd, i.stock, capArea(c, id) - naArea(itens, id), max));
       if (!n) continue;
@@ -367,29 +383,29 @@ function repor(itens: Item[], c: any, max: number) {
   return feito;
 }
 
-/** Compra os produtos que estão acabando, até `max` unidades. */
-function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number) {
-  const nota = (i: any) => {
-    switch (cfg.estrategia) {
-      case 'qualidade': return doCatalogo(c, i).estrelas;
-      case 'lucro': return lucroDe(c, i);
-      case 'menor': return -i.cost;
-      case 'maior': return i.cost;
-      case 'equilibrado': return -(i.stock + naLoja(i));
-      default: return i.vendidos ?? 0;
-    }
-  };
+/** Compra o que está acabando. Os 3 primeiros do mercado na estratégia têm prioridade. */
+function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number, dono: { companyId: string; ownerId: string }) {
+  const catalogo = CATALOGO[c.offerId as Loja];
+  const vendidos = (id: string) => (itens.find((i) => i.productId === id) as any)?.vendidos ?? 0;
+  const peso = (id: string) => nota(cfg.estrategia, catalogo.find((p) => p.id === id)!, vendidos(id));
+  const melhores = cfg.estrategia === 'escolhidos'
+    ? cfg.produtos
+    : catalogo.map((p) => p.id).filter((id) => cfg.estrategia !== 'vendidos' || vendidos(id)).sort((a, b) => peso(b) - peso(a)).slice(0, 3);
+  const expostos = cfg.estrategia === 'escolhidos' ? [] : itens.filter((i) => Object.keys(i.areas).length).map((i) => i.productId);
+  const fila = [...melhores, ...expostos.filter((id) => !melhores.includes(id)).sort((a, b) => peso(b) - peso(a))];
   let gasto = 0;
   const feito: string[] = [];
-  const escolhidos = cfg.estrategia === 'escolhidos';
-  const fila = itens.filter((i) => (escolhidos ? cfg.produtos.includes(i.productId) : Object.keys(i.areas).length) && i.stock < 5).sort((a, b) => nota(b) - nota(a));
-  for (const i of fila) {
-    const n = Math.min(10, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / i.cost));
+  for (const id of fila) {
+    const p = catalogo.find((x) => x.id === id)!;
+    let i = itens.find((x) => x.productId === id);
+    if ((i?.stock ?? 0) >= 15) continue;
+    const n = Math.min(30, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / (i?.cost ?? p.custo)));
     if (n <= 0) continue;
+    if (!i) itens.push((i = { companyId: dono.companyId, ownerId: dono.ownerId, id: `${dono.companyId}_${id}`, productId: id, cost: p.custo, stock: 0, areas: {} }));
     i.stock += n;
     max -= n;
     gasto += n * i.cost;
-    feito.push(`${n}x ${doCatalogo(c, i).nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
+    feito.push(`${n}x ${p.nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
   }
   return { gasto: centavos(gasto), feito };
 }
@@ -410,10 +426,16 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const eventos: Evento[] = [];
   const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
 
+  const naHora = (f: Funcao) => {
+    const ultimos = (c.ultimos ??= {});
+    if (t - (ultimos[f] ?? -Infinity) < INTERVALO_FUNCIONARIO) return false;
+    ultimos[f] = t;
+    return true;
+  };
   const comprador = ativa.get('comprador');
-  if (comprador && sorte() < nivelDe(comprador).ritmo) {
+  if (comprador && naHora('comprador')) {
     const cfg = ajustes(c, equipe).comprador;
-    const { gasto, feito } = abastecer(c, itens, c.companyCash - cfg.caixaMinimo, cfg, nivelDe(comprador).lote);
+    const { gasto, feito } = abastecer(c, itens, c.companyCash - cfg.caixaMinimo, cfg, nivelDe(comprador).lote, comprador);
     if (gasto) {
       c.companyCash = centavos(c.companyCash - gasto);
       anotar(c, rodada, 'despesa', gasto);
@@ -421,7 +443,8 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     }
   }
   const repositor = ativa.get('repositor');
-  if (repositor && sorte() < nivelDe(repositor).ritmo) {
+  if (repositor) fixarMargens(c, itens);
+  if (repositor && naHora('repositor')) {
     const feito = repor(itens, c, nivelDe(repositor).lote);
     if (feito.length) eventos.push({ t, msg: `Repositor ${quem(repositor)} repôs`, detalhes: feito });
   }

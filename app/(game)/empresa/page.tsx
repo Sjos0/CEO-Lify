@@ -13,13 +13,14 @@ import {
   type AreaId, type Conta, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
 import Equipe from '@/components/loja/Equipe';
+import { ComprarMercadorias, ReporMercadorias } from '@/components/loja/Estrategias';
 import Dinheiro from '@/components/loja/Dinheiro';
 import GraficoFluxo from '@/components/loja/Fluxo';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
 type Rota =
-  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' }
+  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' | 'fcomprar' | 'frepor' }
   | { t: 'candidatos'; funcao: Funcao } | { t: 'contrato'; id: string } | { t: 'detalhe'; e: { msg: string; detalhes?: string[] } }
   | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
   | { t: 'expor'; area: AreaId; id: string };
@@ -35,6 +36,7 @@ export default function EmpresaPage() {
   const [equipeToda, setEquipe] = useState<any[]>([]);
   const [aba, setAba] = useState<'feed' | 'relatorios'>('feed');
   const [prazo, setPrazo] = useState(1);
+  const [abaEquipe, setAbaEquipe] = useState<'pessoas' | 'funcoes'>('pessoas');
   const [turnos, setTurnos] = useState(0);
   const [pessoal, setPessoal] = useState(0);
   const aberto = useRef(0); // só anima o que chegar depois de abrir a atividade
@@ -294,6 +296,7 @@ export default function EmpresaPage() {
         <label className="block font-bold">Margem {margem}% <span className="font-normal text-gray-500">(sugerida {min}–{max}%)</span>
           <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} className="w-full accent-[#9C27B0]" />
         </label>
+        {equipe.some((e) => e.funcao === 'repositor') && ajustes(empresa).repositor.margens?.[p.id] !== undefined && <p className="rounded-xl bg-purple-100 p-3">O Repositor mantém a margem fixa em {ajustes(empresa).repositor.margens![p.id]}%.</p>}
         <p className="font-bold">Quantidade na área (0 retira)</p>
         {passos(i.stock + (i.areas[area]?.qtd ?? 0))}
         <Botao onClick={() => setPedido({ operacao: `Arrumar ${p.nome}`, valor: 0, volta: nova ? 2 : 1, fazer: () => expor(user.uid, i, area, qtd, margem, itens) })}>Confirmar</Botao>
@@ -302,11 +305,17 @@ export default function EmpresaPage() {
   } else if (rota.t === 'equipe') {
     titulo = 'Funcionários';
     corpo = (
-      <Equipe empresa={empresa} equipe={equipe} itens={itens}
+      <Equipe empresa={empresa} equipe={equipe} aba={abaEquipe} setAba={setAbaEquipe}
         contratar={() => (equipe.length < maxEquipe(empresa) ? ir({ t: 'contratar' }) : setAviso('Sem vaga. Amplie Funcionários em Estrutura.'))}
         demitir={(id) => setPedido({ operacao: 'Demitir', valor: 0, turnos: 0, fazer: () => demitir(id) })}
-        organizar={(area) => ir({ t: 'area', area })} />
+        abrir={(t) => ir({ t })} />
     );
+  } else if (rota.t === 'fcomprar' || rota.t === 'frepor') {
+    const salvo = () => { history.back(); window.addEventListener('popstate', () => setAviso('✓ Estratégia salva!'), { once: true }); };
+    titulo = rota.t === 'fcomprar' ? 'Comprar mercadorias' : 'Repor mercadorias';
+    corpo = rota.t === 'fcomprar'
+      ? <ComprarMercadorias key={empresa.id} empresa={empresa} equipe={equipe} salvo={salvo} />
+      : <ReporMercadorias key={empresa.id} empresa={empresa} itens={itens} salvo={salvo} organizar={(area) => ir({ t: 'area', area })} />;
   } else if (rota.t === 'contratar') {
     titulo = 'Contratar';
     corpo = (Object.keys(FUNCOES) as Funcao[]).filter((f) => !equipe.some((e) => e.funcao === f)).map((f) => (

@@ -208,3 +208,14 @@ test('calote só no vencimento; atraso volta na rodada seguinte; teto não trava
   for (let i = 100; i < 200 && !c.doPrazo.prazo; i++) R.simularLeva(c, itens, [{ funcao: 'caixa', nivel: 0 }], i * 20000, 1, sorte);
   assert.ok(c.doPrazo.prazo > 0);
 });
+
+test('formas desmarcadas não são usadas; taxas configuráveis; loja antiga é convertida', () => {
+  const antiga = R.regrasPrazo({ prazo: { meio: 'crediario', cartaoVista: false, credito: 'todos' } });
+  assert.deepEqual([antiga.parcCartao, antiga.boleto, antiga.debito, antiga.credito, antiga.analise], [false, true, false, false, 'todos']);
+  let s = 7; const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const c: any = { offerId: 'ferragens', companyCash: 0, aPrazo: true, prazo: { dinheiro: false, pix: false, credito: false, parcCartao: false, boleto: false, taxaDebito: 10 } };
+  const itens = [{ id: 'p', productId: 'parafuso', cost: 8, stock: 0, areas: { centro: { qtd: 500, alvo: 500, margem: 20 } } }];
+  for (let i = 0; i < 300; i++) R.simularLeva(c, itens, [{ funcao: 'caixa', nivel: 0 }], i * 20000, 1, sorte);
+  const compras = c.feed.filter((e: any) => e.msg.startsWith('✅'));
+  assert.ok(compras.length && compras.every((e: any) => e.msg.endsWith('Débito') && e.detalhes.some((d: string) => d.startsWith('Taxa da maquininha (10%)'))));
+});

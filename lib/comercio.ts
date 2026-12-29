@@ -253,16 +253,24 @@ export async function configurarPrazo(companyId: string, aPrazo: boolean) {
 
 /** Regras das vendas a prazo. Não gasta turno. */
 export interface Prazo {
-  meio: 'crediario' | 'cartao' | 'ambos'; cartaoVista: boolean; juros: number; parcelas: number; minima: number; entrada: number;
-  limite: number; credito: 'rigorosa' | 'todos'; antecipar: boolean; repassar: boolean; pix: boolean; descontoPix: number;
+  dinheiro: boolean; debito: boolean; credito: boolean; parcCartao: boolean; boleto: boolean;
+  taxaDebito: number; taxaCredito: number; taxaParcelado: number; taxaAntecipa: number; taxaPorParcela: number; juros: number; parcelas: number; minima: number; entrada: number;
+  limite: number; analise: 'rigorosa' | 'todos'; antecipar: boolean; repassar: boolean; pix: boolean; descontoPix: number;
 }
-export const regrasPrazo = (c: any): Prazo => ({
-  meio: 'ambos', cartaoVista: true, juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, credito: 'rigorosa', antecipar: false, repassar: false, pix: true, descontoPix: 0, ...c.prazo,
-});
+export const regrasPrazo = (c: any): Prazo => {
+  // Antes da v1.8: `meio`, `cartaoVista` e `credito` guardava a análise de crédito.
+  const { meio = 'ambos', cartaoVista = true, credito, ...salvo } = c.prazo ?? {};
+  const antigo = typeof credito === 'string';
+  return {
+    dinheiro: true, pix: true, debito: cartaoVista, credito: antigo || credito === undefined ? cartaoVista : credito,
+    parcCartao: meio !== 'crediario', boleto: meio !== 'cartao',
+    taxaDebito: 1.5, taxaCredito: 2.5, taxaParcelado: 2, taxaAntecipa: 1, taxaPorParcela: 0.5,
+    juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, analise: antigo ? credito : 'rigorosa',
+    antecipar: false, repassar: false, descontoPix: 0, ...salvo,
+  };
+};
 /** Taxa (%) da maquininha numa venda parcelada no cartão. */
-export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => 2 + (r.antecipar ? 1 + 0.5 * (parcelas - 1) : 0);
-export const TAXA_DEBITO = 1.5;
-export const TAXA_CREDITO = 2.5;
+export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => r.taxaParcelado + (r.antecipar ? r.taxaAntecipa + r.taxaPorParcela * (parcelas - 1) : 0);
 /** Vendas a prazo liberadas além do teto, para a primeira venda da rodada não travar. */
 export const FOLGA_TETO = 50;
 export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
@@ -492,11 +500,11 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const vendedor = ativa.get('vendedor');
   // Vendas a prazo só existem com Operador de Caixa ativo; ele recebe o que venceu.
   const operador = ativa.get('caixa');
-  const prazo = !!(operador && c.aPrazo);
+  const prazo = !!(operador && c.aPrazo && (regrasPrazo(c).parcCartao || regrasPrazo(c).boleto));
   const regras = regrasPrazo(c);
   // Extra de movimento e de procura pelo parcelamento; o acréscimo afasta um pouco.
   const repasse = (p: number) => (regras.repassar ? taxaCartao(regras, p) : 0);
-  const acrescimo = regras.juros + (regras.meio === 'cartao' ? repasse(regras.parcelas) : 0);
+  const acrescimo = regras.juros + (regras.parcCartao && !regras.boleto ? repasse(regras.parcelas) : 0);
   const atracao = 1 + Math.max(0, 0.08 + 0.02 * regras.parcelas - 0.006 * acrescimo);
   const procura = Math.min(0.75, Math.max(0.05, 0.32 + 0.08 * regras.parcelas - 0.02 * acrescimo - regras.entrada / 500));
   if (c.doPrazo?.rodada !== rodada) c.doPrazo = { rodada, total: 0, prazo: 0 };
@@ -580,12 +588,12 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const parcelas = regras.minima ? Math.min(regras.parcelas, Math.floor(financiado / regras.minima)) : regras.parcelas;
     let depois = prazo && sorte() < procura;
     let recusa = '';
-    const noCartao = depois && (regras.meio === 'cartao' || (regras.meio === 'ambos' && sorte() < 0.6));
+    const noCartao = depois && regras.parcCartao && (!regras.boleto || sorte() < 0.6);
     if (depois) {
       let chance = 0;
       if (parcelas < 1) [recusa, chance] = [`valor abaixo da parcela mínima de ${reais(regras.minima)}`, 0.2];
       else if (c.doPrazo.prazo + cheio > ((c.doPrazo.total + cheio) * regras.limite) / 100 + FOLGA_TETO) [recusa, chance] = [`teto de ${regras.limite}% de vendas a prazo atingido`, 0.2];
-      else if (!noCartao && regras.credito === 'rigorosa' && sorte() >= 0.7) [recusa, chance] = ['crédito não aprovado', 0.4];
+      else if (!noCartao && regras.analise === 'rigorosa' && sorte() >= 0.7) [recusa, chance] = ['crédito não aprovado', 0.4];
       if (recusa) {
         depois = false;
         if (sorte() < chance) { desistir(recusa); continue; }
@@ -596,11 +604,13 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       const escolha = sorte();
       const pix = 0.5 + regras.descontoPix * 0.02;
       const quer = escolha < pix ? 'Pix' : escolha < pix + 0.15 ? 'Débito' : escolha < pix + 0.3 ? 'Crédito à vista' : 'Dinheiro';
-      const aceita = quer === 'Dinheiro' || (quer === 'Pix' ? regras.pix : regras.cartaoVista);
-      if (!aceita && sorte() < 0.15) { desistir(`a loja não aceita ${quer === 'Pix' ? 'Pix' : 'cartão'}`); continue; }
-      forma = aceita ? quer : 'Dinheiro';
+      const aceitas = { Dinheiro: regras.dinheiro, Pix: regras.pix, 'Débito': regras.debito, 'Crédito à vista': regras.credito };
+      const outra = (Object.keys(aceitas) as (keyof typeof aceitas)[]).find((f) => aceitas[f]);
+      if (!outra) { desistir('a loja não aceita pagamento à vista'); continue; }
+      if (!aceitas[quer] && sorte() < 0.15) { desistir(`a loja não aceita ${quer}`); continue; }
+      forma = aceitas[quer] ? quer : outra;
       if (forma === 'Pix') valor = centavos(cheio * (1 - regras.descontoPix / 100));
-      taxaVista = forma === 'Débito' ? TAXA_DEBITO : forma === 'Crédito à vista' ? TAXA_CREDITO : 0;
+      taxaVista = forma === 'Débito' ? regras.taxaDebito : forma === 'Crédito à vista' ? regras.taxaCredito : 0;
     }
 
     vaga.qtd -= n;
@@ -632,7 +642,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
         const d = `Parcela ${k}/${parcelas} de ${item} (${noCartao ? 'cartão' : 'boleto'})`;
         conta.valor += v;
         if (noCartao) conta.itens.push(`${d}: ${reais(v)}`);
-        else conta.boletos.push({ venda: `${t}_${visitante}`, d, v, risco: (regras.credito === 'todos' ? 0.08 : 0.01) / parcelas });
+        else conta.boletos.push({ venda: `${t}_${visitante}`, d, v, risco: (regras.analise === 'todos' ? 0.08 : 0.01) / parcelas });
         aReceber.set(rodada + k, conta);
         detalhes.push(`Parcela ${k}/${parcelas}: ${reais(v)} na rodada ${rodada + k}`);
       }

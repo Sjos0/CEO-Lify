@@ -7,17 +7,21 @@ import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import {
-  AREAS, CAPACIDADE, FUNCOES, MAX_EQUIPE, ajustarComprador, comprar, contratar, custoMensal, demitir, expor,
-  naArea, naLoja, noEstoque, normalizar, precoVenda, transferir, type AreaId, type Estrategia, type Funcao, type Item,
+  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, MAX_EQUIPE, NIVEIS, ajustarComprador, ampliar, ativos, atrasadas,
+  cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, naArea, naLoja,
+  nivelDe, noEstoque, normalizar, pagarContas, patrimonioDe, precoVenda, transferir,
+  type AreaId, type Conta, type Estrategia, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
+import GraficoFluxo from '@/components/loja/Fluxo';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
 type Rota =
-  | { t: 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' }
+  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' }
+  | { t: 'candidatos'; funcao: Funcao } | { t: 'contrato'; id: string } | { t: 'detalhe'; e: { msg: string; detalhes?: string[] } }
   | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
   | { t: 'expor'; area: AreaId; id: string };
-interface Pedido { operacao: string; valor: number; fazer: () => Promise<void>; volta?: number }
+interface Pedido { operacao: string; valor: number; turnos?: number; fazer: () => Promise<void>; volta?: number }
 
 const campo = 'w-full rounded-xl border border-gray-200 bg-white p-3 text-lg';
 
@@ -27,10 +31,11 @@ export default function EmpresaPage() {
   const [empresas, setEmpresas] = useState<any[]>();
   const [todos, setTodos] = useState<Item[]>([]);
   const [equipeToda, setEquipe] = useState<any[]>([]);
-  const [logs, setLogs] = useState<any[]>([]);
+  const [aba, setAba] = useState<'feed' | 'relatorios'>('feed');
+  const [prazo, setPrazo] = useState(1);
   const [turnos, setTurnos] = useState(0);
-  const [atual, setAtual] = useState(0);
-  const [pilha, setPilha] = useState<Rota[]>([{ t: 'loja' }]);
+  const [atual, setAtual] = useState('');
+  const [pilha, setPilha] = useState<Rota[]>([{ t: 'lista' }]);
   const [qtd, setQtd] = useState(10);
   const [margem, setMargem] = useState(0);
   const [valor, setValor] = useState('');
@@ -45,7 +50,6 @@ export default function EmpresaPage() {
       ouvir('companies', setEmpresas),
       ouvir('inventory', (v) => setTodos(v.map((d) => normalizar(d, d.id)))),
       ouvir('employees', setEquipe),
-      ouvir('activity_logs', setLogs),
       onSnapshot(doc(db, 'users', user.uid), (s) => setTurnos(s.data()?.turns ?? 0)),
     ];
     return () => fim.forEach((f) => f());
@@ -63,12 +67,13 @@ export default function EmpresaPage() {
   }, []);
 
   if (!user || !empresas) return <div className="p-6">Carregando...</div>;
-  const empresa = empresas[atual] ?? empresas[0];
+  const empresa = empresas.find((e) => e.id === atual) ?? empresas[0];
+  const rodada = getCurrentRound();
   if (!empresa)
     return (
       <Tela titulo="Negócios" voltar={() => router.push('/dashboard')}>
-        <p>Você ainda não tem uma loja.</p>
-        <Botao onClick={() => router.push('/empresa/ofertas')}>Fundar loja</Botao>
+        <button aria-label="Criar loja" onClick={() => router.push('/empresa/ofertas')} className="ml-auto block h-12 w-12 rounded-full bg-[#9C27B0] text-3xl text-white">+</button>
+        <p>Você ainda não tem uma loja. Toque no + para fundar a primeira.</p>
       </Tela>
     );
 
@@ -125,25 +130,57 @@ export default function EmpresaPage() {
     </div>
   );
 
+  const contas: Conta[] = [...(empresa.contas ?? [])].sort((a, b) => a.vence - b.vence);
+  const atraso = atrasadas(empresa, rodada);
+  const contratos = ativos(empresa, rodada);
+  const feed = empresa.feed ?? [];
+  const hora = (t: number) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const ha = (t: number) => { const m = Math.max(0, Math.floor((Date.now() - t) / 60000)); return m < 60 ? `há ${m} min` : `há ${Math.floor(m / 60)} h`; };
+  const secao = (nome: string, t: 'equipe' | 'servicos' | 'estrutura' | 'caixa', filhos: React.ReactNode) => (
+    <Cartao onClick={() => ir({ t })}>
+      <span className="mb-2 flex justify-between text-xl font-bold">{nome}<span>›</span></span>
+      {filhos}
+    </Cartao>
+  );
+  const custoServicos = (tipo: string) => contratos.map((k) => CAMPANHAS.find((c) => c.id === k.id)!).filter((c) => c.tipo === tipo);
+  const linhaServico = (nome: string, lista: { parcela: number }[]) => (
+    <Linha rotulo={`${nome}: ${lista.length} contrato(s)`} valor={`${brl(lista.reduce((a, c) => a + c.parcela, 0))}/rodada`} />
+  );
+  const estruturas = [
+    { nome: 'Mostruário', nivel: empresa.nivelMostruario ?? 1, info: `${150 * (empresa.nivelMostruario ?? 1)} produtos, ${25 * (empresa.nivelMostruario ?? 1)} m²`, campo: 'nivelMostruario' as const },
+    { nome: 'Estoque', nivel: empresa.nivelEstoque ?? 1, info: `${capEstoque(empresa)} produtos, ${25 * (empresa.nivelEstoque ?? 1)} m²`, campo: 'nivelEstoque' as const },
+    { nome: 'Funcionários', nivel: 1, info: `${MAX_EQUIPE} pessoas, 25 m²`, campo: null },
+  ];
+
   let titulo = empresa.name;
   let corpo: React.ReactNode = null;
 
-  if (rota.t === 'loja') {
+  if (rota.t === 'lista') {
+    titulo = 'Negócios';
+    corpo = (
+      <>
+        <button aria-label="Criar loja" onClick={() => router.push('/empresa/ofertas')} className="ml-auto block h-12 w-12 rounded-full bg-[#9C27B0] text-3xl text-white">+</button>
+        {empresas.map((e) => (
+          <Cartao key={e.id} onClick={() => { setAtual(e.id); ir({ t: 'loja' }); }}>
+            <span className="block text-xl font-bold">{e.name}</span>
+            <span className="mb-3 block text-gray-500">Comércio / {e.businessCategory}</span>
+            <span className="grid grid-cols-3 text-center text-sm text-gray-500">
+              <span><b className="block text-lg text-gray-900">{equipeToda.filter((f) => f.companyId === e.id).length}</b>Funcionários</span>
+              <span><b className="block text-lg text-gray-900">{e.storageCapacity || 100} m²</b>Área construída</span>
+              <span><b className="block text-lg text-gray-900">Zn Única</b>Região</span>
+            </span>
+          </Cartao>
+        ))}
+      </>
+    );
+  } else if (rota.t === 'loja') {
     const menu = [
-      { t: 'areas', nome: 'Áreas de venda', info: `${itens.reduce((a, i) => a + naLoja(i), 0)}/150 expostos`, icone: 'areas' },
-      { t: 'estoque', nome: 'Estoque', info: `${noEstoque(itens)}/${CAPACIDADE} guardados`, icone: 'estoque' },
-      { t: 'equipe', nome: 'Equipe', info: `${equipe.length}/${MAX_EQUIPE} pessoas`, icone: 'equipe' },
-      { t: 'caixa', nome: 'Caixa', info: brl(empresa.companyCash ?? 0), icone: 'caixa' },
-      { t: 'atividade', nome: 'Atividade', info: 'Vendas e gastos', icone: 'atividade' },
+      { t: 'areas', nome: 'Áreas de venda', info: `${itens.reduce((a, i) => a + naLoja(i), 0)} expostos`, icone: 'areas' },
+      { t: 'estoque', nome: 'Estoque', info: `${noEstoque(itens)}/${capEstoque(empresa)}`, icone: 'estoque' },
     ] as const;
     corpo = (
       <>
-        {empresas.length > 1 && (
-          <select className={campo} value={atual} onChange={(e) => setAtual(Number(e.target.value))}>
-            {empresas.map((e, i) => <option key={e.id} value={i}>{e.name}</option>)}
-          </select>
-        )}
-        {empresa.divida > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Salários atrasados: {brl(empresa.divida)}. A equipe parou.</p>}
+        {atraso.length > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Há contas vencidas. A equipe parou até você pagar em Financeiro.</p>}
         <div className="grid grid-cols-2 gap-3">
           {menu.map(({ t, nome, info, icone }) => (
             <Cartao key={t} onClick={() => ir({ t })}>
@@ -153,7 +190,22 @@ export default function EmpresaPage() {
             </Cartao>
           ))}
         </div>
-        <Botao leve onClick={() => router.push('/empresa/ofertas')}>+ Fundar outra loja</Botao>
+        <Botao onClick={() => ir({ t: 'atividade' })}>Ver atividade em tempo real</Botao>
+        {secao('Funcionários', 'equipe', <>
+          <Linha rotulo="Pessoas" valor={`${equipe.length}/${MAX_EQUIPE}`} />
+          {equipe.map((e) => <Linha key={e.id} rotulo={e.nome ?? FUNCOES[e.funcao as Funcao].nome} valor={`★ ${nivelDe(e).estrelas}`} />)}
+        </>)}
+        {secao('Serviços', 'servicos', <>
+          <Linha rotulo="Essenciais: 2 contratos" valor="R$ 300/rodada" />
+          {linhaServico('Publicidade', custoServicos('Publicidade'))}
+          {linhaServico('Tecnologia', custoServicos('Tecnologia'))}
+        </>)}
+        {secao('Estrutura', 'estrutura', estruturas.map((e) => <Linha key={e.nome} rotulo={`${e.nome} (nível ${e.nivel})`} valor={e.info} />))}
+        {secao('Financeiro', 'caixa', <>
+          <Linha rotulo="Caixa" valor={brl(empresa.companyCash ?? 0)} />
+          <Linha rotulo="Patrimônio" valor={brl(patrimonioDe(empresa))} />
+          <GraficoFluxo lojas={[empresa]} rodada={rodada} />
+        </>)}
       </>
     );
   } else if (rota.t === 'estoque') {
@@ -164,7 +216,7 @@ export default function EmpresaPage() {
     });
     corpo = (
       <>
-        <Barra usado={noEstoque(itens)} total={CAPACIDADE} />
+        <Barra usado={noEstoque(itens)} total={capEstoque(empresa)} />
         <Botao onClick={() => ir({ t: 'comprar' })}>+ Comprar produtos</Botao>
         {noEstoque(itens) ? linhas : <p>Estoque vazio.</p>}
       </>
@@ -183,7 +235,7 @@ export default function EmpresaPage() {
           <Linha rotulo="No estoque" valor={item(p.id)?.stock ?? 0} />
           <Linha rotulo="Total" valor={brl(p.custo * qtd)} />
         </Cartao>
-        {passos(CAPACIDADE - noEstoque(itens))}
+        {passos(capEstoque(empresa) - noEstoque(itens))}
         <Botao onClick={() => setPedido({ operacao: `Comprar ${qtd}x ${p.nome}`, valor: p.custo * qtd, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, qtd, itens) })}>Comprar</Botao>
       </>
     );
@@ -191,8 +243,8 @@ export default function EmpresaPage() {
     titulo = 'Áreas de venda';
     corpo = AREAS.map((a) => (
       <Cartao key={a.id} onClick={() => ir({ t: 'area', area: a.id })}>
-        <Linha rotulo={a.nome} valor={`${naArea(itens, a.id)}/${a.cap}`} />
-        <Barra usado={naArea(itens, a.id)} total={a.cap} />
+        <Linha rotulo={a.nome} valor={`${naArea(itens, a.id)}/${capArea(empresa, a.id)}`} />
+        <Barra usado={naArea(itens, a.id)} total={capArea(empresa, a.id)} />
         <span className="text-sm text-gray-500">Atenção dos clientes: {'●'.repeat(a.peso)}{'○'.repeat(4 - a.peso)}</span>
       </Cartao>
     ));
@@ -209,7 +261,7 @@ export default function EmpresaPage() {
     const visiveis = itens.filter((i) => (escolher ? i.stock > 0 && !i.areas[area.id] : i.areas[area.id]));
     corpo = (
       <>
-        <Barra usado={naArea(itens, area.id)} total={area.cap} />
+        <Barra usado={naArea(itens, area.id)} total={capArea(empresa, area.id)} />
         {!escolher && <Botao onClick={() => ir({ t: 'escolher', area: area.id })}>+ Adicionar produto</Botao>}
         {visiveis.map((i) => {
           const v = i.areas[area.id];
@@ -243,15 +295,16 @@ export default function EmpresaPage() {
       </>
     );
   } else if (rota.t === 'equipe') {
-    titulo = 'Equipe';
+    titulo = 'Funcionários';
     corpo = (
       <>
-        {equipe.length < MAX_EQUIPE && <Botao onClick={() => ir({ t: 'contratar' })}>+ Contratar</Botao>}
+        {equipe.length < MAX_EQUIPE && <Botao onClick={() => ir({ t: 'contratar' })}>+ Contratar funcionário</Botao>}
         {equipe.map((e) => (
           <Cartao key={e.id}>
-            <p className="text-xl font-bold">{FUNCOES[e.funcao as Funcao].nome}</p>
-            <p className="text-gray-500">{FUNCOES[e.funcao as Funcao].faz}</p>
-            <Linha rotulo="Custo mensal" valor={brl(custoMensal(e.funcao))} />
+            <p className="text-xl font-bold">{e.nome ?? FUNCOES[e.funcao as Funcao].nome}</p>
+            <p className="text-gray-500">{FUNCOES[e.funcao as Funcao].nome}, {nivelDe(e).nome.toLowerCase()} <span className="text-[#FFB400]">★ {nivelDe(e).estrelas}</span></p>
+            {ATRIBUTOS.map((a, n) => <Linha key={a} rotulo={a} valor={nivelDe(e).atributos[n]} />)}
+            <Linha rotulo="Custo por rodada" valor={brl(nivelDe(e).custo)} />
             {e.funcao === 'comprador' && (
               <div className="my-3 space-y-2">
                 <label className="block">Estratégia
@@ -264,10 +317,9 @@ export default function EmpresaPage() {
                 <label className="block">Caixa mínimo (R$)
                   <input className={campo} inputMode="numeric" value={e.caixaMinimo} onChange={(ev) => ajustarComprador(e.id, e.estrategia, Number(ev.target.value.replace(/\D/g, '')))} />
                 </label>
-                <p className="text-sm text-gray-500">Compra de 10 em 10 o que está nas áreas e tem menos de 5 no estoque.</p>
               </div>
             )}
-            <button className="mt-2 text-red-700 underline" onClick={() => setPedido({ operacao: 'Demitir', valor: 0, fazer: () => demitir(e.id) })}>Demitir</button>
+            <button className="mt-2 text-red-700 underline" onClick={() => setPedido({ operacao: 'Demitir', valor: 0, turnos: 0, fazer: () => demitir(e.id) })}>Demitir</button>
           </Cartao>
         ))}
       </>
@@ -275,16 +327,85 @@ export default function EmpresaPage() {
   } else if (rota.t === 'contratar') {
     titulo = 'Contratar';
     corpo = (Object.keys(FUNCOES) as Funcao[]).filter((f) => !equipe.some((e) => e.funcao === f)).map((f) => (
-      <Cartao key={f} onClick={() => setPedido({ operacao: `Contratar ${FUNCOES[f].nome}`, valor: 0, volta: 1, fazer: () => contratar(user.uid, empresa.id, f) })}>
+      <Cartao key={f} onClick={() => ir({ t: 'candidatos', funcao: f })}>
         <p className="text-xl font-bold">{FUNCOES[f].nome}</p>
         <p className="text-gray-500">{FUNCOES[f].faz}</p>
-        <Linha rotulo="Salário" valor={brl(FUNCOES[f].salario)} />
-        <Linha rotulo="Custo mensal com encargos" valor={brl(custoMensal(f))} />
-        <Linha rotulo="Por rodada" valor={brl(custoMensal(f) / 30)} />
+      </Cartao>
+    ));
+  } else if (rota.t === 'candidatos') {
+    const f = rota.funcao;
+    titulo = FUNCOES[f].nome;
+    corpo = NIVEIS.map((n, i) => (
+      <Cartao key={n.nome} onClick={() => setPedido({ operacao: `Contratar ${CANDIDATOS[f][i]}`, valor: n.custo, volta: 2, fazer: () => contratar(user.uid, empresa.id, f, i) })}>
+        <p className="text-xl font-bold">{CANDIDATOS[f][i]} <span className="text-[#FFB400]">★ {n.estrelas}</span></p>
+        <p className="text-gray-500">{n.nome}</p>
+        {ATRIBUTOS.map((a, j) => <Linha key={a} rotulo={a} valor={n.atributos[j]} />)}
+        <Linha rotulo="Salário + encargos por rodada" valor={brl(n.custo)} />
+      </Cartao>
+    ));
+  } else if (rota.t === 'servicos') {
+    titulo = 'Serviços';
+    corpo = (
+      <>
+        <Botao onClick={() => ir({ t: 'ofertasServ' })}>+ Contratar serviço</Botao>
+        {ESSENCIAIS.map((e) => <Cartao key={e.id}><Linha rotulo={`${e.nome} (essencial)`} valor={`${brl(e.valor)}/rodada`} /></Cartao>)}
+        {contratos.map((k) => {
+          const c = CAMPANHAS.find((x) => x.id === k.id)!;
+          return (
+            <Cartao key={k.id}>
+              <p className="text-xl font-bold">{c.nome}</p>
+              <Linha rotulo="Custo" valor={`${brl(c.parcela)}/rodada`} />
+              <Linha rotulo="Ativo até a rodada" valor={k.inicio + k.prazo - 1} />
+              <button className="mt-2 text-red-700 underline" onClick={() => setPedido({ operacao: `Cancelar ${c.nome}`, valor: c.multa, fazer: () => cancelarServico(user.uid, empresa.id, k.id) })}>Cancelar (multa {brl(c.multa)})</button>
+            </Cartao>
+          );
+        })}
+      </>
+    );
+  } else if (rota.t === 'ofertasServ') {
+    titulo = 'Selecionar oferta';
+    corpo = CAMPANHAS.filter((c) => !contratos.some((k) => k.id === c.id)).map((c) => (
+      <Cartao key={c.id} onClick={() => { setPrazo(1); ir({ t: 'contrato', id: c.id }); }}>
+        <p className="text-xl font-bold">{c.nome}</p>
+        <p className="text-gray-500">{c.tipo}</p>
+        <Linha rotulo="Sinal" valor={brl(c.sinal)} />
+        <Linha rotulo="Por rodada" valor={brl(c.parcela)} />
+        <Linha rotulo="Prazo" valor="até 3 rodadas" />
+      </Cartao>
+    ));
+  } else if (rota.t === 'contrato') {
+    const c = CAMPANHAS.find((x) => x.id === rota.id)!;
+    titulo = 'Confirmar contrato';
+    corpo = (
+      <>
+        <Cartao>
+          <p className="text-xl font-bold">{c.nome}</p>
+          <p className="my-2">O contrato começa com o sinal de {brl(c.sinal)} e traz visitantes até o fim do prazo. Cada parcela de {brl(c.parcela)} vence nas rodadas seguintes.</p>
+          <p>Cancelar antes custa {brl(c.multa)} de multa.</p>
+        </Cartao>
+        <label className="block font-bold">Prazo
+          <select className={campo} value={prazo} onChange={(e) => setPrazo(Number(e.target.value))}>
+            {[1, 2, 3].map((n) => <option key={n} value={n}>{n} rodada(s)</option>)}
+          </select>
+        </label>
+        <Botao onClick={() => setPedido({ operacao: `Contratar ${c.nome}`, valor: c.sinal, volta: 2, fazer: () => contratarServico(user.uid, empresa.id, c.id, prazo) })}>Contratar</Botao>
+      </>
+    );
+  } else if (rota.t === 'estrutura') {
+    titulo = 'Estrutura';
+    corpo = estruturas.map((e) => (
+      <Cartao key={e.nome}>
+        <p className="text-xl font-bold">{e.nome}, nível {e.nivel}</p>
+        <p className="mb-2 text-gray-500">{e.info}</p>
+        {e.campo && e.nivel < 3 && (
+          <Botao onClick={() => setPedido({ operacao: `Ampliar ${e.nome}`, valor: custoAmpliar(empresa, e.nivel), fazer: () => ampliar(user.uid, empresa.id, e.campo!) })}>
+            Ampliar por {brl(custoAmpliar(empresa, e.nivel))}
+          </Botao>
+        )}
       </Cartao>
     ));
   } else if (rota.t === 'caixa') {
-    titulo = 'Caixa';
+    titulo = 'Financeiro';
     const n = Number(valor);
     const mover = (sinal: number, nome: string) => setPedido({
       operacao: `${nome} ${brl(n)}`, valor: sinal > 0 ? n : 0,
@@ -292,18 +413,86 @@ export default function EmpresaPage() {
     });
     corpo = (
       <>
-        <Cartao><Linha rotulo="Caixa da loja" valor={brl(empresa.companyCash ?? 0)} /></Cartao>
+        <Cartao><Linha rotulo="Caixa (saldo disponível)" valor={brl(empresa.companyCash ?? 0)} /></Cartao>
         <input className={campo} inputMode="numeric" placeholder="Valor" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, ''))} />
-        <Botao onClick={() => mover(1, 'Depositar')}>Depositar do cofre pessoal</Botao>
-        <Botao leve onClick={() => mover(-1, 'Retirar')}>Retirar para o cofre pessoal</Botao>
+        <div className="flex gap-3">
+          <Botao onClick={() => mover(1, 'Depositar')}>Depositar</Botao>
+          <Botao leve onClick={() => mover(-1, 'Retirar')}>Retirar</Botao>
+        </div>
+        <Cartao onClick={() => ir({ t: 'contas' })}>
+          <span className="mb-2 block text-xl font-bold">Contas a pagar ›</span>
+          {atraso.length > 0 && <Linha rotulo={`Vencidas (${atraso.length})`} valor={brl(atraso.reduce((a, x) => a + x.valor, 0))} />}
+          {[0, 1, 2, 3].map((d) => {
+            const l = contas.filter((x) => x.vence === rodada + d);
+            return l.length ? <Linha key={d} rotulo={`Rodada ${rodada + d} (${l.length})`} valor={brl(l.reduce((a, x) => a + x.valor, 0))} /> : null;
+          })}
+        </Cartao>
+        <Cartao>
+          <p className="mb-2 text-xl font-bold">Contas a receber</p>
+          <p className="text-gray-500">Nada a receber. Todas as vendas são à vista.</p>
+        </Cartao>
+        <Cartao><GraficoFluxo lojas={[empresa]} rodada={rodada} /></Cartao>
       </>
     );
+  } else if (rota.t === 'contas') {
+    titulo = 'Contas a pagar';
+    const pagar = async (id?: string) => {
+      try { await pagarContas(empresa.id, id); setAviso('✓ Pago!'); }
+      catch (e) { setAviso(e instanceof Error ? e.message : 'Falha ao pagar.'); }
+    };
+    corpo = (
+      <>
+        <Botao onClick={() => pagar()}>Pagar até a rodada {rodada + 1}</Botao>
+        {contas.map((x) => (
+          <Cartao key={x.id}>
+            <Linha rotulo={x.desc} valor={brl(x.valor)} />
+            <p className={x.vence < rodada ? 'text-red-700' : 'text-gray-500'}>{x.vence < rodada ? 'Vencida na' : 'Vence na'} rodada {x.vence}</p>
+            <button className="mt-2 rounded-lg bg-[#9C27B0] px-4 py-2 text-white" onClick={() => pagar(x.id)}>Pagar</button>
+          </Cartao>
+        ))}
+      </>
+    );
+  } else if (rota.t === 'detalhe') {
+    const e = rota.e;
+    titulo = 'Detalhes';
+    corpo = <Cartao><p className="mb-3 text-lg font-bold">{e.msg}</p>{e.detalhes?.map((d, i) => <p key={i} className="border-t border-gray-100 py-2">{d}</p>)}</Cartao>;
   } else {
-    titulo = 'Atividade';
-    const meus = logs.filter((l) => l.companyId === empresa.id).sort((a, b) => b.timestamp - a.timestamp).slice(0, 30);
-    corpo = meus.length
-      ? meus.map((l) => <Cartao key={l.id}><p className="text-sm text-gray-500">{new Date(l.timestamp).toLocaleString('pt-BR')}</p><p>{l.message}</p></Cartao>)
-      : <p>Nada aconteceu ainda.</p>;
+    titulo = 'Atividade em tempo real';
+    const horas: Hora[] = [...(empresa.horas ?? [])].reverse();
+    const agora = new Date();
+    const passado = ((agora.getHours() * 60 + agora.getMinutes()) / 1440) * 100;
+    corpo = (
+      <>
+        <div className="flex gap-3">
+          <Botao leve={aba !== 'feed'} onClick={() => setAba('feed')}>Atividade</Botao>
+          <Botao leve={aba !== 'relatorios'} onClick={() => setAba('relatorios')}>Relatórios</Botao>
+        </div>
+        <p className="font-bold">Rodada {rodada}</p>
+        <Barra usado={passado} total={100} />
+        {aba === 'feed' && (feed.length ? feed.map((e: any, n: number) => (
+          <Cartao key={`${e.t}-${n}`} onClick={e.detalhes ? () => ir({ t: 'detalhe', e }) : undefined}>
+            <span className="flex items-center gap-3">
+              {e.produto && <Icone loja={loja} id={e.produto} />}
+              <span className="flex-1">
+                <span className="block">{e.msg}{e.detalhes ? ' ›' : ''}</span>
+                <span className="text-sm text-gray-500">{hora(e.t)}, {ha(e.t)} {Date.now() - e.t < 5 * 60000 && <b className="text-red-600">NOVO</b>}</span>
+              </span>
+            </span>
+          </Cartao>
+        )) : <p>Nada aconteceu ainda. Exponha produtos nas áreas de venda.</p>)}
+        {aba === 'relatorios' && (horas.length ? horas.map((h) => (
+          <Cartao key={h.h}>
+            <p className="mb-2 font-bold">{new Date(h.h).toLocaleDateString('pt-BR')}, {hora(h.h)}</p>
+            <Linha rotulo="Unidades vendidas" valor={h.vendas} />
+            <Linha rotulo="Receita" valor={brl(h.receita)} />
+            <Linha rotulo="Lucro bruto" valor={brl(h.lucro)} />
+            <Linha rotulo="Margem sobre o custo" valor={h.receita > h.lucro ? `${((h.lucro / (h.receita - h.lucro)) * 100).toFixed(1)}%` : '0%'} />
+            <Linha rotulo="Visitantes" valor={h.visitantes} />
+            <Linha rotulo="Conversão" valor={h.visitantes ? `${Math.round((h.compradores / h.visitantes) * 100)}%` : '0%'} />
+          </Cartao>
+        )) : <p>Os relatórios aparecem aqui a cada hora de vendas.</p>)}
+      </>
+    );
   }
 
   return (
@@ -311,7 +500,7 @@ export default function EmpresaPage() {
       {aviso && <p role="status" className="rounded-xl border border-gray-200 bg-purple-100 p-3">{aviso}</p>}
       {corpo}
       <footer className="fixed inset-x-0 bottom-0 grid grid-cols-3 bg-[#9C27B0] py-3 text-center text-white">
-        <p><span className="block text-sm opacity-70">Rodada</span>{getCurrentRound()}</p>
+        <p><span className="block text-sm opacity-70">Rodada</span>{rodada}</p>
         <p><span className="block text-sm opacity-70">Turnos</span>{turnos}/50</p>
         <p><span className="block text-sm opacity-70">Caixa</span>{brl(empresa.companyCash ?? 0)}</p>
       </footer>
@@ -319,7 +508,7 @@ export default function EmpresaPage() {
         <div className="fixed inset-0 z-20 flex items-end bg-black/50" onClick={() => setPedido(null)}>
           <div className="w-full space-y-3 rounded-t-2xl bg-gray-100 p-5" onClick={(e) => e.stopPropagation()}>
             <p className="text-2xl font-bold">{pedido.operacao}?</p>
-            <Linha rotulo="Turnos a gastar" valor={pedido.operacao === 'Demitir' ? 0 : 1} />
+            <Linha rotulo="Turnos a gastar" valor={pedido.turnos ?? 1} />
             <Linha rotulo="Valor" valor={brl(pedido.valor)} />
             <Botao onClick={confirmar}>Confirmar</Botao>
             <Botao leve onClick={() => setPedido(null)}>Cancelar</Botao>

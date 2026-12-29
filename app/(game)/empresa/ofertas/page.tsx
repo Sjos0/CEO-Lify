@@ -5,6 +5,17 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronRight, Wrench } from 'lucide-react';
 import { comercioOffers } from '@/lib/gameData';
 
+// [nome, preço e margem, área mínima, fundação]
+const EM_BREVE = [
+  ['Loja de Móveis', 'R$ 225 a R$ 1,2 mil, margem 12 a 16%', '450 m²', 'R$ 270 mil'],
+  ['Loja de Eletrônicos', 'R$ 206 a R$ 4 mil, margem 8 a 12%', '550 m²', 'R$ 1 milhão'],
+  ['Loja de Joias', 'R$ 2,39 mil a R$ 9 mil, margem 5 a 8%', '350 m²', 'R$ 3 milhões'],
+  ['Loja de Motos', 'R$ 3,5 mil a R$ 48,9 mil, margem 3 a 6%', '550 m²', 'R$ 6 milhões'],
+  ['Loja de Carros', 'R$ 16,5 mil a R$ 105 mil, margem 2 a 4%', '750 m²', 'R$ 10 milhões'],
+  ['Loja de Caminhões', 'R$ 80 mil a R$ 380 mil, margem 1 a 2%', '850 m²', 'R$ 60 milhões'],
+  ['Loja de Barcos', 'R$ 109 mil a R$ 6 milhões, margem 0,5 a 1%', '1250 m²', 'R$ 300 milhões'],
+];
+
 export default function OfertasPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'comercio' | 'servicos'>('comercio');
@@ -86,11 +97,17 @@ export default function OfertasPage() {
           ))
         )}
 
-        {activeTab === 'servicos' && (
-          <div className="text-center py-10 text-gray-500">
-            <p>Nenhuma oferta de serviços disponível no momento.</p>
+        {(activeTab === 'comercio' ? EM_BREVE : [['Imobiliária', 'Compra e venda de imóveis e lotes', '200 m²', 'R$ 500.000']]).map(([nome, info, area, preco]) => (
+          <div key={nome} className="bg-white rounded-xl p-5 shadow-sm opacity-60">
+            <div className="flex justify-between mb-2">
+              <h2 className="text-lg font-bold text-gray-900">{nome}</h2>
+              <span className="text-sm text-[#9C27B0] font-bold">Em breve</span>
+            </div>
+            <p className="text-sm text-gray-600">{info}</p>
+            <p className="text-sm text-gray-600">Área útil mínima: {area}</p>
+            <p className="text-sm text-gray-600">A partir de {preco}</p>
           </div>
-        )}
+        ))}
       </div>
 
       {/* Modal Em Desenvolvimento */}

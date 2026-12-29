@@ -137,7 +137,7 @@ export default function ConfirmarNegocioPage() {
       
       // Send user to their new company page or dashboard after a tiny delay
       setTimeout(() => {
-        router.push('/dashboard');
+        router.push('/empresa');
       }, 500);
     } catch (error) {
       console.error("Erro ao depositar fundos", error);

@@ -1,0 +1,74 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map<string, string>();
+(globalThis as any).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+(globalThis as any).window = {};
+
+const R: any = await import("../lib/comercio.ts").then((m: any) => m.default ?? m);
+const { setDoc, getDoc, doc, db }: any = await import("../lib/localdb.ts").then((m: any) => m.default ?? m);
+const { CATALOGO }: any = await import("../lib/produtos.ts").then((m: any) => m.default ?? m);
+
+const loja = async () => (await getDoc(doc(db, 'companies', 'c'))).data();
+beforeEach(async () => {
+  mem.clear();
+  await setDoc(doc(db, 'users', 'u'), { turns: 50, personalCash: 0, createdAt: Date.now() });
+  await setDoc(doc(db, 'companies', 'c'), { ownerId: 'u', offerId: 'ferragens', imovelId: 'padrao', companyCash: 20000 });
+});
+
+test('contratar paga o primeiro salário e gera contas; pagar não duplica', async () => {
+  await R.contratar('u', 'c', 'vendedor', 2);
+  let c = await loja();
+  assert.equal(c.companyCash, 16400);
+  assert.equal(c.contas.filter((x: any) => x.vence === 2).reduce((a: number, x: any) => a + x.valor, 0), 3900);
+  await R.pagarContas('c');
+  c = await loja();
+  R.gerarContas(c, [{ funcao: 'vendedor', nivel: 2 }], 1);
+  assert.equal(c.companyCash, 12500);
+  assert.equal(c.contas.filter((x: any) => x.vence === 2).length, 0);
+});
+
+test('conta vencida para a equipe e não acumula salário', () => {
+  const c: any = { offerId: 'ferragens', companyCash: 0 };
+  const e = [{ funcao: 'vendedor', nivel: 0 }];
+  R.gerarContas(c, e, 1);
+  R.gerarContas(c, e, 10);
+  assert.ok(c.contas.filter((x: any) => x.id.startsWith('sal_')).length <= 3);
+});
+
+test('serviço cobra sinal, parcelas e multa', async () => {
+  await R.contratarServico('u', 'c', 'panfletagem', 3);
+  assert.equal((await loja()).companyCash, 19500);
+  await R.cancelarServico('u', 'c', 'panfletagem');
+  const c = await loja();
+  assert.equal(c.companyCash, 19200);
+  assert.ok(!c.contas.some((x: any) => x.id.startsWith('panfletagem')));
+});
+
+test('save antigo: dívida vira conta', () => {
+  const c: any = { divida: 500 };
+  R.gerarContas(c, [], 3);
+  assert.ok(c.contas.some((x: any) => x.id === 'divida' && x.valor === 500));
+});
+
+/** Uma rodada inteira (720 levas) de ferragens, pagando as contas em dia. */
+function rodada(nivel: number, campanha?: string) {
+  let s = 7;
+  const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const c: any = { offerId: 'ferragens', companyCash: 50000, contratos: campanha ? [{ id: campanha, inicio: 1, prazo: 1 }] : [] };
+  const itens: any[] = CATALOGO.ferragens.slice(0, 10).map((p) => ({ id: p.id, productId: p.id, cost: p.custo, stock: 10,
+    areas: { centro: { qtd: 4, alvo: 4, margem: 20 }, frente: { qtd: 3, alvo: 3, margem: 20 } } }));
+  const equipe = (['comprador', 'repositor', 'vendedor'] as const).map((funcao) => ({ funcao, nivel, estrategia: 'vendidos', caixaMinimo: 0 }));
+  for (let i = 0; i < 720; i++) R.simularLeva(c, itens, equipe, i * 120000, 1, sorte);
+  const custo = 3 * R.NIVEIS[nivel].custo + 300 + (R.CAMPANHAS.find((x) => x.id === campanha)?.parcela ?? 0) + (campanha ? 2500 : 0);
+  const lucro = itens.reduce((a, i) => a + (i.vendidos ?? 0) * i.cost * 0.2, 0) - custo;
+  return Math.round(lucro);
+}
+
+test('balanceamento', () => {
+  const r = { iniciante: rodada(0), especialista: rodada(2), comRadio: rodada(2, 'radio') };
+  console.log(r);
+  assert.ok(r.iniciante > 0);
+  assert.ok(r.especialista < r.iniciante);
+  assert.ok(r.comRadio > r.especialista);
+});

@@ -15,13 +15,15 @@ import TurnTimerPopup from '@/components/TurnTimerPopup';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-error';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { formatCompactMoney } from '@/lib/utils';
+import GraficoFluxo from '@/components/loja/Fluxo';
+import { patrimonioDe } from '@/lib/comercio';
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [emails, setEmails] = useState<Email[]>([]);
-  const [hasCompany, setHasCompany] = useState(false);
+  const [companies, setCompanies] = useState<any[]>([]);
   const [isEmailDrawerOpen, setIsEmailDrawerOpen] = useState(false);
   const [isWikiDrawerOpen, setIsWikiDrawerOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -76,7 +78,7 @@ export default function DashboardPage() {
       where('ownerId', '==', user.uid)
     );
     const unsubCompanies = onSnapshot(qCompanies, (snapshot) => {
-      setHasCompany(!snapshot.empty);
+      setCompanies(snapshot.docs.map((d) => d.data()));
     }, (error) => {
       handleFirestoreError(error, OperationType.LIST, 'companies');
     });
@@ -118,68 +120,6 @@ export default function DashboardPage() {
     prevCashRef.current = profile?.personalCash ?? null;
   }, [profile?.personalCash]);
 
-  // Keep track of financial history inside user profile dynamic to the rounds
-  useEffect(() => {
-    if (!profile || !user) return;
-    
-    const currentRound = getCurrentRound();
-    const currentHistory = profile.history || [];
-    const startRound = profile.startedAtRound ?? currentRound;
-    
-    // Sort array
-    let sortedHistory = [...currentHistory].sort((a, b) => a.round - b.round);
-    let needsUpdate = false;
-
-    // 1. Array initialization without dangerous hardcoded zeros
-    if (sortedHistory.length === 0) {
-      sortedHistory.push({ 
-        round: startRound, 
-        cash: startRound === currentRound ? profile.personalCash : 0 
-      });
-      needsUpdate = true;
-    }
-    
-    const lastRecord = sortedHistory[sortedHistory.length - 1];
-    
-    // 2. Midnight crossover / Offline time compensation (Graph filling logic)
-    if (lastRecord.round < currentRound) {
-      // Create copies of the Last Known Value for all missed rounds to create a horizontal flatline
-      for (let r = lastRecord.round + 1; r <= currentRound; r++) {
-        sortedHistory.push({ 
-          round: r, 
-          // If it's the exact current round being filled, it syncs with real-time stats immediately.
-          // Otherwise, it freezes the last known value for past days.
-          cash: r === currentRound ? profile.personalCash : lastRecord.cash 
-        });
-      }
-      needsUpdate = true;
-    }
-    
-    // 3. Real-time active round syncing (Any change inside today writes to today's history blob)
-    const currentRecordIndex = sortedHistory.findIndex(h => h.round === currentRound);
-    if (currentRecordIndex !== -1) {
-      if (sortedHistory[currentRecordIndex].cash !== profile.personalCash) {
-        sortedHistory[currentRecordIndex].cash = profile.personalCash;
-        needsUpdate = true;
-      }
-    }
-
-    let updatesToUser: any = {};
-    if (needsUpdate) {
-      updatesToUser.history = sortedHistory;
-    }
-
-    const lastRoundUpdate = profile.lastRoundUpdate ?? startRound;
-    if (currentRound > lastRoundUpdate) {
-      updatesToUser.lastRoundUpdate = currentRound;
-    }
-    
-    if (Object.keys(updatesToUser).length > 0) {
-      const userRef = doc(db, 'users', user.uid);
-      updateDoc(userRef, updatesToUser).catch(console.error);
-    }
-  }, [profile?.personalCash, profile?.history, profile?.startedAtRound, profile?.lastRoundUpdate, user]);
-
   if (!profile) return <div className="p-6">Carregando...</div>;
 
   const unreadEmailsCount = emails.filter(e => !e.isRead).length;
@@ -196,26 +136,11 @@ export default function DashboardPage() {
   };
 
   const currentRound = getCurrentRound();
-  const startRound = profile.startedAtRound ?? 0;
-
-  // Real data for Net Worth chart extracted directly from history
-  const historyData = profile.history && profile.history.length > 0 
-    ? [...profile.history].sort((a, b) => a.round - b.round)
-    : [{ round: startRound, cash: 0 }, { round: currentRound, cash: profile.personalCash }];
-    
-  // Format for Recharts, taking only the last 4 records max to avoid overcrowding
-  let netWorthData = historyData.slice(-4).map(h => ({
-    name: h.round === startRound && h.round !== currentRound ? `Rd ${h.round} (Início)` : h.round === currentRound ? `Rd ${h.round} (Atual)` : `Rd ${h.round}`,
-    valor: h.cash
+  const rodadaDe = (e: any) => currentRound - Math.round((new Date().setHours(0, 0, 0, 0) - new Date(e.createdAt).setHours(0, 0, 0, 0)) / 86_400_000);
+  const netWorthData = [currentRound - 2, currentRound - 1, currentRound].filter((r) => r > 0).map((r) => ({
+    name: `Rd ${r}`,
+    valor: companies.filter((e) => rodadaDe(e) <= r).reduce((a, e) => a + patrimonioDe(e), 0),
   }));
-
-  // Recharts needs at least 2 points to draw a horizontal line.
-  if (netWorthData.length === 1) {
-    netWorthData = [
-      { name: `Rd ${startRound} (Início)`, valor: netWorthData[0].valor },
-      { name: `Rd ${currentRound} (Atual)`, valor: netWorthData[0].valor }
-    ];
-  }
 
   // Format current date to match screenshot style
   const now = new Date();
@@ -328,6 +253,21 @@ export default function DashboardPage() {
             </div>
             <span className="text-sm text-gray-600 font-medium">Wiki</span>
           </button>
+        </div>
+
+        <div className="bg-white rounded-2xl p-5 shadow-sm">
+          <h3 className="font-medium text-gray-700 mb-3 text-lg">Próximos desbloqueios</h3>
+          <div className="grid grid-cols-3 gap-3">
+            {['Loja de Barcos', 'Gerenciamento de Rede', 'Próximas novidades'].map((n) => (
+              <div key={n} className="flex aspect-[3/4] items-end rounded-xl bg-[#9C27B0] p-2 text-xs font-bold text-white">{n}</div>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-[#9C27B0]">Em breve no Counter.</p>
+        </div>
+
+        <div className="bg-white rounded-2xl p-5 shadow-sm">
+          <h3 className="font-medium text-gray-700 mb-3 flex items-center gap-2 text-lg"><BarChart2 size={20} className="text-gray-500" />Fluxo de Caixa</h3>
+          <GraficoFluxo lojas={companies} rodada={currentRound} />
         </div>
 
         {/* Evolução Patrimonial Chart */}

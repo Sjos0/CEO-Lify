@@ -161,7 +161,7 @@ test('prazo: parcelas, teto, antecipação e recebimento com contas atrasadas', 
   };
   const tres = vender({ parcelas: 3, limite: 40 });
   assert.deepEqual(tres.receber.map((x: any) => x.vence), [2, 3, 4]);
-  assert.ok(tres.doPrazo.prazo <= tres.doPrazo.total * 0.4 + 0.01);
+  assert.ok(tres.doPrazo.prazo <= tres.doPrazo.total * 0.4 + R.FOLGA_TETO);
   assert.ok(!vender({ meio: 'cartao', antecipar: true }).receber?.length);
   assert.ok(!vender({ minima: 1000 }).receber?.length);
   const c: any = { offerId: 'ferragens', companyCash: 0, contas: [{ id: 'x', desc: 'x', valor: 9999, vence: 1 }], receber: [{ vence: 2, valor: 100 }] };
@@ -186,4 +186,25 @@ test('atividade detalha Pix, parcelas e cancelamentos, e o caixa fecha', () => {
   }
   assert.ok(pix && parcelado && cancelou);
   assert.ok(Math.abs(c.companyCash - somado) < 1);
+});
+
+test('calote só no vencimento; atraso volta na rodada seguinte; teto não trava a primeira venda', () => {
+  const boleto = (venda: string) => ({ venda, d: venda, v: 10, risco: 0.02 });
+  const conta = () => ({ offerId: 'ferragens', companyCash: 0, receber: [{ vence: 2, valor: 10, itens: [], boletos: [boleto('a')] }, { vence: 3, valor: 10, itens: [], boletos: [boleto('a')] }] });
+  const calote: any = conta();
+  R.simularLeva(calote, [], [], 0, 2, () => 0.001);
+  assert.equal(calote.companyCash, 0);
+  assert.equal(calote.calotes, 20);
+  const atraso: any = conta();
+  R.simularLeva(atraso, [], [], 0, 2, () => 0.05);
+  assert.equal(atraso.receber[0].valor, 20.2);
+  R.simularLeva(atraso, [], [], 0, 3, () => 0.99);
+  assert.equal(atraso.companyCash, 20.2);
+  let s = 7; const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const c: any = { offerId: 'ferragens', companyCash: 0, aPrazo: true, prazo: { limite: 20 } };
+  const itens = [{ id: 'p', productId: 'parafuso', cost: 8, stock: 0, areas: { centro: { qtd: 50, alvo: 50, margem: 20 } } }];
+  for (let i = 0; i < 100 && !c.doPrazo?.total; i++) R.simularLeva(c, itens, [{ funcao: 'caixa', nivel: 0 }], i * 20000, 1, sorte);
+  assert.ok(c.doPrazo.total <= R.FOLGA_TETO);
+  for (let i = 100; i < 200 && !c.doPrazo.prazo; i++) R.simularLeva(c, itens, [{ funcao: 'caixa', nivel: 0 }], i * 20000, 1, sorte);
+  assert.ok(c.doPrazo.prazo > 0);
 });

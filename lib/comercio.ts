@@ -72,6 +72,7 @@ export function ordenados(itens: Item[], area: AreaId, ordem: string[] = []) {
   return itens.filter((i) => i.areas[area]).sort((a, b) => pos(a) - pos(b));
 }
 
+export interface Boleto { venda: string; d: string; v: number; risco: number; atrasado?: boolean }
 export interface Conta { id: string; desc: string; valor: number; vence: number }
 export interface Contrato { id: string; inicio: number; prazo: number }
 export interface Evento { t: number; msg: string; detalhes?: string[]; produto?: string; d?: number }
@@ -252,14 +253,18 @@ export async function configurarPrazo(companyId: string, aPrazo: boolean) {
 
 /** Regras das vendas a prazo. Não gasta turno. */
 export interface Prazo {
-  meio: 'crediario' | 'cartao'; juros: number; parcelas: number; minima: number; entrada: number;
+  meio: 'crediario' | 'cartao' | 'ambos'; cartaoVista: boolean; juros: number; parcelas: number; minima: number; entrada: number;
   limite: number; credito: 'rigorosa' | 'todos'; antecipar: boolean; repassar: boolean; pix: boolean; descontoPix: number;
 }
 export const regrasPrazo = (c: any): Prazo => ({
-  meio: 'crediario', juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, credito: 'rigorosa', antecipar: false, repassar: false, pix: true, descontoPix: 0, ...c.prazo,
+  meio: 'ambos', cartaoVista: true, juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, credito: 'rigorosa', antecipar: false, repassar: false, pix: true, descontoPix: 0, ...c.prazo,
 });
-/** Taxa (%) da maquininha; só o cartão cobra. */
-export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => (r.meio === 'cartao' ? 2 + (r.antecipar ? 1 + 1.5 * (parcelas - 1) : 0) : 0);
+/** Taxa (%) da maquininha numa venda parcelada no cartão. */
+export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => 2 + (r.antecipar ? 1 + 0.5 * (parcelas - 1) : 0);
+export const TAXA_DEBITO = 1.5;
+export const TAXA_CREDITO = 2.5;
+/** Vendas a prazo liberadas além do teto, para a primeira venda da rodada não travar. */
+export const FOLGA_TETO = 50;
 export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
   const c = await ler('companies', companyId);
   await setDoc(doc(db, 'companies', companyId), { ...c, prazo: { ...regrasPrazo(c), ...regras } });
@@ -490,18 +495,62 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const prazo = !!(operador && c.aPrazo);
   const regras = regrasPrazo(c);
   // Extra de movimento e de procura pelo parcelamento; o acréscimo afasta um pouco.
-  const acrescimo = regras.juros + (regras.meio === 'cartao' && regras.repassar ? taxaCartao(regras) : 0);
+  const repasse = (p: number) => (regras.repassar ? taxaCartao(regras, p) : 0);
+  const acrescimo = regras.juros + (regras.meio === 'cartao' ? repasse(regras.parcelas) : 0);
   const atracao = 1 + Math.max(0, 0.08 + 0.02 * regras.parcelas - 0.006 * acrescimo);
-  const procura = Math.max(0.05, 0.32 + 0.08 * regras.parcelas - 0.02 * acrescimo - regras.entrada / 500);
+  const procura = Math.min(0.75, Math.max(0.05, 0.32 + 0.08 * regras.parcelas - 0.02 * acrescimo - regras.entrada / 500));
   if (c.doPrazo?.rodada !== rodada) c.doPrazo = { rodada, total: 0, prazo: 0 };
   // O que já venceu entra no caixa mesmo sem funcionário ou com contas atrasadas.
   const vencidas = (c.receber ?? []).filter((x: any) => x.vence <= rodada);
-  const recebido = centavos(vencidas.reduce((a: number, x: any) => a + x.valor, 0));
-  if (recebido) {
+  let recebido = 0;
+  if (vencidas.length) {
     c.receber = c.receber.filter((x: any) => !vencidas.includes(x));
-    eventos.push({ t, msg: `Recebido ${reais(recebido)} de vendas a prazo`, detalhes: vencidas.flatMap((x: any) => x.itens ?? [`Saldo anterior: ${reais(x.valor)}`]) });
+    const pagos: string[] = [];
+    const perdidos = new Set<string>();
+    const atrasos: Boleto[] = [];
+    for (const x of vencidas) {
+      const boletos: Boleto[] = x.boletos ?? [];
+      const certo = x.valor - boletos.reduce((a, k) => a + k.v, 0);
+      if (certo > 0.005) {
+        recebido += certo;
+        pagos.push(...(x.itens ?? (boletos.length ? [] : [`Saldo anterior: ${reais(certo)}`])));
+      }
+      for (const k of boletos) {
+        // O calote só aparece no vencimento e derruba as parcelas seguintes da mesma venda.
+        const dado = perdidos.has(k.venda) ? 0 : sorte();
+        if (dado < k.risco) {
+          perdidos.add(k.venda);
+          c.calotes = centavos((c.calotes ?? 0) + k.v);
+          eventos.push({ t, msg: `⚠️ Calote: ${k.d} não foi paga (${reais(k.v)})` });
+        } else if (!k.atrasado && dado < k.risco + 0.08) {
+          atrasos.push({ ...k, v: centavos(k.v * 1.02), risco: k.risco * 3, atrasado: true });
+          eventos.push({ t, msg: `⏳ Atraso: ${k.d} (${reais(k.v)}) ficou para a próxima rodada, com 2% de multa` });
+        } else {
+          recebido += k.v;
+          pagos.push(`${k.d}${k.atrasado ? ', paga com atraso' : ''}: ${reais(k.v)}`);
+        }
+      }
+    }
+    // Parcelas futuras de quem deu calote também se perdem.
+    for (const x of c.receber) {
+      for (const k of (x.boletos ?? []).filter((k: Boleto) => perdidos.has(k.venda))) {
+        x.valor = centavos(x.valor - k.v);
+        c.calotes = centavos((c.calotes ?? 0) + k.v);
+      }
+      if (x.boletos) x.boletos = x.boletos.filter((k: Boleto) => !perdidos.has(k.venda));
+    }
+    c.receber = c.receber.filter((x: any) => x.valor > 0.005);
+    for (const k of atrasos) {
+      let conta = c.receber.find((x: any) => x.vence === rodada + 1);
+      if (!conta) c.receber.push((conta = { vence: rodada + 1, valor: 0, itens: [] }));
+      conta.valor = centavos(conta.valor + k.v);
+      (conta.boletos ??= []).push(k);
+    }
+    c.receber.sort((a: any, b: any) => a.vence - b.vence);
+    recebido = centavos(recebido);
+    if (recebido) eventos.push({ t, msg: `Recebido ${reais(recebido)} de vendas a prazo`, detalhes: pagos });
   }
-  const aReceber = new Map<number, { valor: number; itens: string[] }>();
+  const aReceber = new Map<number, { valor: number; itens: string[]; boletos: Boleto[] }>();
   let fiado = 0, avista = 0, bruto = 0;
   const feedbacks: string[] = [];
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
@@ -531,76 +580,85 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const parcelas = regras.minima ? Math.min(regras.parcelas, Math.floor(financiado / regras.minima)) : regras.parcelas;
     let depois = prazo && sorte() < procura;
     let recusa = '';
+    const noCartao = depois && (regras.meio === 'cartao' || (regras.meio === 'ambos' && sorte() < 0.6));
     if (depois) {
       let chance = 0;
       if (parcelas < 1) [recusa, chance] = [`valor abaixo da parcela mínima de ${reais(regras.minima)}`, 0.2];
-      else if (c.doPrazo.prazo + cheio > ((c.doPrazo.total + cheio) * regras.limite) / 100 + 0.001) [recusa, chance] = [`teto de ${regras.limite}% de vendas a prazo atingido`, 0.2];
-      else if (regras.meio === 'crediario' && regras.credito === 'rigorosa' && sorte() >= 0.7) [recusa, chance] = ['crédito não aprovado', 0.4];
+      else if (c.doPrazo.prazo + cheio > ((c.doPrazo.total + cheio) * regras.limite) / 100 + FOLGA_TETO) [recusa, chance] = [`teto de ${regras.limite}% de vendas a prazo atingido`, 0.2];
+      else if (!noCartao && regras.credito === 'rigorosa' && sorte() >= 0.7) [recusa, chance] = ['crédito não aprovado', 0.4];
       if (recusa) {
         depois = false;
         if (sorte() < chance) { desistir(recusa); continue; }
       }
     }
-    let forma = '', valor = cheio;
+    let forma = '', valor = cheio, taxaVista = 0;
     if (!depois) {
-      const querPix = sorte() < 0.6 + regras.descontoPix * 0.03;
-      if (querPix && !regras.pix && sorte() < 0.15) { desistir('a loja não aceita Pix'); continue; }
-      forma = querPix && regras.pix ? 'Pix' : 'Dinheiro';
+      const escolha = sorte();
+      const pix = 0.5 + regras.descontoPix * 0.02;
+      const quer = escolha < pix ? 'Pix' : escolha < pix + 0.15 ? 'Débito' : escolha < pix + 0.3 ? 'Crédito à vista' : 'Dinheiro';
+      const aceita = quer === 'Dinheiro' || (quer === 'Pix' ? regras.pix : regras.cartaoVista);
+      if (!aceita && sorte() < 0.15) { desistir(`a loja não aceita ${quer === 'Pix' ? 'Pix' : 'cartão'}`); continue; }
+      forma = aceita ? quer : 'Dinheiro';
       if (forma === 'Pix') valor = centavos(cheio * (1 - regras.descontoPix / 100));
+      taxaVista = forma === 'Débito' ? TAXA_DEBITO : forma === 'Crédito à vista' ? TAXA_CREDITO : 0;
     }
 
     vaga.qtd -= n;
     (alvo.i as any).vendidos = ((alvo.i as any).vendidos ?? 0) + n;
     compradores++; unidades += n; receita += valor; bruto += valor; lucro += valor - alvo.i.cost * n;
     c.doPrazo.total += cheio;
-    const detalhes = [`Produto: ${item}`, `Preço: ${reais(cheio)}`];
+    const detalhes = [`Produto: ${item}`, `Preço unitário: ${reais(cheio / n)}`, `Total (${n}x): ${reais(cheio)}`];
     if (depois) {
       c.doPrazo.prazo += cheio;
       fiado += valor;
       const entrada = valor - financiado;
-      const juros = (financiado * acrescimo) / 100;
-      const taxa = ((financiado + juros) * taxaCartao(regras, parcelas)) / 100;
+      const pct = regras.juros + (noCartao ? repasse(parcelas) : 0);
+      const juros = (financiado * pct) / 100;
+      const taxa = noCartao ? ((financiado + juros) * taxaCartao(regras, parcelas)) / 100 : 0;
       const liquido = financiado + juros - taxa;
       const parcela = (financiado + juros) / parcelas;
       avista += entrada;
       receita += juros; lucro += juros - taxa;
-      const cartao = regras.meio === 'cartao';
-      forma = `${cartao ? 'Cartão de crédito' : 'Crediário / boleto'} ${parcelas}x de ${reais(parcela)}`;
+      forma = `${noCartao ? 'Cartão de crédito' : 'Crediário / boleto'} ${parcelas}x de ${reais(parcela)}`;
       if (entrada) detalhes.push(`Entrada: ${reais(entrada)}`);
-      if (juros) detalhes.push(`Acréscimo de ${acrescimo.toLocaleString('pt-BR')}%: ${reais(juros)}`);
+      if (juros) detalhes.push(`Acréscimo de ${pct.toLocaleString('pt-BR')}%: ${reais(juros)}`);
       if (taxa) detalhes.push(`Taxa da maquininha: ${reais(taxa)}`);
-      if (regras.meio === 'crediario' && sorte() < (regras.credito === 'todos' ? 0.08 : 0.01)) {
-        lucro -= liquido; c.calotes = centavos((c.calotes ?? 0) + liquido);
-        detalhes.push(`⚠️ Calote: as parcelas (${reais(liquido)}) não serão pagas.`);
-      } else if (cartao && regras.antecipar) {
+      if (noCartao && regras.antecipar) {
         avista += liquido;
         detalhes.push(`Antecipado: ${reais(liquido)} entrou no caixa agora.`);
       } else for (let k = 1; k <= parcelas; k++) {
-        const conta = aReceber.get(rodada + k) ?? { valor: 0, itens: [] };
-        conta.valor += liquido / parcelas;
-        conta.itens.push(`Parcela ${k}/${parcelas} de ${item} (${cartao ? 'cartão' : 'boleto'}): ${reais(liquido / parcelas)}`);
+        const conta = aReceber.get(rodada + k) ?? { valor: 0, itens: [], boletos: [] };
+        const v = centavos(liquido / parcelas);
+        const d = `Parcela ${k}/${parcelas} de ${item} (${noCartao ? 'cartão' : 'boleto'})`;
+        conta.valor += v;
+        if (noCartao) conta.itens.push(`${d}: ${reais(v)}`);
+        else conta.boletos.push({ venda: `${t}_${visitante}`, d, v, risco: (regras.credito === 'todos' ? 0.08 : 0.01) / parcelas });
         aReceber.set(rodada + k, conta);
-        detalhes.push(`Parcela ${k}/${parcelas}: ${reais(liquido / parcelas)} na rodada ${rodada + k}`);
+        detalhes.push(`Parcela ${k}/${parcelas}: ${reais(v)} na rodada ${rodada + k}`);
       }
     } else {
       if (recusa) detalhes.push(`Não parcelou (${recusa}); pagou à vista.`);
       if (valor < cheio) detalhes.push(`Desconto no Pix: ${reais(cheio - valor)}`);
-      detalhes.push(`Recebido agora: ${reais(valor)}`);
+      const taxa = centavos((valor * taxaVista) / 100);
+      if (taxa) detalhes.push(`Taxa da maquininha (${taxaVista.toLocaleString('pt-BR')}%): ${reais(taxa)}`);
+      avista -= taxa; lucro -= taxa;
+      detalhes.push(`Recebido agora: ${reais(valor - taxa)}`);
     }
     if (convencido) detalhes.push(`${quem(vendedor)} convenceu o cliente.`);
-    detalhes.splice(2, 0, `Pagamento: ${forma}`);
+    detalhes.splice(3, 0, `Pagamento: ${forma}`);
     feedbacks.push(`Comprou ${item} · ${forma}.`);
     eventos.push({ t, produto: alvo.i.productId, msg: `✅ ${visitante} comprou ${item} por ${reais(valor)} · ${forma}`, detalhes });
   }
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
 
-  for (const [vence, { valor: v, itens: novos }] of aReceber) {
+  for (const [vence, { valor: v, itens: novos, boletos }] of aReceber) {
     c.receber ??= [];
     const conta = c.receber.find((x: any) => x.vence === vence);
     if (conta) {
       conta.itens = [...(conta.itens ?? [`Saldo anterior: ${reais(conta.valor)}`]), ...novos].slice(-60);
       conta.valor = centavos(conta.valor + v);
     } else c.receber.push({ vence, valor: centavos(v), itens: novos.slice(-60) });
+    if (boletos.length) (c.receber.find((x: any) => x.vence === vence).boletos ??= []).push(...boletos);
   }
   c.receber?.sort((a: any, b: any) => a.vence - b.vence);
   // À vista entra o que foi pago; das vendas parceladas, só a entrada e o antecipado.

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { X, Mail, MailOpen } from 'lucide-react';
 import { Email } from '@/types';
 import { db } from '@/lib/localdb';
@@ -16,6 +17,7 @@ interface EmailDrawerProps {
 
 export default function EmailDrawer({ isOpen, onClose, emails }: EmailDrawerProps) {
   const { user } = useAuth();
+  const router = useRouter();
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [claiming, setClaiming] = useState(false);
 
@@ -36,6 +38,10 @@ export default function EmailDrawer({ isOpen, onClose, emails }: EmailDrawerProp
         handleFirestoreError(error, OperationType.UPDATE, `emails/${email.id}`);
       }
     }
+  };
+
+  const marcarTodos = async () => {
+    for (const e of emails) if (!e.isRead && e.id) await updateDoc(doc(db, 'emails', e.id), { isRead: true });
   };
 
   const handleClaim = async () => {
@@ -97,6 +103,11 @@ export default function EmailDrawer({ isOpen, onClose, emails }: EmailDrawerProp
           {!selectedEmail ? (
             // Email List
             <div className="space-y-3">
+              {emails.some((e) => !e.isRead) && (
+                <button onClick={marcarTodos} className="ml-auto block text-sm font-bold text-[#9C27B0]">
+                  Marcar todos como lidos
+                </button>
+              )}
               {emails.length === 0 ? (
                 <div className="text-center text-gray-500 mt-10">
                   Nenhum email na caixa de entrada.
@@ -121,7 +132,11 @@ export default function EmailDrawer({ isOpen, onClose, emails }: EmailDrawerProp
                             {new Date(email.timestamp).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}
                           </span>
                         </div>
-                        <p className={`text-sm truncate mt-0.5 ${email.isRead ? 'text-gray-500' : 'text-gray-700'}`}>
+                        <p className={`text-sm truncate ${email.isRead ? 'text-gray-500' : 'font-medium text-gray-900'}`}>
+                          {email.subject}
+                        </p>
+                        <p className="text-sm truncate mt-0.5 text-gray-500">
+                          {!email.isRead && <span className="mr-2 font-bold text-red-500">NOVO</span>}
                           {email.content.replace(/\n/g, ' ')}
                         </p>
                       </div>
@@ -145,9 +160,20 @@ export default function EmailDrawer({ isOpen, onClose, emails }: EmailDrawerProp
                 </div>
               </div>
 
+              <h4 className="font-bold text-gray-900">{selectedEmail.subject}</h4>
+
               <div className="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">
                 {selectedEmail.content}
               </div>
+
+              {selectedEmail.acao && (
+                <button
+                  onClick={() => { const { href } = selectedEmail.acao!; onClose(); router.push(href); }}
+                  className="w-full rounded-xl bg-[#9C27B0] py-3 font-bold text-white active:scale-95"
+                >
+                  {selectedEmail.acao.rotulo}
+                </button>
+              )}
 
               {selectedEmail.hasAttachment && selectedEmail.attachmentType === 'cash' && (
                 <div className="mt-8 p-6 bg-green-50 border border-green-100 rounded-2xl text-center">

@@ -65,6 +65,15 @@ export default function EmpresaPage() {
     return () => fim.forEach((f) => f());
   }, [user]);
 
+  // Atalho vindo de um e-mail: /empresa?loja=ID&tela=contas
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const tela = q.get('tela');
+    if (tela !== 'contas' && tela !== 'estoque') return;
+    setAtual(q.get('loja') ?? '');
+    setPilha([{ t: tela }]);
+  }, []);
+
   // O botão voltar do Android desfaz uma tela por vez.
   useEffect(() => {
     const voltou = () => {

@@ -6,11 +6,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import {
-  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, configurarPrazo, cuidarPublicidade, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
+  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
   cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
   nivelDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
   type AreaId, type Conta, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
+import Pagamento from '@/components/loja/Pagamento';
 import Equipe from '@/components/loja/Equipe';
 import { ComprarMercadorias, ReporMercadorias } from '@/components/loja/Estrategias';
 import { Estoque, Painel, Valores, exposto } from '@/components/loja/Resumo';
@@ -463,16 +464,7 @@ export default function EmpresaPage() {
     );
   } else if (rota.t === 'pagamento') {
     titulo = 'Pagamento';
-    const operador = equipe.some((e) => e.funcao === 'caixa');
-    corpo = (
-      <Cartao>
-        <label className="flex gap-3 text-lg font-bold">
-          <input type="checkbox" className="h-6 w-6 accent-[#9C27B0]" disabled={!operador} checked={operador && !!empresa.aPrazo} onChange={(e) => configurarPrazo(empresa.id, e.target.checked)} />
-          Aceitar vendas a prazo
-        </label>
-        <p className="mt-2 text-gray-500">{operador ? 'Aumenta um pouco as vendas. Parte do dinheiro entra só na rodada seguinte.' : 'Exige um Operador de Caixa.'}</p>
-      </Cartao>
-    );
+    corpo = <Pagamento loja={empresa} operador={equipe.some((e) => e.funcao === 'caixa')} />;
   } else if (rota.t === 'config') {
     titulo = 'Configurações';
     const custo = custoRenomear(empresa);

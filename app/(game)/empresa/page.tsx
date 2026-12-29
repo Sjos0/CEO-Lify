@@ -7,18 +7,19 @@ import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import {
-  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, MAX_EQUIPE, NIVEIS, ajustarComprador, ampliar, ativos, atrasadas,
+  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, configurarPrazo, cuidarPublicidade, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
   cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, naArea, naLoja,
-  nivelDe, noEstoque, normalizar, pagarContas, patrimonioDe, precoVenda, transferir,
-  type AreaId, type Conta, type Estrategia, type Funcao, type Hora, type Item,
+  nivelDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
+  type AreaId, type Conta, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
+import Equipe from '@/components/loja/Equipe';
 import Dinheiro from '@/components/loja/Dinheiro';
 import GraficoFluxo from '@/components/loja/Fluxo';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
 type Rota =
-  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' }
+  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' }
   | { t: 'candidatos'; funcao: Funcao } | { t: 'contrato'; id: string } | { t: 'detalhe'; e: { msg: string; detalhes?: string[] } }
   | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
   | { t: 'expor'; area: AreaId; id: string };
@@ -152,7 +153,7 @@ export default function EmpresaPage() {
   const estruturas = [
     { nome: 'Mostruário', nivel: empresa.nivelMostruario ?? 1, info: `${150 * (empresa.nivelMostruario ?? 1)} produtos, ${25 * (empresa.nivelMostruario ?? 1)} m²`, campo: 'nivelMostruario' as const },
     { nome: 'Estoque', nivel: empresa.nivelEstoque ?? 1, info: `${capEstoque(empresa)} produtos, ${25 * (empresa.nivelEstoque ?? 1)} m²`, campo: 'nivelEstoque' as const },
-    { nome: 'Funcionários', nivel: 1, info: `${MAX_EQUIPE} pessoas, 25 m²`, campo: null },
+    { nome: 'Funcionários', nivel: empresa.nivelEquipe ?? 1, info: `${maxEquipe(empresa)} pessoas, ${25 * (empresa.nivelEquipe ?? 1)} m²`, campo: 'nivelEquipe' as const },
   ];
 
   let titulo = empresa.name;
@@ -196,7 +197,7 @@ export default function EmpresaPage() {
         {empresa.resumo && Date.now() - empresa.resumo.t < 10 * 60_000 && <p className="entra rounded-xl bg-white p-3 shadow-sm">{empresa.resumo.msg}</p>}
         <Botao onClick={() => { aberto.current = Date.now(); ir({ t: 'atividade' }); }}>Ver atividade em tempo real</Botao>
         {secao('Funcionários', 'equipe', <>
-          <Linha rotulo="Pessoas" valor={`${equipe.length}/${MAX_EQUIPE}`} />
+          <Linha rotulo="Pessoas" valor={`${equipe.length}/${maxEquipe(empresa)}`} />
           {equipe.map((e) => <Linha key={e.id} rotulo={e.nome ?? FUNCOES[e.funcao as Funcao].nome} valor={`★ ${nivelDe(e).estrelas}`} />)}
         </>)}
         {secao('Serviços', 'servicos', <>
@@ -262,7 +263,7 @@ export default function EmpresaPage() {
       setMargem(v?.margem ?? MARGEM_SUGERIDA[loja][0]);
       ir({ t: 'expor', area: area.id, id: i.productId });
     };
-    const visiveis = itens.filter((i) => (escolher ? i.stock > 0 && !i.areas[area.id] : i.areas[area.id]));
+    const visiveis = escolher ? itens.filter((i) => i.stock > 0 && !i.areas[area.id]) : ordenados(itens, area.id, ajustes(empresa).repositor[area.id]?.ordem);
     corpo = (
       <>
         <Barra usado={naArea(itens, area.id)} total={capArea(empresa, area.id)} />
@@ -301,32 +302,10 @@ export default function EmpresaPage() {
   } else if (rota.t === 'equipe') {
     titulo = 'Funcionários';
     corpo = (
-      <>
-        {equipe.length < MAX_EQUIPE && <Botao onClick={() => ir({ t: 'contratar' })}>+ Contratar funcionário</Botao>}
-        {equipe.map((e) => (
-          <Cartao key={e.id}>
-            <p className="text-xl font-bold">{e.nome ?? FUNCOES[e.funcao as Funcao].nome}</p>
-            <p className="text-gray-500">{FUNCOES[e.funcao as Funcao].nome}, {nivelDe(e).nome.toLowerCase()} <span className="text-[#FFB400]">★ {nivelDe(e).estrelas}</span></p>
-            {ATRIBUTOS.map((a, n) => <Linha key={a} rotulo={a} valor={nivelDe(e).atributos[n]} />)}
-            <Linha rotulo="Custo por rodada" valor={brl(nivelDe(e).custo)} />
-            {e.funcao === 'comprador' && (
-              <div className="my-3 space-y-2">
-                <label className="block">Estratégia
-                  <select className={campo} value={e.estrategia} onChange={(ev) => ajustarComprador(e.id, ev.target.value as Estrategia, e.caixaMinimo)}>
-                    <option value="vendidos">Mais vendidos</option>
-                    <option value="lucro">Maior lucro</option>
-                    <option value="qualidade">Mais estrelas</option>
-                  </select>
-                </label>
-                <label className="block">Caixa mínimo (R$)
-                  <input className={campo} inputMode="numeric" value={e.caixaMinimo} onChange={(ev) => ajustarComprador(e.id, e.estrategia, Number(ev.target.value.replace(/\D/g, '')))} />
-                </label>
-              </div>
-            )}
-            <button className="mt-2 text-red-700 underline" onClick={() => setPedido({ operacao: 'Demitir', valor: 0, turnos: 0, fazer: () => demitir(e.id) })}>Demitir</button>
-          </Cartao>
-        ))}
-      </>
+      <Equipe empresa={empresa} equipe={equipe} itens={itens}
+        contratar={() => (equipe.length < maxEquipe(empresa) ? ir({ t: 'contratar' }) : setAviso('Sem vaga. Amplie Funcionários em Estrutura.'))}
+        demitir={(id) => setPedido({ operacao: 'Demitir', valor: 0, turnos: 0, fazer: () => demitir(id) })}
+        organizar={(area) => ir({ t: 'area', area })} />
     );
   } else if (rota.t === 'contratar') {
     titulo = 'Contratar';
@@ -352,6 +331,12 @@ export default function EmpresaPage() {
     corpo = (
       <>
         <Botao onClick={() => ir({ t: 'ofertasServ' })}>+ Contratar serviço</Botao>
+        {equipe.some((e) => e.funcao === 'marketing') && (
+          <Botao leve onClick={() => {
+            const k = ajustes(empresa).marketing.campanhas.filter((id) => !contratos.some((x) => x.id === id && x.inicio + x.prazo - 1 > rodada));
+            setPedido({ operacao: 'Contratar/renovar publicidades', valor: k.reduce((a, id) => a + CAMPANHAS.find((x) => x.id === id)!.sinal, 0), fazer: () => cuidarPublicidade(user.uid, empresa.id) });
+          }}>Pedir ao Assistente de Marketing</Botao>
+        )}
         {ESSENCIAIS.map((e) => <Cartao key={e.id}><Linha rotulo={`${e.nome} (essencial)`} valor={`${brl(e.valor)}/rodada`} /></Cartao>)}
         {contratos.map((k) => {
           const c = CAMPANHAS.find((x) => x.id === k.id)!;
@@ -401,8 +386,8 @@ export default function EmpresaPage() {
       <Cartao key={e.nome}>
         <p className="text-xl font-bold">{e.nome}, nível {e.nivel}</p>
         <p className="mb-2 text-gray-500">{e.info}</p>
-        {e.campo && e.nivel < 3 && (
-          <Botao onClick={() => setPedido({ operacao: `Ampliar ${e.nome}`, valor: custoAmpliar(empresa, e.nivel), fazer: () => ampliar(user.uid, empresa.id, e.campo!) })}>
+        {e.nivel < 3 && (
+          <Botao onClick={() => setPedido({ operacao: `Ampliar ${e.nome}`, valor: custoAmpliar(empresa, e.nivel), fazer: () => ampliar(user.uid, empresa.id, e.campo) })}>
             Ampliar por {brl(custoAmpliar(empresa, e.nivel))}
           </Botao>
         )}
@@ -436,20 +421,24 @@ export default function EmpresaPage() {
         </Cartao>
         <Cartao>
           <p className="mb-2 text-xl font-bold">Contas a receber</p>
-          <p className="text-gray-500">Nada a receber. Todas as vendas são à vista.</p>
+          {empresa.receber?.length ? empresa.receber.map((x: any) => <Linha key={x.vence} rotulo={`Rodada ${x.vence}`} valor={brl(x.valor)} />) : <p className="text-gray-500">Nada a receber.</p>}
         </Cartao>
+        <Cartao onClick={() => ir({ t: 'pagamento' })}><span className="text-xl font-bold">Pagamento ›</span></Cartao>
         <Cartao><GraficoFluxo lojas={[empresa]} rodada={rodada} /></Cartao>
       </>
     );
   } else if (rota.t === 'contas') {
     titulo = 'Contas a pagar';
-    const pagar = async (id?: string) => {
-      try { await pagarContas(empresa.id, id); setAviso('✓ Pago!'); }
+    const pagar = async (id: string) => {
+      try { await pagarConta(empresa.id, id); setAviso('✓ Pago!'); }
       catch (e) { setAviso(e instanceof Error ? e.message : 'Falha ao pagar.'); }
     };
+    const total = contas.filter((x) => x.vence <= rodada + 1).reduce((a, x) => a + x.valor, 0);
     corpo = (
       <>
-        <Botao onClick={() => pagar()}>Pagar até a rodada {rodada + 1}</Botao>
+        {equipe.some((e) => e.funcao === 'financeiro')
+          ? <Botao onClick={() => setPedido({ operacao: 'Pagar contas da rodada', valor: total, fazer: () => pagarTudo(user.uid, empresa.id) })}>Pedir ao Assistente Financeiro</Botao>
+          : <p className="text-gray-500">Contrate um Assistente Financeiro para pagar tudo com 1 turno.</p>}
         {contas.map((x) => (
           <Cartao key={x.id}>
             <Linha rotulo={x.desc} valor={brl(x.valor)} />
@@ -458,6 +447,18 @@ export default function EmpresaPage() {
           </Cartao>
         ))}
       </>
+    );
+  } else if (rota.t === 'pagamento') {
+    titulo = 'Pagamento';
+    const operador = equipe.some((e) => e.funcao === 'caixa');
+    corpo = (
+      <Cartao>
+        <label className="flex gap-3 text-lg font-bold">
+          <input type="checkbox" className="h-6 w-6 accent-[#9C27B0]" disabled={!operador} checked={operador && !!empresa.aPrazo} onChange={(e) => configurarPrazo(empresa.id, e.target.checked)} />
+          Aceitar vendas a prazo
+        </label>
+        <p className="mt-2 text-gray-500">{operador ? 'Aumenta um pouco as vendas. Parte do dinheiro entra só na rodada seguinte.' : 'Exige um Operador de Caixa.'}</p>
+      </Cartao>
     );
   } else if (rota.t === 'detalhe') {
     const e = rota.e;

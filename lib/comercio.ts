@@ -5,7 +5,7 @@ import { getCurrentRound } from '@/lib/gameLoop';
 import { comercioOffers, propertiesList } from '@/lib/gameData';
 
 export const CAPACIDADE = 150;
-export const MAX_EQUIPE = 3;
+export const maxEquipe = (c: any) => 3 * (c.nivelEquipe ?? 1);
 export const INTERVALO_VISITA = 20 * 1000;
 const POR_DOIS_MIN = (2 * 60 * 1000) / INTERVALO_VISITA;
 const MAX_VISITAS = 4320; // até 24h com o app fechado
@@ -23,21 +23,51 @@ export const CAMPANHAS = [
 
 /** Salário + encargos por rodada. O nível define o desempenho. */
 export const NIVEIS = [
-  { nome: 'Iniciante', estrelas: 2, custo: 1945.2, atributos: ['C', 'D', 'C', 'D'], ritmo: 1 / 2, lote: 30, venda: 1.15 },
-  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], ritmo: 1 / 3, lote: 22, venda: 1.25 },
-  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], ritmo: 1 / 2, lote: 30, venda: 1.4 },
+  { nome: 'Iniciante', estrelas: 2.5, custo: 1430, atributos: ['C', 'D', 'C', 'D'], ritmo: 1 / 3, lote: 24, convence: 0.12 },
+  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], ritmo: 1 / 2, lote: 30, convence: 0.2 },
+  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], ritmo: 2 / 3, lote: 36, convence: 0.33 },
 ] as const;
 export const ATRIBUTOS = ['Experiência', 'Trabalho em grupo', 'Profissionalismo', 'Comunicação'];
 export const CANDIDATOS: Record<Funcao, string[]> = {
   comprador: ['Beto Souza', 'Carla Nunes', 'Ralph Lemes'],
   repositor: ['Duda Alves', 'Igor Matos', 'Ana Braga'],
   vendedor: ['Nico Prado', 'Lia Torres', 'Henrique Lima'],
+  financeiro: ['Joana Reis', 'Paulo Dias', 'Marina Costa'],
+  marketing: ['Theo Ramos', 'Bia Campos', 'Vitor Leal'],
+  caixa: ['Sara Melo', 'Caio Pires', 'Rita Gomes'],
 };
 export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
-  comprador: { nome: 'Comprador', faz: 'Repõe o estoque sozinho, respeitando o caixa mínimo.' },
-  repositor: { nome: 'Repositor', faz: 'Leva produtos do estoque para as áreas de venda.' },
-  vendedor: { nome: 'Vendedor', faz: 'Aumenta a chance de o visitante comprar.' },
+  comprador: { nome: 'Comprador', faz: 'Compra produtos para o estoque sozinho, respeitando o caixa mínimo.' },
+  repositor: { nome: 'Repositor', faz: 'Repõe sozinho as áreas de venda, na ordem que você definir.' },
+  vendedor: { nome: 'Vendedor', faz: 'Tenta convencer quem não se interessou pelos produtos.' },
+  financeiro: { nome: 'Assistente Financeiro', faz: 'Paga as contas da rodada com 1 turno. Comande em Financeiro > Contas a pagar.' },
+  marketing: { nome: 'Assistente de Marketing', faz: 'Contrata ou renova as publicidades escolhidas com 1 turno. Comande em Serviços.' },
+  caixa: { nome: 'Operador de Caixa', faz: 'Processa vendas a prazo. Ative em Financeiro > Pagamento.' },
 };
+export const ESTRATEGIAS_COMPRA = { vendidos: 'Mais vendidos', equilibrado: 'Equilibrados (o que há menos)', menor: 'Menor preço', maior: 'Maior preço', lucro: 'Maior lucro', qualidade: 'Mais estrelas', escolhidos: 'Até 3 produtos escolhidos' };
+export const ESTRATEGIAS_REPOSICAO = { ordem: 'Minha ordem', vazios: 'Mais vazios primeiro', vendidos: 'Mais vendidos', lucro: 'Maior lucro', qualidade: 'Mais estrelas' };
+export type Reposicao = keyof typeof ESTRATEGIAS_REPOSICAO;
+
+export interface Funcoes {
+  comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[] };
+  repositor: Partial<Record<AreaId, { estrategia: Reposicao; ordem: string[] }>>;
+  marketing: { campanhas: string[]; prazo: number };
+}
+/** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
+export function ajustes(c: any, equipe: any[] = []): Funcoes {
+  const antigo = equipe.find((e) => e.funcao === 'comprador'); // v1.4 guardava no funcionário
+  return {
+    comprador: { estrategia: antigo?.estrategia ?? 'vendidos', caixaMinimo: antigo?.caixaMinimo ?? 1000, produtos: [], ...c.funcoes?.comprador },
+    repositor: c.funcoes?.repositor ?? {},
+    marketing: { campanhas: [], prazo: 1, ...c.funcoes?.marketing },
+  };
+}
+
+/** Produtos de uma área na ordem definida pelo jogador; os novos vão para o fim. */
+export function ordenados(itens: Item[], area: AreaId, ordem: string[] = []) {
+  const pos = (i: Item) => (ordem.indexOf(i.productId) + 1) || ordem.length + 1;
+  return itens.filter((i) => i.areas[area]).sort((a, b) => pos(a) - pos(b));
+}
 
 export interface Conta { id: string; desc: string; valor: number; vence: number }
 export interface Contrato { id: string; inicio: number; prazo: number }
@@ -59,8 +89,8 @@ export interface Item {
   id: string; companyId: string; ownerId: string; productId: string; cost: number;
   stock: number; areas: Partial<Record<AreaId, Vaga>>;
 }
-export type Funcao = 'comprador' | 'repositor' | 'vendedor';
-export type Estrategia = 'vendidos' | 'lucro' | 'qualidade';
+export type Funcao = 'comprador' | 'repositor' | 'vendedor' | 'financeiro' | 'marketing' | 'caixa';
+export type Estrategia = keyof typeof ESTRATEGIAS_COMPRA;
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
 export const precoVenda = (custo: number, margem: number) => centavos((custo * (100 + margem)) / 100);
@@ -95,7 +125,7 @@ export const ativos = (c: any, rodada: number): Contrato[] => (c.contratos ?? []
 /** Valor do negócio: fundação + imóvel + ampliações. */
 export function patrimonioDe(c: any) {
   let v = (comercioOffers.find((o) => o.id === c.offerId)?.basePrice ?? 0) + (propertiesList.find((p) => p.id === c.imovelId)?.priceValue ?? 0);
-  for (const nivel of [c.nivelEstoque ?? 1, c.nivelMostruario ?? 1]) for (let n = 1; n < nivel; n++) v += custoAmpliar(c, n);
+  for (const nivel of [c.nivelEstoque ?? 1, c.nivelMostruario ?? 1, c.nivelEquipe ?? 1]) for (let n = 1; n < nivel; n++) v += custoAmpliar(c, n);
   return v;
 }
 
@@ -180,9 +210,10 @@ export async function expor(userId: string, item: Item, area: AreaId, qtd: numbe
 /** O primeiro salário é pago na contratação; os próximos viram contas a pagar. */
 export async function contratar(userId: string, companyId: string, funcao: Funcao, nivel: number) {
   const nome = CANDIDATOS[funcao][nivel];
-  const novo = { companyId, ownerId: userId, funcao, nivel, nome, ...(funcao === 'comprador' ? { estrategia: 'vendidos', caixaMinimo: 1000 } : {}) };
+  const novo = { companyId, ownerId: userId, funcao, nivel, nome };
   const batch = await operar(userId, companyId, (c, rodada, equipe) => {
     if (equipe.some((e) => e.funcao === funcao)) throw new Error('Essa função já está ocupada.');
+    if (equipe.length >= maxEquipe(c)) throw new Error('Sem vaga. Amplie Funcionários em Estrutura.');
     c.pagas = c.pagas.filter((id: string) => !id.startsWith(`sal_${funcao}_`));
     gerarContas(c, [...equipe, novo], rodada);
     return NIVEIS[nivel].custo;
@@ -196,6 +227,7 @@ export async function demitir(id: string) {
   const e = await ler('employees', id);
   const c = { ...(await ler('companies', e.companyId)) };
   const rodada = getCurrentRound();
+  if (e.funcao === 'comprador') c.funcoes = { ...c.funcoes, comprador: ajustes(c, [e]).comprador };
   c.contas = (c.contas ?? []).filter((x: Conta) => !(x.id.startsWith(`sal_${e.funcao}_`) && x.vence > rodada));
   const batch = writeBatch(db);
   batch.set(doc(db, 'companies', e.companyId), c);
@@ -203,10 +235,57 @@ export async function demitir(id: string) {
   await batch.commit();
 }
 
-export const ajustarComprador = async (id: string, estrategia: Estrategia, caixaMinimo: number) => {
-  const atual = await ler('employees', id);
-  await setDoc(doc(db, 'employees', id), { ...atual, estrategia, caixaMinimo });
+/** Muda um ajuste de função. Não gasta turno. */
+export async function ajustar<K extends keyof Funcoes>(companyId: string, funcao: K, valor: Funcoes[K]) {
+  const c = await ler('companies', companyId);
+  await setDoc(doc(db, 'companies', companyId), { ...c, funcoes: { ...c.funcoes, [funcao]: valor } });
+}
+
+export async function configurarPrazo(companyId: string, aPrazo: boolean) {
+  const c = await ler('companies', companyId);
+  await setDoc(doc(db, 'companies', companyId), { ...c, aPrazo });
+}
+
+const exigir = (equipe: any[], funcao: Funcao) => {
+  if (!equipe.some((e) => e.funcao === funcao)) throw new Error(`Contrate um ${FUNCOES[funcao].nome}.`);
 };
+
+/** Assistente Financeiro: paga de uma vez o que vence até a próxima rodada, por 1 turno. */
+export async function pagarTudo(userId: string, companyId: string) {
+  const batch = await operar(userId, companyId, (c, rodada, equipe) => {
+    exigir(equipe, 'financeiro');
+    const alvo: Conta[] = c.contas.filter((x: Conta) => x.vence <= rodada + 1);
+    if (!alvo.length) throw new Error('Não há contas para pagar agora.');
+    c.contas = c.contas.filter((x: Conta) => !alvo.includes(x));
+    c.pagas = [...c.pagas, ...alvo.map((x) => x.id)];
+    return centavos(alvo.reduce((a, x) => a + x.valor, 0));
+  });
+  await batch.commit();
+}
+
+/** Assistente de Marketing: contrata o que falta e renova o que acaba nesta rodada, por 1 turno. */
+export async function cuidarPublicidade(userId: string, companyId: string) {
+  const batch = await operar(userId, companyId, (c, rodada, equipe) => {
+    exigir(equipe, 'marketing');
+    const { campanhas, prazo } = ajustes(c).marketing;
+    c.contratos = ativos(c, rodada);
+    let custo = 0;
+    for (const id of campanhas) {
+      const s = CAMPANHAS.find((x) => x.id === id)!;
+      let k: Contrato | undefined = c.contratos.find((x: Contrato) => x.id === id);
+      const renova = k && k.inicio + k.prazo - 1 === rodada;
+      if (k && !renova) continue;
+      const base = k ? k.inicio + k.prazo : rodada;
+      if (k) k.prazo += prazo;
+      else c.contratos.push({ id, inicio: rodada, prazo });
+      for (let n = 1; n <= prazo; n++) c.contas.push({ id: `${id}${renova ? 'r' : ''}${n}_${base + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: base + n });
+      custo += s.sinal;
+    }
+    if (!custo) throw new Error('Nada a contratar. Escolha as campanhas em Funções.');
+    return custo;
+  });
+  await batch.commit();
+}
 
 export async function contratarServico(userId: string, companyId: string, id: string, prazo: number) {
   const s = CAMPANHAS.find((x) => x.id === id)!;
@@ -229,7 +308,7 @@ export async function cancelarServico(userId: string, companyId: string, id: str
   await batch.commit();
 }
 
-export async function ampliar(userId: string, companyId: string, campo: 'nivelEstoque' | 'nivelMostruario') {
+export async function ampliar(userId: string, companyId: string, campo: 'nivelEstoque' | 'nivelMostruario' | 'nivelEquipe') {
   const batch = await operar(userId, companyId, (c) => {
     const nivel = c[campo] ?? 1;
     if (nivel >= 3) throw new Error('Nível máximo.');
@@ -239,17 +318,16 @@ export async function ampliar(userId: string, companyId: string, campo: 'nivelEs
   await batch.commit();
 }
 
-/** Pagar contas não gasta turno. Sem `id`, paga tudo o que vence até a próxima rodada. */
-export async function pagarContas(companyId: string, id?: string) {
+/** Pagar uma conta por vez não gasta turno. */
+export async function pagarConta(companyId: string, id: string) {
   const c = { ...(await ler('companies', companyId)) };
-  const rodada = getCurrentRound();
-  const alvo: Conta[] = (c.contas ?? []).filter((x: Conta) => (id ? x.id === id : x.vence <= rodada + 1));
-  const total = centavos(alvo.reduce((a, x) => a + x.valor, 0));
-  if (total > (c.companyCash ?? 0)) throw new Error('Caixa da empresa insuficiente.');
-  c.companyCash = centavos(c.companyCash - total);
-  c.contas = c.contas.filter((x: Conta) => !alvo.includes(x));
-  c.pagas = [...(c.pagas ?? []), ...alvo.map((x) => x.id)];
-  anotar(c, rodada, 'despesa', total);
+  const x: Conta | undefined = (c.contas ?? []).find((y: Conta) => y.id === id);
+  if (!x) return;
+  if (x.valor > (c.companyCash ?? 0)) throw new Error('Caixa da empresa insuficiente.');
+  c.companyCash = centavos(c.companyCash - x.valor);
+  c.contas = c.contas.filter((y: Conta) => y.id !== id);
+  c.pagas = [...(c.pagas ?? []), id];
+  anotar(c, getCurrentRound(), 'despesa', x.valor);
   await setDoc(doc(db, 'companies', companyId), c);
 }
 
@@ -265,40 +343,53 @@ export async function transferir(userId: string, companyId: string, valor: numbe
   await batch.commit();
 }
 
+const doCatalogo = (c: any, i: Item) => CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)!;
+const lucroDe = (c: any, i: Item) => doCatalogo(c, i).custo * Math.max(0, ...Object.values(i.areas).map((v) => v!.margem));
+
 function repor(itens: Item[], c: any, max: number) {
   const feito: string[] = [];
-  for (const { id, nome } of AREAS)
-    for (const i of itens) {
-      const vaga = i.areas[id];
-      if (!vaga) continue;
+  const cfg = ajustes(c).repositor;
+  for (const { id, nome } of AREAS) {
+    const { estrategia = 'ordem', ordem = [] } = cfg[id] ?? {};
+    const fila = ordenados(itens, id, ordem);
+    const nota = (i: any) => estrategia === 'vazios' ? -i.areas[id].qtd / (i.areas[id].alvo || 1)
+      : estrategia === 'vendidos' ? i.vendidos ?? 0 : estrategia === 'lucro' ? lucroDe(c, i) : estrategia === 'qualidade' ? doCatalogo(c, i).estrelas : 0;
+    for (const i of fila.sort((a, b) => nota(b) - nota(a))) {
+      const vaga = i.areas[id]!;
       const n = Math.max(0, Math.min(vaga.alvo - vaga.qtd, i.stock, capArea(c, id) - naArea(itens, id), max));
       if (!n) continue;
       vaga.qtd += n;
       i.stock -= n;
       max -= n;
-      feito.push(`${n}x ${CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)?.nome} em ${nome}`);
+      feito.push(`${n}x ${doCatalogo(c, i).nome} em ${nome}`);
     }
+  }
   return feito;
 }
 
-/** Compra os produtos expostos que estão acabando, até `max` unidades. */
-function abastecer(c: any, itens: Item[], caixa: number, estrategia: Estrategia, max: number) {
-  const nota = (i: Item) => {
-    const p = CATALOGO[c.offerId as Loja].find((x) => x.id === i.productId)!;
-    if (estrategia === 'qualidade') return p.estrelas;
-    if (estrategia === 'lucro') return p.custo * Math.max(...Object.values(i.areas).map((v) => v!.margem));
-    return (i as any).vendidos ?? 0;
+/** Compra os produtos que estão acabando, até `max` unidades. */
+function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number) {
+  const nota = (i: any) => {
+    switch (cfg.estrategia) {
+      case 'qualidade': return doCatalogo(c, i).estrelas;
+      case 'lucro': return lucroDe(c, i);
+      case 'menor': return -i.cost;
+      case 'maior': return i.cost;
+      case 'equilibrado': return -(i.stock + naLoja(i));
+      default: return i.vendidos ?? 0;
+    }
   };
   let gasto = 0;
   const feito: string[] = [];
-  const fila = itens.filter((i) => Object.keys(i.areas).length && i.stock < 5).sort((a, b) => nota(b) - nota(a));
+  const escolhidos = cfg.estrategia === 'escolhidos';
+  const fila = itens.filter((i) => (escolhidos ? cfg.produtos.includes(i.productId) : Object.keys(i.areas).length) && i.stock < 5).sort((a, b) => nota(b) - nota(a));
   for (const i of fila) {
     const n = Math.min(10, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / i.cost));
     if (n <= 0) continue;
     i.stock += n;
     max -= n;
     gasto += n * i.cost;
-    feito.push(`${n}x ${CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)?.nome} por R$ ${(n * i.cost).toFixed(2).replace(".", ",")}`);
+    feito.push(`${n}x ${doCatalogo(c, i).nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
   }
   return { gasto: centavos(gasto), feito };
 }
@@ -321,7 +412,8 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
 
   const comprador = ativa.get('comprador');
   if (comprador && sorte() < nivelDe(comprador).ritmo) {
-    const { gasto, feito } = abastecer(c, itens, c.companyCash - (comprador.caixaMinimo ?? 0), comprador.estrategia, nivelDe(comprador).lote);
+    const cfg = ajustes(c, equipe).comprador;
+    const { gasto, feito } = abastecer(c, itens, c.companyCash - cfg.caixaMinimo, cfg, nivelDe(comprador).lote);
     if (gasto) {
       c.companyCash = centavos(c.companyCash - gasto);
       anotar(c, rodada, 'despesa', gasto);
@@ -353,7 +445,19 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   }
 
   const vendedor = ativa.get('vendedor');
-  const bonus = vendedor ? nivelDe(vendedor).venda : 1;
+  // Vendas a prazo só existem com Operador de Caixa ativo; ele recebe o que venceu.
+  const operador = ativa.get('caixa');
+  const prazo = !!(operador && c.aPrazo);
+  let recebido = 0;
+  if (operador) {
+    const vencidas = (c.receber ?? []).filter((x: any) => x.vence <= rodada);
+    recebido = centavos(vencidas.reduce((a: number, x: any) => a + x.valor, 0));
+    if (recebido) {
+      c.receber = c.receber.filter((x: any) => !vencidas.includes(x));
+      eventos.push({ t, msg: `Operador de Caixa ${quem(operador)} recebeu R$ ${recebido.toFixed(2).replace('.', ',')} de vendas a prazo` });
+    }
+  }
+  let fiado = 0;
   const vendas = new Map<Item, { n: number; valor: number }>();
   const feedbacks: string[] = [];
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
@@ -364,7 +468,11 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const vaga = alvo && alvo.i.areas[alvo.a.id]!;
     const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
     if (!vaga || !produto) { feedbacks.push('Não encontrou produtos.'); continue; }
-    if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * bonus) { feedbacks.push('Não teve interesse pelos produtos.'); continue; }
+    let convencido = false;
+    if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * (prazo ? 1.1 : 1)) {
+      convencido = !!vendedor && sorte() < nivelDe(vendedor).convence;
+      if (!convencido) { feedbacks.push('Não teve interesse pelos produtos.'); continue; }
+    }
     const n = Math.min(vaga.qtd, sorte() < 0.6 ? 2 : 1);
     const valor = precoVenda(alvo.i.cost, vaga.margem) * n;
     vaga.qtd -= n;
@@ -372,14 +480,23 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const soma = vendas.get(alvo.i) ?? { n: 0, valor: 0 };
     vendas.set(alvo.i, { n: soma.n + n, valor: soma.valor + valor });
     compradores++; unidades += n; receita += valor; lucro += valor - alvo.i.cost * n;
-    feedbacks.push('Compra realizada.');
+    const depois = prazo && sorte() < 0.4;
+    if (depois) fiado += valor;
+    feedbacks.push(`${convencido ? `${quem(vendedor)} convenceu. ` : ''}Compra realizada${depois ? ' a prazo' : ''}.`);
   }
   for (const [i, v] of vendas)
-    eventos.push({ t, produto: i.productId, msg: `Venda de ${v.n}x ${CATALOGO[loja].find((p) => p.id === i.productId)!.nome} por R$ ${v.valor.toFixed(2).replace(".", ",")} à vista` });
+    eventos.push({ t, produto: i.productId, msg: `Venda de ${v.n}x ${CATALOGO[loja].find((p) => p.id === i.productId)!.nome} por R$ ${v.valor.toFixed(2).replace(".", ",")}` });
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
 
-  c.companyCash = centavos(c.companyCash + receita);
-  if (receita) anotar(c, rodada, 'receita', receita);
+  if (fiado) {
+    c.receber ??= [];
+    const conta = c.receber.find((x: any) => x.vence === rodada + 1);
+    if (conta) conta.valor = centavos(conta.valor + fiado);
+    else c.receber.push({ vence: rodada + 1, valor: centavos(fiado) });
+  }
+  const entrou = centavos(receita - fiado + recebido);
+  c.companyCash = centavos(c.companyCash + entrou);
+  if (entrou) anotar(c, rodada, 'receita', entrou);
   const h = Math.floor(t / 3_600_000) * 3_600_000;
   const horas: Hora[] = (c.horas ??= []);
   let hora = horas.find((x) => x.h === h);

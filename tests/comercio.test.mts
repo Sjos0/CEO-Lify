@@ -21,7 +21,7 @@ test('contratar paga o primeiro salário e gera contas; pagar não duplica', asy
   let c = await loja();
   assert.equal(c.companyCash, 16400);
   assert.equal(c.contas.filter((x: any) => x.vence === 2).reduce((a: number, x: any) => a + x.valor, 0), 3900);
-  await R.pagarContas('c');
+  for (const x of c.contas.filter((x: any) => x.vence === 2)) await R.pagarConta('c', x.id);
   c = await loja();
   R.gerarContas(c, [{ funcao: 'vendedor', nivel: 2 }], 1);
   assert.equal(c.companyCash, 12500);
@@ -73,4 +73,36 @@ test('balanceamento', () => {
   assert.ok(r.iniciante > 0);
   assert.ok(r.especialista < r.iniciante);
   assert.ok(r.comRadio > r.especialista);
+});
+
+test('assistentes pagam e contratam com 1 turno', async () => {
+  await assert.rejects(() => R.pagarTudo('u', 'c'), /Contrate/);
+  await R.contratar('u', 'c', 'financeiro', 0);
+  await R.contratar('u', 'c', 'marketing', 0);
+  await R.ajustar('c', 'marketing', { campanhas: ['panfletagem'], prazo: 2 });
+  await R.cuidarPublicidade('u', 'c');
+  await R.pagarTudo('u', 'c');
+  const c = await loja();
+  assert.equal(c.companyCash, 20000 - 1430 * 2 - 500 - 300 - 1430 * 2 - 300);
+  assert.equal((await getDoc(doc(db, 'users', 'u'))).data().turns, 46);
+  await assert.rejects(() => R.cuidarPublicidade('u', 'c'), /Nada/);
+});
+
+test('quarta vaga exige ampliar; repositor segue a ordem do jogador; a prazo entra depois', async () => {
+  for (const f of ['comprador', 'repositor', 'vendedor']) await R.contratar('u', 'c', f, 0);
+  await assert.rejects(() => R.contratar('u', 'c', 'caixa', 0), /vaga/);
+  const item = (id: string, stock: number, qtd: number) => ({ id, productId: id, cost: 8, stock, areas: { centro: { qtd, alvo: qtd || 5, margem: 20 } } });
+  const c: any = { offerId: 'ferragens', companyCash: 0, funcoes: { repositor: { centro: { estrategia: 'ordem', ordem: ['prego', 'bucha'] } } } };
+  const itens = [item('bucha', 30, 0), item('prego', 30, 0)];
+  R.simularLeva(c, itens, [{ funcao: 'repositor', nivel: 0 }], 0, 1, () => 0);
+  assert.equal(c.feed.find((e: any) => e.msg.includes('repôs')).detalhes[0], '5x Prego (pacote) em Centro da loja');
+  const d: any = { offerId: 'ferragens', companyCash: 0, aPrazo: true };
+  const op = [{ funcao: 'caixa', nivel: 0 }];
+  let s = 7; const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const loj = [item('parafuso', 0, 100)];
+  for (let i = 0; i < 400; i++) R.simularLeva(d, loj, op, i * 20000, 1, sorte);
+  assert.ok(d.receber[0].valor > 0);
+  const antes = d.companyCash, devido = d.receber[0].valor;
+  R.simularLeva(d, [], op, 0, 2, () => 0.999);
+  assert.ok(Math.abs(d.companyCash - antes - devido) < 0.01);
 });

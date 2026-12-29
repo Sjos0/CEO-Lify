@@ -27,6 +27,12 @@ export default function Pagamento({ loja, operador }: { loja: any; operador: boo
         </label>
         <p className="mt-2 text-gray-500">{operador ? 'Vende mais, mas o dinheiro pode demorar a entrar.' : 'Exige um Operador de Caixa.'}</p>
       </Cartao>
+      <Cartao>
+        <div className="space-y-4">
+          {opcao('pix', 'Aceitar Pix', [[true, 'Sim'], [false, 'Não']], 'Cai na hora e sem taxa. Sem Pix, alguns clientes desistem.')}
+          {r.pix && opcao('descontoPix', 'Desconto no Pix', [0, 5, 10].map((n) => [n, n ? `${n}%` : 'Sem desconto']), 'Atrai mais pagamentos à vista.')}
+        </div>
+      </Cartao>
       {operador && loja.aPrazo && (
         <Cartao>
           <div className="space-y-4">

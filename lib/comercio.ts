@@ -103,11 +103,16 @@ export const naLoja = (i: Item) => Object.values(i.areas ?? {}).reduce((a, v) =>
 export const naArea = (itens: Item[], area: AreaId) => itens.reduce((a, i) => a + (i.areas?.[area]?.qtd ?? 0), 0);
 export const noEstoque = (itens: Item[]) => itens.reduce((a, i) => a + i.stock, 0);
 
+export const margemDe = (areas: Item['areas']): number | undefined => AREAS.map((a) => areas[a.id]?.margem).find((m) => m !== undefined);
+const comMargem = (areas: Item['areas'], margem = 0): Item['areas'] =>
+  Object.fromEntries(Object.entries(areas).map(([id, v]) => [id, { ...v!, margem }]));
+
 /** Converte o mostruário único da v1.1 para a área "centro". */
 export function normalizar(d: any, id: string): Item {
   const { shelf, margin, ...resto } = d;
   const areas = d.areas ?? (shelf > 0 ? { centro: { qtd: shelf, alvo: shelf, margem: margin ?? 0 } } : {});
-  return { ...resto, id, areas };
+  // A margem é do produto: lojas antigas com margens diferentes adotam a do primeiro cômodo.
+  return { ...resto, id, areas: comMargem(areas, margemDe(areas)) };
 }
 
 export function chanceDeCompra(loja: Loja, margem: number, estrelas: number) {
@@ -208,7 +213,7 @@ export async function expor(userId: string, item: Item, area: AreaId, qtd: numbe
   const areas = { ...item.areas };
   if (qtd) areas[area] = { qtd, alvo: qtd, margem };
   else delete areas[area];
-  batch.update(doc(db, 'inventory', item.id), { areas, stock: item.stock + antes - qtd });
+  batch.update(doc(db, 'inventory', item.id), { areas: comMargem(areas, margem), stock: item.stock + antes - qtd });
   await batch.commit();
 }
 

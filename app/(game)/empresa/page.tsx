@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import {
-  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
+  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, margemDe, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
   cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
   nivelDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
   type AreaId, type Conta, type Funcao, type Hora, type Item,
@@ -274,7 +274,7 @@ export default function EmpresaPage() {
     const abrir = (i: Item) => {
       const v = i.areas[area.id];
       setQtd(v?.qtd ?? Math.min(10, i.stock));
-      setMargem(v?.margem ?? MARGEM_SUGERIDA[loja][0]);
+      setMargem(v?.margem ?? margemDe(itens.find((x) => x.productId === i.productId)?.areas ?? {}) ?? MARGEM_SUGERIDA[loja][0]);
       ir({ t: 'expor', area: area.id, id: i.productId });
     };
     const visiveis = escolher ? itens.filter((i) => i.stock > 0 && !i.areas[area.id]) : ordenados(itens, area.id, ajustes(empresa).repositor[area.id]?.ordem);
@@ -306,6 +306,7 @@ export default function EmpresaPage() {
           <Linha rotulo="No estoque" valor={i.stock} />
         </Cartao>
         <label className="block font-bold">Margem {margem}% <span className="font-normal text-gray-500">(sugerida {min}–{max}%)</span>
+          <span className="block text-sm font-normal text-gray-500">Vale para este produto em todos os cômodos.</span>
           <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} className="w-full accent-[#9C27B0]" />
         </label>
         {equipe.some((e) => e.funcao === 'repositor') && ajustes(empresa).repositor.margens?.[p.id] !== undefined && <p className="rounded-xl bg-purple-100 p-3">O Repositor mantém a margem fixa em {ajustes(empresa).repositor.margens![p.id]}%.</p>}

@@ -219,3 +219,13 @@ test('formas desmarcadas não são usadas; taxas configuráveis; loja antiga é 
   const compras = c.feed.filter((e: any) => e.msg.startsWith('✅'));
   assert.ok(compras.length && compras.every((e: any) => e.msg.endsWith('Débito') && e.detalhes.some((d: string) => d.startsWith('Taxa da maquininha (10%)'))));
 });
+
+test('a margem vale para o produto em todos os cômodos', async () => {
+  const antigo = R.normalizar({ areas: { fundos: { qtd: 1, alvo: 1, margem: 50 }, vitrine: { qtd: 1, alvo: 1, margem: 20 } } }, 'x');
+  assert.equal(antigo.areas.fundos.margem, 20);
+  const item = { id: 'i', companyId: 'c', ownerId: 'u', productId: 'prego', cost: 5, stock: 5, areas: { centro: { qtd: 2, alvo: 2, margem: 20 } } };
+  await setDoc(doc(db, 'inventory', 'i'), item);
+  await R.expor('u', item, 'fundos', 3, 35, [item]);
+  const d = (await getDoc(doc(db, 'inventory', 'i'))).data();
+  assert.deepEqual([d.areas.centro.margem, d.areas.fundos.margem], [35, 35]);
+});

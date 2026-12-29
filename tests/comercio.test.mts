@@ -149,3 +149,22 @@ test('comprador sem trabalho não reinicia o relógio', () => {
   R.simularLeva(c, [], [{ funcao: 'comprador', nivel: 0 }], 0, 1, () => 0.999999);
   assert.equal(c.ultimos.comprador, undefined);
 });
+
+test('prazo: parcelas, teto, antecipação e recebimento com contas atrasadas', () => {
+  const op = [{ funcao: 'caixa', nivel: 0 }];
+  const vender = (prazo: any) => {
+    let s = 7; const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+    const c: any = { offerId: 'ferragens', companyCash: 0, aPrazo: true, prazo };
+    const itens = [{ id: 'p', productId: 'parafuso', cost: 8, stock: 0, areas: { centro: { qtd: 500, alvo: 500, margem: 20 } } }];
+    for (let i = 0; i < 600; i++) R.simularLeva(c, itens, op, i * 20000, 1, sorte);
+    return c;
+  };
+  const tres = vender({ parcelas: 3, limite: 40 });
+  assert.deepEqual(tres.receber.map((x: any) => x.vence), [2, 3, 4]);
+  assert.ok(tres.doPrazo.prazo <= tres.doPrazo.total * 0.4 + 0.01);
+  assert.ok(!vender({ meio: 'cartao', antecipar: true }).receber?.length);
+  assert.ok(!vender({ minima: 1000 }).receber?.length);
+  const c: any = { offerId: 'ferragens', companyCash: 0, contas: [{ id: 'x', desc: 'x', valor: 9999, vence: 1 }], receber: [{ vence: 2, valor: 100 }] };
+  R.simularLeva(c, [], [], 0, 2, () => 0.999);
+  assert.equal(c.companyCash, 100);
+});

@@ -42,7 +42,7 @@ export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
   vendedor: { nome: 'Vendedor', faz: 'Tenta convencer quem não se interessou pelos produtos.' },
   financeiro: { nome: 'Assistente Financeiro', faz: 'Paga as contas da rodada com 1 turno. Comande em Financeiro > Contas a pagar.' },
   marketing: { nome: 'Assistente de Marketing', faz: 'Contrata ou renova as publicidades escolhidas com 1 turno. Comande em Serviços.' },
-  caixa: { nome: 'Operador de Caixa', faz: 'Processa vendas a prazo. Ative em Financeiro > Pagamento.' },
+  caixa: { nome: 'Operador de Caixa', faz: 'Libera vendas a prazo. Configure em Financeiro > Pagamento.' },
 };
 const COMUNS = { vendidos: 'Mais vendidos', qualidade: 'Maior qualidade', equilibrado: 'Equilibrados', menor: 'Menor preço', maior: 'Maior preço' };
 export const ESTRATEGIAS_COMPRA = { ...COMUNS, escolhidos: 'Personalizado' };
@@ -247,6 +247,21 @@ export async function ajustar<K extends keyof Funcoes>(companyId: string, funcao
 export async function configurarPrazo(companyId: string, aPrazo: boolean) {
   const c = await ler('companies', companyId);
   await setDoc(doc(db, 'companies', companyId), { ...c, aPrazo });
+}
+
+/** Regras das vendas a prazo. Não gasta turno. */
+export interface Prazo {
+  meio: 'crediario' | 'cartao'; juros: number; parcelas: number; minima: number; entrada: number;
+  limite: number; credito: 'rigorosa' | 'todos'; antecipar: boolean; repassar: boolean;
+}
+export const regrasPrazo = (c: any): Prazo => ({
+  meio: 'crediario', juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, credito: 'rigorosa', antecipar: false, repassar: false, ...c.prazo,
+});
+/** Taxa (%) da maquininha; só o cartão cobra. */
+export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => (r.meio === 'cartao' ? 2 + (r.antecipar ? 1 + 1.5 * (parcelas - 1) : 0) : 0);
+export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
+  const c = await ler('companies', companyId);
+  await setDoc(doc(db, 'companies', companyId), { ...c, prazo: { ...regrasPrazo(c), ...regras } });
 }
 
 const exigir = (equipe: any[], funcao: Funcao) => {
@@ -472,16 +487,21 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   // Vendas a prazo só existem com Operador de Caixa ativo; ele recebe o que venceu.
   const operador = ativa.get('caixa');
   const prazo = !!(operador && c.aPrazo);
-  let recebido = 0;
-  if (operador) {
-    const vencidas = (c.receber ?? []).filter((x: any) => x.vence <= rodada);
-    recebido = centavos(vencidas.reduce((a: number, x: any) => a + x.valor, 0));
-    if (recebido) {
-      c.receber = c.receber.filter((x: any) => !vencidas.includes(x));
-      eventos.push({ t, msg: `Operador de Caixa ${quem(operador)} recebeu R$ ${recebido.toFixed(2).replace('.', ',')} de vendas a prazo` });
-    }
+  const regras = regrasPrazo(c);
+  // Extra de movimento e de procura pelo parcelamento; o acréscimo afasta um pouco.
+  const acrescimo = regras.juros + (regras.meio === 'cartao' && regras.repassar ? taxaCartao(regras) : 0);
+  const atracao = 1 + Math.max(0, 0.08 + 0.02 * regras.parcelas - 0.006 * acrescimo);
+  const procura = Math.max(0.05, 0.32 + 0.08 * regras.parcelas - 0.02 * acrescimo - regras.entrada / 500);
+  if (c.doPrazo?.rodada !== rodada) c.doPrazo = { rodada, total: 0, prazo: 0 };
+  // O que já venceu entra no caixa mesmo sem funcionário ou com contas atrasadas.
+  const vencidas = (c.receber ?? []).filter((x: any) => x.vence <= rodada);
+  const recebido = centavos(vencidas.reduce((a: number, x: any) => a + x.valor, 0));
+  if (recebido) {
+    c.receber = c.receber.filter((x: any) => !vencidas.includes(x));
+    eventos.push({ t, msg: `Recebido R$ ${recebido.toFixed(2).replace('.', ',')} de vendas a prazo` });
   }
-  let fiado = 0;
+  const aReceber = new Map<number, number>();
+  let fiado = 0, avista = 0;
   const vendas = new Map<Item, { n: number; valor: number }>();
   const feedbacks: string[] = [];
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
@@ -493,7 +513,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
     if (!vaga || !produto) { feedbacks.push('Não encontrou produtos.'); continue; }
     let convencido = false;
-    if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * (prazo ? 1.1 : 1)) {
+    if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * (prazo ? atracao : 1)) {
       convencido = !!vendedor && sorte() < nivelDe(vendedor).convence;
       if (!convencido) { feedbacks.push('Não teve interesse pelos produtos.'); continue; }
     }
@@ -504,21 +524,42 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const soma = vendas.get(alvo.i) ?? { n: 0, valor: 0 };
     vendas.set(alvo.i, { n: soma.n + n, valor: soma.valor + valor });
     compradores++; unidades += n; receita += valor; lucro += valor - alvo.i.cost * n;
-    const depois = prazo && sorte() < 0.4;
-    if (depois) fiado += valor;
+    // Parcela mínima, análise de crédito e teto de vendas a prazo decidem quem parcela.
+    const financiado = valor * (1 - regras.entrada / 100);
+    const parcelas = regras.minima ? Math.min(regras.parcelas, Math.floor(financiado / regras.minima)) : regras.parcelas;
+    c.doPrazo.total += valor;
+    let depois = prazo && parcelas > 0 && sorte() < procura
+      && c.doPrazo.prazo + valor <= (c.doPrazo.total * regras.limite) / 100 + 0.001;
+    if (depois && regras.meio === 'crediario' && regras.credito === 'rigorosa') depois = sorte() < 0.7;
+    if (depois) {
+      c.doPrazo.prazo += valor;
+      const juros = (financiado * acrescimo) / 100;
+      const taxa = ((financiado + juros) * taxaCartao(regras, parcelas)) / 100;
+      const liquido = financiado + juros - taxa;
+      avista += valor - financiado;
+      receita += juros; lucro += juros - taxa;
+      const calote = regras.meio === 'crediario' && sorte() < (regras.credito === 'todos' ? 0.08 : 0.01);
+      if (calote) { lucro -= liquido; c.calotes = centavos((c.calotes ?? 0) + liquido); }
+      else if (regras.meio === 'cartao' && regras.antecipar) avista += liquido;
+      else for (let k = 1; k <= parcelas; k++) aReceber.set(rodada + k, (aReceber.get(rodada + k) ?? 0) + liquido / parcelas);
+      fiado += valor;
+    }
     feedbacks.push(`${convencido ? `${quem(vendedor)} convenceu. ` : ''}Compra realizada${depois ? ' a prazo' : ''}.`);
   }
   for (const [i, v] of vendas)
     eventos.push({ t, produto: i.productId, msg: `Venda de ${v.n}x ${CATALOGO[loja].find((p) => p.id === i.productId)!.nome} por R$ ${v.valor.toFixed(2).replace(".", ",")}` });
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
 
-  if (fiado) {
+  for (const [vence, v] of aReceber) {
     c.receber ??= [];
-    const conta = c.receber.find((x: any) => x.vence === rodada + 1);
-    if (conta) conta.valor = centavos(conta.valor + fiado);
-    else c.receber.push({ vence: rodada + 1, valor: centavos(fiado) });
+    const conta = c.receber.find((x: any) => x.vence === vence);
+    if (conta) conta.valor = centavos(conta.valor + v);
+    else c.receber.push({ vence, valor: centavos(v) });
   }
-  const entrou = centavos(receita - fiado + recebido);
+  c.receber?.sort((a: any, b: any) => a.vence - b.vence);
+  // `receita` inclui os juros: tira o preço das vendas parceladas e soma o que entrou na hora.
+  const jurosDaLeva = receita - [...vendas.values()].reduce((a, v) => a + v.valor, 0);
+  const entrou = centavos(receita - jurosDaLeva - fiado + avista + recebido);
   c.companyCash = centavos(c.companyCash + entrou);
   if (entrou) anotar(c, rodada, 'receita', entrou);
   const h = Math.floor(t / 3_600_000) * 3_600_000;

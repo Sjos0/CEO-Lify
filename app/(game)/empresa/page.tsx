@@ -8,7 +8,7 @@ import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '
 import {
   AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, margemDe, maxEquipe, ajustarMargem, expostos, pagarConta, pagarTudo, ativos, atrasadas,
   cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
-  nivelDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
+  nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
   type AreaId, type Conta, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
 import Avaliacoes from '@/components/loja/Avaliacoes';
@@ -203,7 +203,7 @@ export default function EmpresaPage() {
       <>
         <Cartao onClick={() => ir({ t: 'avaliacoes' })}>
           <span className="flex justify-between text-xl font-bold">Avaliações dos clientes<span>›</span></span>
-          <span className="text-gray-500">{(empresa.avaliacoes ?? []).length} registradas</span>
+          <span className="text-gray-500">Placar do ciclo: {empresa.lote?.n ?? 0}/100</span>
         </Cartao>
         {atraso.length > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Há contas vencidas. A equipe parou até você pagar em Financeiro.</p>}
         {empresa.resumo && Date.now() - empresa.resumo.t < 10 * 60_000 && <p className="entra rounded-xl bg-white p-3 shadow-sm">{empresa.resumo.msg}</p>}
@@ -217,7 +217,7 @@ export default function EmpresaPage() {
             const media = equipe.reduce((t, e) => t + 'DCBA'.indexOf(nivelDe(e).atributos[j]), 0) / (equipe.length || 1);
             return <Linha key={a} rotulo={a} valor={equipe.length ? 'DCBA'[Math.round(media)] : '-'} />;
           })}
-          <Linha rotulo="Mensal:" valor={<span className="whitespace-nowrap text-red-600">-{brl(equipe.reduce((t, e) => t + nivelDe(e).custo, 0))}</span>} />
+          <Linha rotulo="Mensal:" valor={<span className="whitespace-nowrap text-red-600">-{brl(equipe.reduce((t, e) => t + salarioDe(empresa, e), 0))}</span>} />
         </Painel>
         {secao('Serviços', 'servicos', <>
           <Linha rotulo="Essenciais: 2 contratos" valor={<span className="text-red-600">-R$ 300/rodada</span>} />
@@ -355,11 +355,12 @@ export default function EmpresaPage() {
     const f = rota.funcao;
     titulo = FUNCOES[f].nome;
     corpo = NIVEIS.map((n, i) => (
-      <Cartao key={n.nome} onClick={() => setPedido({ operacao: `Contratar ${CANDIDATOS[f][i]}`, valor: n.custo, volta: 2, fazer: () => contratar(user.uid, empresa.id, f, i) })}>
+      <Cartao key={n.nome} onClick={() => setPedido({ operacao: `Contratar ${CANDIDATOS[f][i]}`, valor: salarioDe({}, { funcao: f, nivel: i }), volta: 2, fazer: () => contratar(user.uid, empresa.id, f, i) })}>
         <p className="text-xl font-bold">{CANDIDATOS[f][i]} <span className="text-[#FFB400]">★ {n.estrelas}</span></p>
         <p className="text-gray-500">{n.nome}</p>
         {ATRIBUTOS.map((a, j) => <Linha key={a} rotulo={a} valor={n.atributos[j]} />)}
-        <Linha rotulo="Salário + encargos por rodada" valor={brl(n.custo)} />
+        <Linha rotulo="Salário de entrada por rodada" valor={brl(salarioDe({}, { funcao: f, nivel: i }))} />
+        <Linha rotulo="Após provar retorno" valor={brl(n.custo)} />
       </Cartao>
     ));
   } else if (rota.t === 'servicos') {
@@ -511,7 +512,7 @@ export default function EmpresaPage() {
     );
   } else if (rota.t === 'avaliacoes') {
     titulo = 'Avaliações dos clientes';
-    corpo = <Avaliacoes lista={empresa.avaliacoes ?? []} />;
+    corpo = <Avaliacoes lista={empresa.avaliacoes ?? []} placar={empresa.lote?.n ?? 0} />;
   } else if (rota.t === 'detalhe') {
     const e = rota.e;
     titulo = 'Detalhes';

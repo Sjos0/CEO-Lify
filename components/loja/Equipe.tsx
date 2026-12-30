@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  ATRIBUTOS, CAMPANHAS, FUNCOES, ajustar, ajustes, maxEquipe, nivelDe, type Funcao,
+  ATRIBUTOS, CAMPANHAS, FUNCOES, ajustar, ajustes, maxEquipe, nivelDe, salarioDe, type Funcao,
 } from '@/lib/comercio';
 import { Botao, Cartao, Linha, brl } from '@/components/loja/ui';
 
@@ -61,7 +61,10 @@ export default function Equipe({ empresa, equipe, contratar, demitir, abrir, aba
                   </div>
                   <div className="flex-1 text-sm">{ATRIBUTOS.map((a, i) => <Linha key={a} rotulo={a} valor={n.atributos[i]} />)}</div>
                 </div>
-                <Linha rotulo="Custo Mensal:" valor={<span className="text-green-600">{brl(n.custo)}</span>} />
+                <Linha rotulo="Salário por rodada:" valor={<span className="text-green-600">{brl(salarioDe(empresa, e))}</span>} />
+                {salarioDe(empresa, e) < n.custo && <p className="text-sm text-gray-500">Jovem aprendiz até provar retorno (cheio: {brl(n.custo)}).</p>}
+                {empresa.retorno?.[e.funcao]?.ultimo !== undefined && <Linha rotulo="Gerou na última rodada:" valor={brl(empresa.retorno[e.funcao].ultimo)} />}
+                {(empresa.retorno?.[e.funcao]?.ruins ?? 0) >= 2 && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">⚠️ Rende menos que o salário. Você decide: manter, trocar ou demitir.</p>}
                 <button className="mt-2 self-start text-sm text-red-700 underline" onClick={() => demitir(e.id)}>Demitir</button>
               </Cartao>
             );

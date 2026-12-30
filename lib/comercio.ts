@@ -3,6 +3,7 @@ import { db, collection, doc, getDoc, getDocs, query, where, writeBatch, increme
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { comercioOffers, propertiesList } from '@/lib/gameData';
+import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, aprender, avaliarRetorno, gerou, promovido, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
 
 export const CAPACIDADE = 150;
 export const maxEquipe = (c: any) => 3 * (c.nivelEquipe ?? 1);
@@ -136,6 +137,7 @@ const lista = async (col: string, campo: string, valor: string) =>
   (await getDocs(query(collection(db, col), where(campo, '==', valor)))).docs;
 
 export const nivelDe = (e: any) => NIVEIS[e.nivel ?? 0];
+export const salarioDe = (c: any, e: any): number => (FUNCOES_MEDIDAS.includes(e.funcao) && !promovido(c, e.funcao) ? SALARIO_APRENDIZ : nivelDe(e).custo);
 export const capEstoque = (c: any) => CAPACIDADE * (c.nivelEstoque ?? 1);
 export const capArea = (c: any, area: AreaId) => AREAS.find((a) => a.id === area)!.cap * (c.nivelMostruario ?? 1);
 export const custoAmpliar = (c: any, nivel: number) => (comercioOffers.find((o) => o.id === c.offerId)?.basePrice ?? 0) * nivel;
@@ -169,7 +171,7 @@ export function gerarContas(c: any, equipe: any[], rodada: number) {
   };
   for (let r = Math.min((c.geradoAte ?? rodada) + 1, rodada + 1); r <= rodada + 3; r++) {
     for (const s of ESSENCIAIS) criar(`${s.id}_${r}`, `Serviço de ${s.nome.toLowerCase()}`, s.valor, r);
-    if (!parada) for (const e of equipe) criar(`sal_${e.funcao}_${r}`, `Salário + encargos de ${e.nome ?? FUNCOES[e.funcao as Funcao].nome}`, nivelDe(e).custo, r);
+    if (!parada) for (const e of equipe) criar(`sal_${e.funcao}_${r}`, `Salário + encargos de ${e.nome ?? FUNCOES[e.funcao as Funcao].nome}`, salarioDe(c, e), r);
   }
   c.geradoAte = rodada + 3;
   c.pagas = c.pagas.filter((id: string) => id === 'divida' ? false : Number(id.split('_').pop()) >= rodada);
@@ -242,7 +244,8 @@ export async function contratar(userId: string, companyId: string, funcao: Funca
     if (equipe.length >= maxEquipe(c)) throw new Error('Sem vaga. Amplie Funcionários em Estrutura.');
     c.pagas = c.pagas.filter((id: string) => !id.startsWith(`sal_${funcao}_`));
     gerarContas(c, [...equipe, novo], rodada);
-    return NIVEIS[nivel].custo;
+    if (c.retorno) delete c.retorno[funcao];
+    return salarioDe(c, novo);
   });
   batch.set(doc(db, 'employees', `${companyId}_${funcao}`), novo);
   await batch.commit();
@@ -255,6 +258,7 @@ export async function demitir(id: string) {
   const rodada = getCurrentRound();
   if (e.funcao === 'comprador') c.funcoes = { ...c.funcoes, comprador: ajustes(c, [e]).comprador };
   c.contas = (c.contas ?? []).filter((x: Conta) => !(x.id.startsWith(`sal_${e.funcao}_`) && x.vence > rodada));
+  if (c.retorno) delete c.retorno[e.funcao];
   const batch = writeBatch(db);
   batch.set(doc(db, 'companies', e.companyId), c);
   batch.delete(doc(db, 'employees', id));
@@ -276,7 +280,7 @@ export async function configurarPrazo(companyId: string, aPrazo: boolean) {
 export interface Prazo {
   dinheiro: boolean; debito: boolean; credito: boolean; parcCartao: boolean; boleto: boolean;
   taxaDebito: number; taxaCredito: number; taxaParcelado: number; taxaAntecipa: number; taxaPorParcela: number; juros: number; parcelas: number; minima: number; entrada: number;
-  limite: number; analise: 'rigorosa' | 'todos'; antecipar: boolean; repassar: boolean; pix: boolean; descontoPix: number;
+  limite: number; analise: 'rigorosa' | 'todos'; antecipar: boolean; pix: boolean; descontoPix: number;
 }
 export const regrasPrazo = (c: any): Prazo => {
   // Antes da v1.8: `meio`, `cartaoVista` e `credito` guardava a análise de crédito.
@@ -287,7 +291,7 @@ export const regrasPrazo = (c: any): Prazo => {
     parcCartao: meio !== 'crediario', boleto: meio !== 'cartao',
     taxaDebito: 1.5, taxaCredito: 2.5, taxaParcelado: 2, taxaAntecipa: 1, taxaPorParcela: 0.5,
     juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, analise: antigo ? credito : 'rigorosa',
-    antecipar: false, repassar: false, descontoPix: 0, ...salvo,
+    antecipar: false, descontoPix: 0, ...salvo,
   };
 };
 /** Taxa (%) da maquininha numa venda parcelada no cartão. */
@@ -415,17 +419,20 @@ function fixarMargens(c: any, itens: Item[]) {
 }
 
 function repor(itens: Item[], c: any, max: number) {
+  const sabe = (c.aprendizado as Aprendizado | undefined)?.repositor;
   const feito: string[] = [];
   const cfg = ajustes(c).repositor;
-  for (const { id, nome } of AREAS) {
+  // Áreas bem avaliadas são abastecidas primeiro, com os produtos mais procurados.
+  for (const { id, nome } of [...AREAS].sort((a, b) => (sabe?.areas[b.id] ?? 0) - (sabe?.areas[a.id] ?? 0))) {
     const { estrategia = 'ordem', ordem = [] } = cfg[id] ?? {};
     const peso = (i: any) => nota(estrategia, doCatalogo(c, i), i.vendidos);
-    for (const i of ordenados(itens, id, ordem).sort((a, b) => peso(b) - peso(a))) {
+    for (const i of ordenados(itens, id, ordem).sort((a, b) => (sabe?.produtos[b.productId] ?? 0) - (sabe?.produtos[a.productId] ?? 0) || peso(b) - peso(a))) {
       const vaga = i.areas[id]!;
       const n = Math.max(0, Math.min(vaga.alvo - vaga.qtd, i.stock, capArea(c, id) - naArea(itens, id), max));
       if (!n) continue;
       vaga.qtd += n;
       i.stock -= n;
+      (i as any).reposto = ((i as any).reposto ?? 0) + n;
       max -= n;
       feito.push(`${n}x ${doCatalogo(c, i).nome} em ${nome}`);
     }
@@ -442,7 +449,13 @@ function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador
     ? cfg.produtos
     : catalogo.map((p) => p.id).filter((id) => cfg.estrategia !== 'vendidos' || vendidos(id)).sort((a, b) => peso(b) - peso(a)).slice(0, 3);
   const expostos = cfg.estrategia === 'escolhidos' ? [] : itens.filter((i) => Object.keys(i.areas).length).map((i) => i.productId);
-  const fila = [...melhores, ...expostos.filter((id) => !melhores.includes(id)).sort((a, b) => peso(b) - peso(a))];
+  let fila = [...melhores, ...expostos.filter((id) => !melhores.includes(id)).sort((a, b) => peso(b) - peso(a))];
+  const sabe = (c.aprendizado as Aprendizado | undefined)?.comprador?.produtos;
+  if (sabe && cfg.estrategia !== 'escolhidos') {
+    const pontos = (id: string) => sabe[id] ?? 0;
+    const pedidos = catalogo.map((p) => p.id).filter((id) => pontos(id) > 0).sort((a, b) => pontos(b) - pontos(a)).slice(0, 3);
+    fila = [...pedidos, ...fila.filter((id) => !pedidos.includes(id) && pontos(id) >= 0)];
+  }
   let gasto = 0;
   const feito: string[] = [];
   for (const id of fila) {
@@ -453,11 +466,40 @@ function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador
     if (n <= 0) continue;
     if (!i) itens.push((i = { companyId: dono.companyId, ownerId: dono.ownerId, id: `${dono.companyId}_${id}`, productId: id, cost: p.custo, stock: 0, areas: {} }));
     i.stock += n;
+    (i as any).comprado = ((i as any).comprado ?? 0) + n;
     max -= n;
     gasto += n * i.cost;
     feito.push(`${n}x ${p.nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
   }
   return { gasto: centavos(gasto), feito };
+}
+
+/** Leva os produtos mais procurados para a melhor área, trocando com o menos procurado se preciso. */
+export function reorganizar(c: any, itens: Item[], nivel: number) {
+  const sabe = (c.aprendizado as Aprendizado | undefined)?.repositor;
+  if (!sabe) return [];
+  const atrai = (a: (typeof AREAS)[number]) => a.peso * (1 + (sabe.areas[a.id] ?? 0));
+  const melhor = [...AREAS].sort((a, b) => atrai(b) - atrai(a))[0];
+  const nota = (i: Item) => sabe.produtos[i.productId] ?? 0;
+  const feito: string[] = [];
+  const fora = itens.filter((i) => nota(i) > 0 && !i.areas[melhor.id] && naLoja(i) > 0).sort((a, b) => nota(b) - nota(a));
+  for (const i of fora.slice(0, nivel + 1)) {
+    const de = AREAS.find((a) => (i.areas[a.id]?.qtd ?? 0) > 0)!.id;
+    const vaga = i.areas[de]!;
+    const nome = CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)!.nome;
+    if (capArea(c, melhor.id) - naArea(itens, melhor.id) < vaga.qtd) {
+      const pior = itens.filter((x) => x.areas[melhor.id] && !x.areas[de] && nota(x) < nota(i)).sort((a, b) => nota(a) - nota(b))[0];
+      if (!pior) continue;
+      const outra = pior.areas[melhor.id]!;
+      if (naArea(itens, melhor.id) - outra.qtd + vaga.qtd > capArea(c, melhor.id) || naArea(itens, de) - vaga.qtd + outra.qtd > capArea(c, de)) continue;
+      pior.areas[de] = outra;
+      delete pior.areas[melhor.id];
+    }
+    i.areas[melhor.id] = vaga;
+    delete i.areas[de];
+    feito.push(`${nome} foi para ${melhor.nome}`);
+  }
+  return feito;
 }
 
 /** Sorteio de chegadas: a média se mantém, mas o número varia. */
@@ -474,6 +516,14 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   gerarContas(c, equipe, rodada);
   const ativa = new Map<string, any>(atrasadas(c, rodada).length ? [] : equipe.map((e) => [e.funcao, e]));
   const eventos: Evento[] = [];
+  for (const a of avaliarRetorno(c, rodada, equipe, (e) => nivelDe(e).custo)) {
+    const nome = FUNCOES[a.funcao as Funcao].nome;
+    // As próximas contas de salário passam a usar a nova faixa.
+    const e = equipe.find((x) => x.funcao === a.funcao);
+    for (const x of c.contas as Conta[]) if (x.id.startsWith(`sal_${a.funcao}_`) && x.vence > rodada) x.valor = salarioDe(c, e);
+    eventos.push({ t, msg: a.tipo === 'promovido' ? `⬆️ ${nome} provou retorno e subiu para ${reais(a.salario)} por rodada` : `⚠️ ${nome} rendeu menos que o salário: manter, trocar ou demitir?`,
+      detalhes: [`Gerou na rodada: ${reais(a.valor)}`, `Salário comparado: ${reais(a.salario)}`, a.tipo === 'alerta' ? 'Nada muda sem você mandar. Decida em Funcionários.' : 'Retorno consistente.'] });
+  }
   const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
 
   // O relógio só reinicia quando o funcionário faz algo; sem trabalho, ele segue de prontidão.
@@ -524,8 +574,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const prazo = !!(operador && c.aPrazo && (regrasPrazo(c).parcCartao || regrasPrazo(c).boleto));
   const regras = regrasPrazo(c);
   // Extra de movimento e de procura pelo parcelamento; o acréscimo afasta um pouco.
-  const repasse = (p: number) => (regras.repassar ? taxaCartao(regras, p) : 0);
-  const acrescimo = regras.juros + (regras.parcCartao && !regras.boleto ? repasse(regras.parcelas) : 0);
+  const acrescimo = regras.juros + (regras.parcCartao && !regras.boleto ? taxaCartao(regras) : 0);
   const atracao = 1 + Math.max(0, 0.08 + 0.02 * regras.parcelas - 0.006 * acrescimo);
   const procura = Math.min(0.75, Math.max(0.05, 0.32 + 0.08 * regras.parcelas - 0.02 * acrescimo - regras.entrada / 500));
   if (c.doPrazo?.rodada !== rodada) c.doPrazo = { rodada, total: 0, prazo: 0 };
@@ -584,12 +633,14 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const feedbacks: string[] = [];
   const avaliacoes: Avaliacao[] = [];
   // O que o visitante sentiu falta: primeiro o que esgotou, depois o que a loja não expõe.
+  const sinais: Sinal[] = [];
   const faltando = (v: number) => {
     const tem = new Set(itens.filter((i) => naLoja(i) > 0).map((i) => i.productId));
     const esgotados = itens.filter((i) => Object.keys(i.areas).length && !tem.has(i.productId)).map((i) => i.productId);
     const fora = esgotados.length ? esgotados : (CATALOGO[loja] ?? []).map((p) => p.id).filter((id) => !tem.has(id));
-    const nome = CATALOGO[loja]?.find((p) => p.id === fora[v % fora.length])?.nome;
-    return nome ? `Sentiu falta de ${nome} no mostruário.` : 'Nada: encontrou o que queria ver.';
+    const id = fora[v % fora.length];
+    const nome = CATALOGO[loja]?.find((p) => p.id === id)?.nome;
+    return { id: esgotados.includes(id) ? id : undefined, texto: nome ? `Sentiu falta de ${nome} no mostruário.` : 'Nada: encontrou o que queria ver.' };
   };
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
   for (let v = 0; v < total; v++) {
@@ -599,11 +650,14 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const vaga = alvo && alvo.i.areas[alvo.a.id]!;
     const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
     const visitante = `Visitante ${v + 1}`;
-    const avaliar = (a: Omit<Avaliacao, 't' | 'visitante' | 'faltou'> & { faltou?: string }) =>
-      avaliacoes.push({ t, visitante, faltou: faltando(v), ...a });
+    const avaliar = (a: Omit<Avaliacao, 't' | 'visitante' | 'faltou'> & { faltou?: string }, sinal: Omit<Sinal, 'comprou' | 'produto'> = {}) => {
+      const f = faltando(v);
+      avaliacoes.push({ t, visitante, faltou: f.texto, ...a });
+      sinais.push({ comprou: a.comprou, produto: a.produto, faltou: f.id, ...sinal });
+    };
     if (!vaga || !produto) {
       feedbacks.push('Não encontrou produtos.');
-      avaliar({ comprou: false, gostou: 'Nada em especial.', naoGostou: 'O mostruário estava vazio.', motivo: 'Não havia nenhum produto exposto.' });
+      avaliar({ comprou: false, gostou: 'Nada em especial.', naoGostou: 'O mostruário estava vazio.', motivo: 'Não havia nenhum produto exposto.' }, { motivo: 'falta' });
       continue;
     }
     const [minima, maxima] = MARGEM_SUGERIDA[loja];
@@ -619,7 +673,8 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
           : vaga.margem > (minima + maxima) / 2 ? `Achou ${reais(preco)} um pouco caro por ${produto.nome}.`
           : produto.estrelas < 3.5 ? `Não gostou da qualidade de ${produto.nome} (★ ${produto.estrelas}).`
           : `Olhou ${produto.nome}, mas não decidiu levar.`;
-        avaliar({ comprou: false, produto: produto.id, gostou: caro ? `Viu ${produto.nome} em ${onde}.` : `O preço de ${produto.nome} e a exposição em ${onde}.`, naoGostou: motivo, motivo });
+        const tipo: Motivo = caro || vaga.margem > (minima + maxima) / 2 ? 'preço' : 'não gostou';
+        avaliar({ comprou: false, produto: produto.id, gostou: caro ? `Viu ${produto.nome} em ${onde}.` : `O preço de ${produto.nome} e a exposição em ${onde}.`, naoGostou: motivo, motivo }, { motivo: tipo, critica: tipo, area: alvo.a.id });
         continue;
       }
     }
@@ -628,7 +683,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const item = `${n}x ${produto.nome}`;
     const desistir = (motivo: string) => {
       feedbacks.push(`Cancelou a compra de ${item} (${reais(cheio)}): ${motivo}.`);
-      avaliar({ comprou: false, produto: produto.id, gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}).`, naoGostou: `Não conseguiu pagar como queria: ${motivo}.`, motivo: `Desistiu no caixa: ${motivo}.` });
+      avaliar({ comprou: false, produto: produto.id, gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}).`, naoGostou: `Não conseguiu pagar como queria: ${motivo}.`, motivo: `Desistiu no caixa: ${motivo}.` }, { motivo: 'pagamento' });
       eventos.push({ t, produto: alvo.i.productId, msg: `❌ ${visitante} cancelou ${item} (${reais(cheio)})`, detalhes: [`Motivo: ${motivo}.`, 'O produto continua na loja.'] });
     };
 
@@ -660,6 +715,13 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       forma = aceitas[quer] ? quer : outra;
       if (forma === 'Pix') valor = centavos(cheio * (1 - regras.descontoPix / 100));
       taxaVista = forma === 'Débito' ? regras.taxaDebito : forma === 'Crédito à vista' ? regras.taxaCredito : 0;
+      // Quanto maior a taxa cobrada, mais cliente muda de forma ou desiste.
+      if (taxaVista && sorte() < taxaVista / 50) {
+        const semTaxa = regras.pix ? 'Pix' : regras.dinheiro ? 'Dinheiro' : '';
+        if (!semTaxa) { desistir(`achou alta a taxa de ${taxaVista}% no cartão`); continue; }
+        forma = semTaxa; taxaVista = 0;
+        if (forma === 'Pix') valor = centavos(cheio * (1 - regras.descontoPix / 100));
+      }
     }
 
     const faltouUnidade = n === 1 && vaga.qtd === 1;
@@ -672,17 +734,19 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       c.doPrazo.prazo += cheio;
       fiado += valor;
       const entrada = valor - financiado;
-      const pct = regras.juros + (noCartao ? repasse(parcelas) : 0);
+      const pct = regras.juros;
+      const taxaPct = noCartao ? taxaCartao(regras, parcelas) : 0;
       const juros = (financiado * pct) / 100;
-      const taxa = noCartao ? ((financiado + juros) * taxaCartao(regras, parcelas)) / 100 : 0;
-      const liquido = financiado + juros - taxa;
-      const parcela = (financiado + juros) / parcelas;
+      // A taxa é cobrada do cliente e fica com a loja.
+      const taxa = (financiado * taxaPct) / 100;
+      const liquido = financiado + juros + taxa;
+      const parcela = liquido / parcelas;
       avista += entrada;
-      receita += juros; lucro += juros - taxa;
+      receita += juros + taxa; lucro += juros + taxa;
       forma = `${noCartao ? 'Cartão de crédito' : 'Crediário / boleto'} ${parcelas}x de ${reais(parcela)}`;
       if (entrada) detalhes.push(`Entrada: ${reais(entrada)}`);
       if (juros) detalhes.push(`Acréscimo de ${pct.toLocaleString('pt-BR')}%: ${reais(juros)}`);
-      if (taxa) detalhes.push(`Taxa da maquininha: ${reais(taxa)}`);
+      if (taxa) detalhes.push(`Taxa da maquininha (${taxaPct.toLocaleString('pt-BR')}%) paga pelo cliente: ${reais(taxa)}`);
       if (noCartao && regras.antecipar) {
         avista += liquido;
         detalhes.push(`Antecipado: ${reais(liquido)} entrou no caixa agora.`);
@@ -700,9 +764,9 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       if (recusa) detalhes.push(`Não parcelou (${recusa}); pagou à vista.`);
       if (valor < cheio) detalhes.push(`Desconto no Pix: ${reais(cheio - valor)}`);
       const taxa = centavos((valor * taxaVista) / 100);
-      if (taxa) detalhes.push(`Taxa da maquininha (${taxaVista.toLocaleString('pt-BR')}%): ${reais(taxa)}`);
-      avista -= taxa; lucro -= taxa;
-      detalhes.push(`Recebido agora: ${reais(valor - taxa)}`);
+      if (taxa) detalhes.push(`Taxa da maquininha (${taxaVista.toLocaleString('pt-BR')}%) paga pelo cliente: ${reais(taxa)}`);
+      avista += taxa; lucro += taxa; receita += taxa;
+      detalhes.push(`Recebido agora: ${reais(valor + taxa)}`);
     }
     if (convencido) detalhes.push(`${quem(vendedor)} convenceu o cliente.`);
     detalhes.splice(3, 0, `Pagamento: ${forma}`);
@@ -712,7 +776,15 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}), ${caro ? 'mesmo pagando caro' : `pelo preço de ${reais(preco)}`}, e pagou com ${forma}.${convencido ? ' O atendimento ajudou a decidir.' : ''}`,
       naoGostou: recusa ? `Não pôde parcelar: ${recusa}.` : caro ? `O preço estava acima do normal (margem de ${vaga.margem}%).` : 'Nada a reclamar.',
       ...(faltouUnidade && { faltou: `Só havia 1 unidade de ${produto.nome} exposta.` }),
-    });
+    }, { area: alvo.a.id, ...(caro && { critica: 'preço' as Motivo }), ...(faltouUnidade && { faltou: produto.id }) });
+    // Quanto cada funcionário viabilizou nesta venda (margem do que passou pela mão dele).
+    const ganho = preco - alvo.i.cost;
+    for (const [funcao, campo] of [['comprador', 'comprado'], ['repositor', 'reposto']] as const) {
+      const usadas = Math.min(n, (alvo.i as any)[campo] ?? 0);
+      if (usadas && ativa.get(funcao)) { gerou(c, funcao, ganho * usadas); (alvo.i as any)[campo] -= usadas; }
+    }
+    if (convencido) gerou(c, 'vendedor', ganho * n);
+    if (depois) gerou(c, 'caixa', ganho * n);
     eventos.push({ t, produto: alvo.i.productId, msg: `✅ ${visitante} comprou ${item} por ${reais(valor)} · ${forma}`, detalhes });
   }
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
@@ -740,6 +812,14 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   c.horas = horas.slice(-24);
   // `d` é a ordem de entrada na tela; o milissegundo extra deixa cada aviso único.
   eventos.forEach((e, n) => { e.d = n; e.t = t + n; });
+  for (const sinal of sinais) {
+    const lote: Lote | undefined = registrar(c, sinal);
+    if (!lote) continue;
+    const resumo = resumir(lote, (id) => CATALOGO[loja].find((p) => p.id === id)?.nome ?? id, (id) => AREAS.find((a) => a.id === id)!.nome);
+    const alunos = aprender(c, lote, ativa, sorte);
+    const movidos = ativa.has('repositor') ? reorganizar(c, itens, ativa.get('repositor').nivel ?? 0) : [];
+    eventos.push({ t, msg: '📊 Resumo de 100 avaliações dos clientes', detalhes: [...resumo, alunos.length ? `Entregue a: ${alunos.join(' e ')}.` : 'Sem Comprador nem Repositor para aprender.', ...movidos] });
+  }
   c.feed = [...eventos.reverse(), ...(c.feed ?? [])].slice(0, 150);
   c.avaliacoes = [...avaliacoes.reverse(), ...(c.avaliacoes ?? [])].slice(0, 100);
   return { visitantes: total, unidades, receita };

@@ -26,7 +26,7 @@ export default function Pagamento({ loja, operador }: { loja: any; operador: boo
   const salvar = (v: Partial<Prazo>) => configurarRegras(loja.id, v);
   const parcela = operador && !!loja.aPrazo;
 
-  const marcar = (chave: 'dinheiro' | 'pix' | 'debito' | 'credito' | 'parcCartao' | 'boleto' | 'antecipar' | 'repassar', titulo: string, ajuda: string) => (
+  const marcar = (chave: 'dinheiro' | 'pix' | 'debito' | 'credito' | 'parcCartao' | 'boleto' | 'antecipar', titulo: string, ajuda: string) => (
     <label className="flex gap-3 text-lg font-bold">
       <input type="checkbox" className={caixa} checked={r[chave]} onChange={(e) => salvar({ [chave]: e.target.checked })} />
       <span>{titulo}<span className="block text-sm font-normal text-gray-500">{ajuda}</span></span>
@@ -59,8 +59,8 @@ export default function Pagamento({ loja, operador }: { loja: any; operador: boo
       <Secao titulo="Pagamento à vista" resumo={aVista || 'Nenhuma forma: ninguém paga à vista'}>
         {marcar('dinheiro', 'Dinheiro', 'Cai na hora, sem taxa.')}
         {marcar('pix', 'Pix', 'Cai na hora, sem taxa.')}
-        {marcar('debito', 'Cartão de débito', 'Cai na hora, com taxa.')}
-        {marcar('credito', 'Cartão de crédito à vista', 'Cai na hora, com taxa.')}
+        {marcar('debito', 'Cartão de débito', 'Cai na hora. O cliente paga a taxa.')}
+        {marcar('credito', 'Cartão de crédito à vista', 'Cai na hora. O cliente paga a taxa.')}
         {r.pix && opcao('descontoPix', 'Desconto no Pix', [0, 5, 10].map((n) => [n, n ? `${n}%` : 'Sem desconto']), 'Atrai mais pagamentos no Pix.')}
       </Secao>
 
@@ -71,7 +71,7 @@ export default function Pagamento({ loja, operador }: { loja: any; operador: boo
         </label>
         {parcela && (
           <>
-            {marcar('parcCartao', 'Parcelado no cartão de crédito', 'Sem calote, com taxa.')}
+            {marcar('parcCartao', 'Parcelado no cartão de crédito', 'Sem calote. O cliente paga a taxa.')}
             {marcar('boleto', 'Crediário / boleto', 'Sem taxa, com risco de atraso e calote.')}
             {opcao('parcelas', 'Máximo de parcelas', [1, 2, 3, 6, 12].map((n) => [n, `${n}x`]), 'Uma parcela entra por rodada.')}
             {opcao('juros', 'Acréscimo ao cliente', [0, 5, 10, 15].map((n) => [n, `${n}%`]), 'Lucra mais, atrai menos.')}
@@ -80,7 +80,6 @@ export default function Pagamento({ loja, operador }: { loja: any; operador: boo
             {opcao('limite', 'Teto de vendas a prazo', [20, 40, 60, 100].map((n) => [n, `${n}% das vendas`]), 'Há uma folga de R$ 50 por rodada.')}
             {r.boleto && opcao('analise', 'Análise de crédito', [['rigorosa', 'Só bons pagadores'], ['todos', 'Aceitar todos']], 'Aceitar todos tem mais calote.')}
             {r.parcCartao && marcar('antecipar', 'Antecipar recebimento', 'Recebe tudo na hora, com taxa maior.')}
-            {r.parcCartao && marcar('repassar', 'Cliente paga a taxa', 'Desmarcado, a loja absorve.')}
           </>
         )}
       </Secao>
@@ -91,7 +90,7 @@ export default function Pagamento({ loja, operador }: { loja: any; operador: boo
         {taxa('taxaParcelado', 'Crédito parcelado')}
         {taxa('taxaAntecipa', 'Antecipação')}
         {taxa('taxaPorParcela', 'Antecipação, por parcela extra')}
-        <p className="text-sm text-gray-500">De 0 a 20%.</p>
+        <p className="text-sm text-gray-500">Cobradas do cliente e somadas ao seu caixa. Taxa alta afasta. De 0 a 20%.</p>
       </Secao>
 
       <Cartao><Linha rotulo="Perdido em calotes" valor={brl(loja.calotes ?? 0)} /></Cartao>

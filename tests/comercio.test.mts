@@ -19,12 +19,12 @@ beforeEach(async () => {
 test('contratar paga o primeiro salário e gera contas; pagar não duplica', async () => {
   await R.contratar('u', 'c', 'vendedor', 2);
   let c = await loja();
-  assert.equal(c.companyCash, 16400);
-  assert.equal(c.contas.filter((x: any) => x.vence === 2).reduce((a: number, x: any) => a + x.valor, 0), 3900);
+  assert.equal(c.companyCash, 19285); // entra como jovem aprendiz (R$ 715)
+  assert.equal(c.contas.filter((x: any) => x.vence === 2).reduce((a: number, x: any) => a + x.valor, 0), 1015);
   for (const x of c.contas.filter((x: any) => x.vence === 2)) await R.pagarConta('c', x.id);
   c = await loja();
   R.gerarContas(c, [{ funcao: 'vendedor', nivel: 2 }], 1);
-  assert.equal(c.companyCash, 12500);
+  assert.equal(c.companyCash, 18270);
   assert.equal(c.contas.filter((x: any) => x.vence === 2).length, 0);
 });
 
@@ -111,7 +111,7 @@ test('a cada 4 minutos; compra o personalizado; margem do repositor é fixa', ()
   const c: any = { offerId: 'ferragens', companyCash: 5000, funcoes: { comprador: { estrategia: 'escolhidos', caixaMinimo: 0, produtos: ['cadeado'] }, repositor: { margens: { prego: 25 } } } };
   const itens: any[] = [{ id: 'p', productId: 'prego', cost: 5, stock: 0, areas: { centro: { qtd: 5, alvo: 5, margem: 70 } } }];
   const equipe = ['comprador', 'repositor'].map((funcao) => ({ funcao, nivel: 0, companyId: 'c', ownerId: 'u' }));
-  for (let i = 0; i < 24; i++) R.simularLeva(c, itens, equipe, i * R.INTERVALO_VISITA, 1, () => 0.999999);
+  for (let i = 0; i < 24; i++) R.simularLeva(c, itens, equipe, i * R.INTERVALO_VISITA, 1, () => 0);
   assert.equal(itens.find((i) => i.productId === 'cadeado').stock, 30);
   assert.equal(itens[0].areas.centro.margem, 25);
   assert.equal(c.feed.filter((e: any) => e.msg.includes('comprou')).length, 1);
@@ -262,4 +262,45 @@ test('todo visitante deixa avaliação coerente com a visita', () => {
   const vazia: any = { offerId: 'ferragens', companyCash: 0 };
   for (let i = 0; i < 20; i++) R.simularLeva(vazia, [], [], i * 20000, 1, sorte);
   assert.ok(vazia.avaliacoes.length && vazia.avaliacoes.every((a: any) => !a.comprou && a.motivo.includes('Não havia') && a.faltou.includes('Sentiu falta')));
+});
+
+const A = await import('../lib/aprendizado');
+
+test('placar vai até 100, publica o resumo, zera e recomeça', () => {
+  let s = 7; const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const c: any = { offerId: 'ferragens', companyCash: 0 };
+  const itens = [{ id: 'p', productId: 'parafuso', cost: 8, stock: 0, areas: { centro: { qtd: 900, alvo: 900, margem: 20 } } }];
+  const equipe = [{ funcao: 'comprador', nivel: 0 }, { funcao: 'repositor', nivel: 2 }];
+  let visitas = 0;
+  for (let i = 0; visitas <= 100; i++) visitas += R.simularLeva(c, itens, equipe, i * 20000, 1, sorte).visitantes;
+  assert.equal(c.lote.n, visitas - 100);
+  const resumo = c.feed.find((e: any) => e.msg.startsWith('📊'));
+  assert.ok(resumo.detalhes.some((d: string) => d.startsWith('Entregue a: Comprador e Repositor')));
+  assert.ok(c.aprendizado.comprador.produtos.parafuso > 0 && c.aprendizado.repositor.areas.centro !== undefined);
+});
+
+test('demanda nova muda a estratégia aos poucos, e mais rápido com mais competência', () => {
+  const lote = (id: string) => ({ n: 100, faltas: { [id]: 50 }, elogios: {}, criticas: {}, motivos: {}, areas: {} });
+  const rodar = (nivel: number) => {
+    const c: any = {}, eq = new Map([['comprador', { nivel }]]);
+    A.aprender(c, lote('prego'), eq, () => 0.5);
+    A.aprender(c, lote('parafuso'), eq, () => 0.5);
+    return c.aprendizado.comprador.produtos;
+  };
+  const fraco = rodar(0), bom = rodar(2);
+  assert.ok(fraco.prego > 0 && fraco.parafuso > 0);
+  assert.ok(bom.parafuso > bom.prego && bom.parafuso > fraco.parafuso);
+});
+
+test('funcionário começa como aprendiz, é alertado, promovido e nunca demitido sozinho', () => {
+  const e = { funcao: 'comprador', nivel: 2 };
+  const c: any = {};
+  assert.equal(R.salarioDe(c, e), A.SALARIO_APRENDIZ);
+  const virar = (rodada: number, valor: number) => { A.gerou(c, 'comprador', valor); return A.avaliarRetorno(c, rodada, [e], () => 3600); };
+  A.avaliarRetorno(c, 1, [e], () => 3600);
+  virar(2, 0);
+  assert.equal(virar(3, 0)[0].tipo, 'alerta');
+  virar(4, 4000);
+  assert.equal(virar(5, 4000)[0].tipo, 'promovido');
+  assert.equal(R.salarioDe(c, e), 3600);
 });

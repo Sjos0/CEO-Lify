@@ -1,22 +1,15 @@
 // Uma leva de visitantes: só coordena os outros módulos.
-import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
+import { MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
 import { gerou, type Motivo } from '@/lib/aprendizado';
 import type { Evento, Hora, Item } from '@/lib/dominio/tipos';
-import { POR_DOIS_MIN, BASE_VISITAS, CAMPANHAS, AREAS } from '@/lib/dominio/constantes';
-import { centavos, reais, precoVenda, chanceDeCompra, nivelDe, atrasadas, ativos } from '@/lib/dominio/regras';
+import { AREAS } from '@/lib/dominio/constantes';
+import { centavos, reais, precoVenda, atrasadas } from '@/lib/dominio/regras';
 import { anotar, gerarContas } from '@/lib/operacao/contas';
 import { quem, revisarSalarios, trabalharEquipe } from '@/lib/operacao/funcionarios';
 import { coletor, processarSinais } from '@/lib/operacao/feedbacks';
 import { condicoesPrazo, escolherPagamento, fecharPagamento, agendarParcelas, type AReceber } from '@/lib/operacao/pagamentos';
 import { receberVencidos } from '@/lib/operacao/recebimentos';
-
-/** Sorteio de chegadas: a média se mantém, mas o número varia. */
-function chegadas(media: number, sorte: () => number) {
-  const limite = Math.exp(-media);
-  let n = 0;
-  for (let p = sorte(); p > limite; p *= sorte()) n++;
-  return n;
-}
+import { sortearChegadas, escolherProduto, avaliarInteresse } from '@/lib/operacao/visitantes';
 
 /** Uma leva de visitantes no instante `t`. Altera a loja e os itens recebidos. */
 export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rodada: number, sorte: () => number = Math.random) {
@@ -27,29 +20,13 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   revisarSalarios(c, equipe, rodada, t, eventos);
   trabalharEquipe(c, itens, equipe, ativa, t, rodada, eventos);
 
-  // Mais movimento à tarde e menos de madrugada; a média do dia não muda.
-  const agito = 1 + 0.5 * Math.sin((2 * Math.PI * (new Date(t).getHours() - 9)) / 24);
-  const fator = BASE_VISITAS[loja] / 4;
-  const origens = [
-    { nome: '', media: BASE_VISITAS[loja] * (1 + 0.2 * ((c.nivelMostruario ?? 1) - 1)) },
-    ...ativos(c, rodada).map((k) => {
-      const s = CAMPANHAS.find((x) => x.id === k.id)!;
-      return { nome: s.nome, media: s.visitas * fator };
-    }),
-  ];
-  let total = 0;
-  const vindos: string[] = [];
-  for (const o of origens) {
-    const n = chegadas((o.media * agito) / POR_DOIS_MIN, sorte);
-    total += n;
-    if (n && o.nome) vindos.push(`${n} por ${o.nome}`);
-  }
+  const { total, vindos } = sortearChegadas(c, t, rodada, sorte);
 
   const vendedor = ativa.get('vendedor');
   // Vendas a prazo só existem com Operador de Caixa ativo; ele recebe o que venceu.
   const operador = ativa.get('caixa');
   const condicoes = condicoesPrazo(c, operador);
-  const { prazo, regras, atracao } = condicoes;
+  const { regras } = condicoes;
   if (c.doPrazo?.rodada !== rodada) c.doPrazo = { rodada, total: 0, prazo: 0 };
   const recebido = receberVencidos(c, rodada, t, sorte, eventos);
   const aReceber: AReceber = new Map();
@@ -57,28 +34,22 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const { feedbacks, avaliacoes, sinais, visitante: atender } = coletor(loja, itens, t);
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
   for (let v = 0; v < total; v++) {
-    const vagas = itens.flatMap((i) => AREAS.filter((a) => (i.areas[a.id]?.qtd ?? 0) > 0).map((a) => ({ i, a })));
-    let dado = sorte() * vagas.reduce((s, x) => s + x.a.peso, 0);
-    const alvo = vagas.find((x) => (dado -= x.a.peso) < 0);
-    const vaga = alvo && alvo.i.areas[alvo.a.id]!;
-    const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
+    const escolha = escolherProduto(loja, itens, sorte);
     const atendimento = atender(v);
     const visitante = atendimento.nome;
-    if (!vaga || !produto) {
+    if (!escolha) {
       atendimento.vazio();
       continue;
     }
+    const { alvo, vaga, produto } = escolha;
     const [minima, maxima] = MARGEM_SUGERIDA[loja];
     const preco = precoVenda(alvo.i.cost, vaga.margem);
     const caro = vaga.margem > maxima;
     const onde = AREAS.find((a) => a.id === alvo.a.id)!.nome;
-    let convencido = false;
-    if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * (prazo ? atracao : 1)) {
-      convencido = !!vendedor && sorte() < nivelDe(vendedor).convence;
-      if (!convencido) {
-        atendimento.semInteresse({ produto, vaga, preco, maxima, minima, caro, onde, area: alvo.a.id });
-        continue;
-      }
+    const { interessado, convencido } = avaliarInteresse(loja, vaga.margem, produto, vendedor, condicoes, sorte);
+    if (!interessado) {
+      atendimento.semInteresse({ produto, vaga, preco, maxima, minima, caro, onde, area: alvo.a.id });
+      continue;
     }
     const n = Math.min(vaga.qtd, sorte() < 0.6 ? 2 : 1);
     const cheio = precoVenda(alvo.i.cost, vaga.margem) * n;

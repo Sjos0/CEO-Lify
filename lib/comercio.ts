@@ -1,11 +1,11 @@
 // Regras da loja: compra -> estoque -> áreas de venda -> venda automática, com equipe, contas e publicidade.
 import { lerUsuario, lerLoja, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { getCurrentRound } from '@/lib/gameLoop';
-import type { Conta, Contrato, Item, Prazo } from '@/lib/dominio/tipos';
+import type { Conta, Item, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
 import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-import { ajustes, centavos, reais, naLoja, normalizar, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
+import { centavos, reais, naLoja, normalizar, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
@@ -15,6 +15,7 @@ export { simularLeva } from '@/lib/operacao/leva';
 import { operar, exigir } from '@/lib/operacao/operar';
 export { comprar, expor, ajustarMargem } from '@/lib/operacao/acoes-estoque';
 export { contratar, demitir, ajustar } from '@/lib/operacao/acoes-equipe';
+export { cuidarPublicidade, contratarServico, cancelarServico } from '@/lib/operacao/acoes-servicos';
 
 export async function configurarPrazo(companyId: string, aPrazo: boolean) {
   const c = await lerLoja(companyId);
@@ -34,51 +35,6 @@ export async function pagarTudo(userId: string, companyId: string) {
     c.contas = c.contas.filter((x: Conta) => !alvo.includes(x));
     c.pagas = [...c.pagas, ...alvo.map((x) => x.id)];
     return centavos(alvo.reduce((a, x) => a + x.valor, 0));
-  });
-  await batch.confirmar();
-}
-
-/** Assistente de Marketing: contrata o que falta e renova o que acaba nesta rodada, por 1 turno. */
-export async function cuidarPublicidade(userId: string, companyId: string) {
-  const batch = await operar(userId, companyId, (c, rodada, equipe) => {
-    exigir(equipe, 'marketing');
-    const { campanhas, prazo } = ajustes(c).marketing;
-    c.contratos = ativos(c, rodada);
-    let custo = 0;
-    for (const id of campanhas) {
-      const s = CAMPANHAS.find((x) => x.id === id)!;
-      let k: Contrato | undefined = c.contratos.find((x: Contrato) => x.id === id);
-      const renova = k && k.inicio + k.prazo - 1 === rodada;
-      if (k && !renova) continue;
-      const base = k ? k.inicio + k.prazo : rodada;
-      if (k) k.prazo += prazo;
-      else c.contratos.push({ id, inicio: rodada, prazo });
-      for (let n = 1; n <= prazo; n++) c.contas.push({ id: `${id}${renova ? 'r' : ''}${n}_${base + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: base + n });
-      custo += s.sinal;
-    }
-    if (!custo) throw new Error('Nada a contratar. Escolha as campanhas em Funções.');
-    return custo;
-  });
-  await batch.confirmar();
-}
-
-export async function contratarServico(userId: string, companyId: string, id: string, prazo: number) {
-  const s = CAMPANHAS.find((x) => x.id === id)!;
-  const batch = await operar(userId, companyId, (c, rodada) => {
-    if (ativos(c, rodada).some((k) => k.id === id)) throw new Error('Esse contrato já está ativo.');
-    c.contratos = [...ativos(c, rodada), { id, inicio: rodada, prazo }];
-    for (let n = 1; n <= prazo; n++) c.contas.push({ id: `${id}${n}_${rodada + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: rodada + n });
-    return s.sinal;
-  });
-  await batch.confirmar();
-}
-
-export async function cancelarServico(userId: string, companyId: string, id: string) {
-  const s = CAMPANHAS.find((x) => x.id === id)!;
-  const batch = await operar(userId, companyId, (c, rodada) => {
-    c.contratos = (c.contratos ?? []).filter((k: Contrato) => k.id !== id);
-    c.contas = c.contas.filter((x: Conta) => !(x.id.startsWith(id) && x.vence > rodada));
-    return s.multa;
   });
   await batch.confirmar();
 }

@@ -57,7 +57,7 @@ function abastecer(c: Empresa, itens: Item[], caixa: number, cfg: Funcoes['compr
     const p = catalogo.find((x) => x.id === id)!;
     let i = itens.find((x) => x.productId === id);
     if ((i?.stock ?? 0) >= 15) continue;
-    const fornecedor = !cfg.fornecedor || cfg.fornecedor === 'misto' ? 'padrao' : cfg.fornecedor;
+    const fornecedor = cfg.fornecedor === 'misto' ? (c.aprendizado?.comprador?.fornecedor?.[id] ?? 'padrao') : (cfg.fornecedor ?? 'padrao');
     const unitario = custoCompra(p, fornecedor);
     const n = Math.min(30, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / unitario));
     if (n <= 0) continue;

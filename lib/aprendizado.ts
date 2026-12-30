@@ -6,11 +6,13 @@ export const FUNCOES_MEDIDAS = ['comprador', 'repositor', 'vendedor', 'caixa'];
 /** Rodadas seguidas para promover ou alertar. */
 export const RODADAS_PROVA = 2;
 
+import type { Fornecedor } from './dominio/tipos';
+
 type Mapa = Record<string, number>;
-export type Motivo = 'preço' | 'falta' | 'não gostou' | 'pagamento';
+export type Motivo = 'preço' | 'falta' | 'não gostou' | 'qualidade' | 'pagamento';
 export interface Sinal { comprou: boolean; produto?: string; faltou?: string; motivo?: Motivo; critica?: Motivo; area?: string }
 export interface Lote { n: number; faltas: Mapa; elogios: Mapa; criticas: Record<string, Mapa>; motivos: Mapa; areas: Record<string, { bom: number; ruim: number }> }
-export interface Aprendizado { comprador?: { produtos: Mapa }; repositor?: { produtos: Mapa; areas: Mapa } }
+export interface Aprendizado { comprador?: { produtos: Mapa; fornecedor?: Record<string, Fornecedor> }; repositor?: { produtos: Mapa; areas: Mapa } }
 
 const vazio = (): Lote => ({ n: 0, faltas: {}, elogios: {}, criticas: {}, motivos: {}, areas: {} });
 const somar = (m: Mapa, k: string) => { m[k] = (m[k] ?? 0) + 1; };
@@ -20,7 +22,9 @@ const rejeicoes = (l: Lote) => Object.fromEntries(Object.entries(l.criticas).map
 export function resumir(l: Lote, nome: (id: string) => string, area: (id: string) => string): string[] {
   const lista = (m: Mapa) => topo(m).map(([id, n]) => `${nome(id)} (${n})`).join(', ') || 'nenhum';
   const criticados = topo(rejeicoes(l)).map(([id, n]) => `${nome(id)} (${n}, principalmente ${topo(l.criticas[id], 1)[0][0]})`).join(', ') || 'nenhum';
+  const qualidade = topo(Object.fromEntries(Object.entries(l.criticas).filter(([, m]) => m.qualidade).map(([id, m]) => [id, m.qualidade])));
   return [
+    ...(qualidade.length ? [`Qualidade criticada: ${qualidade.map(([id, n]) => `${nome(id)} (${n})`).join(', ')}`] : []),
     `Mais sentidos falta: ${lista(l.faltas)}`,
     `Mais elogiados (compraram e gostaram): ${lista(l.elogios)}`,
     `Mais criticados: ${criticados}`,
@@ -42,18 +46,30 @@ export function aprender(c: any, l: Lote, equipe: Map<string, any>, sorte: () =>
   const demanda: Mapa = {};
   for (const id of new Set([...Object.keys(l.faltas), ...Object.keys(l.elogios), ...Object.keys(rej)]))
     demanda[id] = (l.faltas[id] ?? 0) + (l.elogios[id] ?? 0) - (rej[id] ?? 0);
+  // Crítica de qualidade não é falta de procura: o Repositor a ignora, e o Comprador em modo misto troca o fornecedor.
+  const semQualidade = Object.fromEntries(Object.entries(demanda).map(([id, n]) => [id, n + (l.criticas[id]?.qualidade ?? 0)]));
+  const misto = c.funcoes?.comprador?.fornecedor === 'misto';
   const areas = Object.fromEntries(Object.entries(l.areas).map(([id, a]) => [id, (a.bom - a.ruim) / (a.bom + a.ruim)]));
   const a: Aprendizado = (c.aprendizado ??= {});
   const alunos: string[] = [];
   const comprador = equipe.get('comprador');
   if (comprador) {
-    a.comprador = { produtos: misturar(a.comprador?.produtos ?? {}, demanda, comprador.nivel ?? 0, sorte) };
+    const nivel = comprador.nivel ?? 0;
+    const fornecedor = { ...a.comprador?.fornecedor };
+    // Quanto mais competente, menos reclamações precisa para perceber o problema.
+    if (misto)
+      for (const [id, m] of Object.entries(l.criticas))
+        if ((m.qualidade ?? 0) >= [10, 6, 4][nivel]) fornecedor[id] = fornecedor[id] === 'economico' ? 'padrao' : 'premium';
+    a.comprador = {
+      produtos: misturar(a.comprador?.produtos ?? {}, misto ? semQualidade : demanda, nivel, sorte),
+      ...(Object.keys(fornecedor).length && { fornecedor }),
+    };
     alunos.push('Comprador');
   }
   const repositor = equipe.get('repositor');
   if (repositor) {
     const n = repositor.nivel ?? 0;
-    a.repositor = { produtos: misturar(a.repositor?.produtos ?? {}, demanda, n, sorte), areas: misturar(a.repositor?.areas ?? {}, areas, n, sorte) };
+    a.repositor = { produtos: misturar(a.repositor?.produtos ?? {}, semQualidade, n, sorte), areas: misturar(a.repositor?.areas ?? {}, areas, n, sorte) };
     alunos.push('Repositor');
   }
   return alunos;

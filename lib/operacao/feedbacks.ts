@@ -39,7 +39,7 @@ export function coletor(loja: Loja, itens: Item[], t: number) {
           : percebida > (minima + maxima) / 2 ? `Achou ${reais(preco)} um pouco caro por ${produto.nome}.`
           : produto.estrelas < 3.5 ? `Não gostou da qualidade de ${produto.nome} (★ ${produto.estrelas}).`
           : `Olhou ${produto.nome}, mas não decidiu levar.`;
-        const tipo: Motivo = caro || percebida > (minima + maxima) / 2 ? 'preço' : 'não gostou';
+        const tipo: Motivo = caro || percebida > (minima + maxima) / 2 ? 'preço' : produto.estrelas < 3.5 ? 'qualidade' : 'não gostou';
         avaliar({ comprou: false, produto: produto.id, gostou: caro ? `Viu ${produto.nome} em ${onde}.` : `O preço de ${produto.nome} e a exposição em ${onde}.`, naoGostou: motivo, motivo }, { motivo: tipo, critica: tipo, area });
       },
       desistiu(produto: Produto, item: string, cheio: number, motivo: string) {

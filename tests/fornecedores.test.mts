@@ -31,3 +31,32 @@ test('premium não domina e econômico continua viável', () => {
   assert.ok(melhor('premium') <= padrao * 1.02);
   assert.ok(melhor('economico') >= padrao * 0.8);
 });
+
+const A: any = await imp('../lib/aprendizado.ts');
+const lote = (fornecedor: string) => {
+  const c: any = { funcoes: { comprador: { fornecedor } } };
+  let fechado;
+  for (let n = 0; n < 100; n++)
+    fechado = A.registrar(c, { comprou: n >= 10, produto: p.id, ...(n < 10 && { motivo: 'qualidade', critica: 'qualidade' }) });
+  A.aprender(c, fechado, new Map([['comprador', { nivel: 0 }], ['repositor', { nivel: 0 }]]), () => 0.5);
+  return { c, fechado };
+};
+
+test('críticas de qualidade sobem o fornecedor só no modo misto', () => {
+  assert.equal(lote('misto').c.aprendizado.comprador.fornecedor[p.id], 'premium');
+  assert.equal(lote('padrao').c.aprendizado.comprador.fornecedor, undefined);
+});
+
+test('resumo mostra a qualidade criticada em linha própria', () => {
+  const linhas = A.resumir(lote('misto').fechado, (id: string) => id, (id: string) => id);
+  assert.ok(linhas.includes('Qualidade criticada: parafuso (10)'));
+});
+
+test('Comprador misto compra no fornecedor aprendido', async () => {
+  const L: any = await imp('../lib/operacao/leva.ts');
+  const c: any = { offerId: 'ferragens', companyCash: 20000, funcoes: { comprador: { estrategia: 'escolhidos', produtos: [p.id], fornecedor: 'misto' } }, aprendizado: { comprador: { produtos: {}, fornecedor: { [p.id]: 'premium' } } } };
+  const itens: any[] = [];
+  L.simularLeva(c, itens, [{ funcao: 'comprador', nivel: 0 }], Date.now(), 1, () => 0.5);
+  assert.equal(itens[0].cost, 11.2);
+  assert.equal(itens[0].qualidade, 5);
+});

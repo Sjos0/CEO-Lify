@@ -3,52 +3,14 @@ import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFu
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { aprender, avaliarRetorno, gerou, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
-import type { Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
+import type { Funcoes, Boleto, Conta, Contrato, Evento, Hora, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, CANDIDATOS, FUNCOES, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, CAMPANHAS, CANDIDATOS, FUNCOES, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 import { maxEquipe, ajustes, ordenados, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, doCatalogo, nota, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
-
-function anotar(c: any, rodada: number, campo: 'receita' | 'despesa', valor: number) {
-  const fluxo: Fluxo = (c.fluxo ??= {});
-  const r = (fluxo[rodada] ??= { receita: 0, despesa: 0 });
-  r[campo] = centavos(r[campo] + valor);
-  for (const k of Object.keys(fluxo)) if (Number(k) < rodada - 9) delete fluxo[k];
-}
-
-/** O salário vigente vale para toda conta em aberto que ainda não venceu; vencidas e pagas não mudam. */
-export function sincronizarSalarios(c: any, equipe: any[], rodada: number) {
-  let mudou = false;
-  for (const e of equipe)
-    for (const x of (c.contas ?? []) as Conta[])
-      if (x.id.startsWith(`sal_${e.funcao}_`) && x.vence >= rodada && x.valor !== salarioDe(c, e)) {
-        x.valor = salarioDe(c, e);
-        mudou = true;
-      }
-  return mudou;
-}
-
-/** Cria as contas até 3 rodadas à frente. Com conta vencida, a equipe para e não gera salário novo. */
-export function gerarContas(c: any, equipe: any[], rodada: number) {
-  c.contas ??= [];
-  c.pagas ??= [];
-  if (c.divida > 0) c.contas.push({ id: 'divida', desc: 'Salários atrasados', valor: c.divida, vence: rodada });
-  delete c.divida;
-  const parada = atrasadas(c, rodada).length > 0;
-  if (parada) c.contas = c.contas.filter((x: Conta) => !(x.id.startsWith('sal_') && x.vence > rodada));
-  const tem = new Set([...c.pagas, ...c.contas.map((x: Conta) => x.id)]);
-  const criar = (id: string, desc: string, valor: number, vence: number) => {
-    if (!tem.has(id)) c.contas.push({ id, desc, valor, vence });
-  };
-  for (let r = Math.min((c.geradoAte ?? rodada) + 1, rodada + 1); r <= rodada + 3; r++) {
-    for (const s of ESSENCIAIS) criar(`${s.id}_${r}`, `Serviço de ${s.nome.toLowerCase()}`, s.valor, r);
-    if (!parada) for (const e of equipe) criar(`sal_${e.funcao}_${r}`, `Salário + encargos de ${e.nome ?? FUNCOES[e.funcao as Funcao].nome}`, salarioDe(c, e), r);
-  }
-  sincronizarSalarios(c, equipe, rodada);
-  c.geradoAte = rodada + 3;
-  c.pagas = c.pagas.filter((id: string) => id === 'divida' ? false : Number(id.split('_').pop()) >= rodada);
-}
+import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
+export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 
 /** Gasta 1 turno e aplica a mudança na loja, tudo de uma vez. A função devolve o custo, pago do caixa. */
 async function operar(userId: string, companyId: string, mudar: (c: any, rodada: number, equipe: any[]) => number) {

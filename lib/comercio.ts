@@ -1,41 +1,21 @@
 // Regras da loja: compra -> estoque -> áreas de venda -> venda automática, com equipe, contas e publicidade.
-import { lerUsuario, lerLoja, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
+import { listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { getCurrentRound } from '@/lib/gameLoop';
-import type { Conta, Item, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-import { centavos, reais, naLoja, normalizar, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
+import { reais, normalizar, atrasadas } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { reorganizar } from '@/lib/operacao/funcionarios';
 import { simularLeva } from '@/lib/operacao/leva';
 export { simularLeva } from '@/lib/operacao/leva';
-import { operar } from '@/lib/operacao/operar';
 export { comprar, expor, ajustarMargem } from '@/lib/operacao/acoes-estoque';
 export { contratar, demitir, ajustar } from '@/lib/operacao/acoes-equipe';
 export { cuidarPublicidade, contratarServico, cancelarServico } from '@/lib/operacao/acoes-servicos';
 export { pagarTudo, pagarConta, transferir, sacarCaixa } from '@/lib/operacao/acoes-contas';
-
-export async function configurarPrazo(companyId: string, aPrazo: boolean) {
-  const c = await lerLoja(companyId);
-  await salvarLoja(companyId, { ...c, aPrazo });
-}
-export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
-  const c = await lerLoja(companyId);
-  await salvarLoja(companyId, { ...c, prazo: { ...regrasPrazo(c), ...regras } });
-}
-
-export async function ampliar(userId: string, companyId: string, campo: 'nivelEstoque' | 'nivelMostruario' | 'nivelEquipe') {
-  const batch = await operar(userId, companyId, (c) => {
-    const nivel = c[campo] ?? 1;
-    if (nivel >= 3) throw new Error('Nível máximo.');
-    c[campo] = nivel + 1;
-    return custoAmpliar(c, nivel);
-  });
-  await batch.confirmar();
-}
+export { configurarPrazo, configurarRegras, ampliar, renomear, declaracao, fecharLoja, fecharResumo } from '@/lib/operacao/acoes-loja';
 
 /** Processa tudo que aconteceu desde a última vez. */
 export async function processarVendas(userId: string) {
@@ -88,51 +68,3 @@ export async function processarVendas(userId: string) {
   }
 }
 
-export async function renomear(userId: string, companyId: string, nome: string) {
-  const u = await lerUsuario(userId);
-  const c = await lerLoja(companyId);
-  const novo = nome.trim().slice(0, 30);
-  if (!novo || novo === c.name) throw new Error('Digite um nome diferente.');
-  const custo = custoRenomear(c);
-  if (custo > (u.personalCash ?? 0)) throw new Error('Saldo pessoal insuficiente.');
-  const batch = novaTransacao();
-  batch.salvarLoja(companyId, { ...c, name: novo, renomeacoes: (c.renomeacoes ?? 0) + 1 });
-  batch.somarCaixaPessoal(userId, -custo);
-  await batch.confirmar();
-}
-
-/** Declaração de encerramento: o que volta para a conta pessoal e o que é cobrado. */
-export function declaracao(loja: any, itens: Item[], equipe: any[], rodada: number) {
-  const c = structuredClone(loja);
-  gerarContas(c, equipe, rodada);
-  const soma = (l: { valor: number }[]) => centavos(l.reduce((a, x) => a + x.valor, 0));
-  const investido = patrimonioDe(c);
-  const imovel = centavos(investido * 0.7);
-  const estoque = centavos(itens.reduce((a, i) => a + (i.stock + naLoja(i)) * i.cost, 0) * 0.5);
-  const caixa = centavos(c.companyCash ?? 0);
-  const receber = soma(c.receber ?? []);
-  const contas = soma((c.contas ?? []).filter((x: Conta) => x.vence <= rodada));
-  const multas = centavos(ativos(c, rodada).reduce((a, k) => a + CAMPANHAS.find((s) => s.id === k.id)!.multa, 0));
-  return { investido, taxas: centavos(investido - imovel), imovel, estoque, caixa, receber, contas, multas, total: centavos(imovel + estoque + caixa + receber - contas - multas) };
-}
-
-/** Fecha a loja: quita as dívidas e credita (ou debita) o saldo na conta pessoal. */
-export async function fecharLoja(userId: string, companyId: string) {
-  const c = await lerLoja(companyId);
-  if (!c) return;
-  const inventario = await listarItens(companyId);
-  const equipe = await listarFuncionarios(companyId);
-  const d = declaracao(c, inventario.map((x) => normalizar(x.dados, x.id)), equipe.map((x) => x.dados), getCurrentRound());
-  const batch = novaTransacao();
-  batch.apagarLoja(companyId);
-  for (const x of inventario) batch.apagarItem(x.id);
-  for (const x of equipe) batch.apagarFuncionario(x.id);
-  batch.somarCaixaPessoal(userId, d.total);
-  await batch.confirmar();
-}
-
-export async function fecharResumo(companyId: string) {
-  const c = await lerLoja(companyId);
-  delete c.resumo;
-  await salvarLoja(companyId, c);
-}

@@ -4,61 +4,11 @@ import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produt
 import { getCurrentRound } from '@/lib/gameLoop';
 import { comercioOffers, propertiesList } from '@/lib/gameData';
 import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, aprender, avaliarRetorno, gerou, promovido, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
-
-export const CAPACIDADE = 150;
+import type { Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
+export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
+import { CAPACIDADE, INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
+export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 export const maxEquipe = (c: any) => 3 * (c.nivelEquipe ?? 1);
-export const INTERVALO_VISITA = 20 * 1000;
-const POR_DOIS_MIN = (2 * 60 * 1000) / INTERVALO_VISITA;
-/** Limite de vendas processadas com o jogo fechado. O resumo avisa quando é atingido. */
-export const LIMITE_OFFLINE_H = 24;
-const MAX_VISITAS = (LIMITE_OFFLINE_H * 3_600_000) / INTERVALO_VISITA;
-const DIA = 24 * 60 * 60 * 1000;
-/** Média de visitantes a cada 2 minutos sem publicidade: lojas de item barato precisam de mais gente. */
-export const BASE_VISITAS: Record<Loja, number> = { bijuterias: 8, ferragens: 4, roupas: 1.5 };
-export const ESSENCIAIS = [{ id: 'energia', nome: 'Energia', valor: 150 }, { id: 'agua', nome: 'Água', valor: 150 }];
-export const CAMPANHAS = [
-  { id: 'panfletagem', nome: 'Panfletagem', tipo: 'Publicidade', sinal: 500, parcela: 300, multa: 300, visitas: 1 },
-  { id: 'carro', nome: 'Carro de som', tipo: 'Publicidade', sinal: 700, parcela: 600, multa: 750, visitas: 2 },
-  { id: 'radio', nome: 'Anúncio em rádio', tipo: 'Publicidade', sinal: 2500, parcela: 1500, multa: 1200, visitas: 4 },
-  { id: 'tv', nome: 'Anúncio em TV regional', tipo: 'Publicidade', sinal: 20000, parcela: 8000, multa: 8000, visitas: 20 },
-  { id: 'website', nome: 'Website', tipo: 'Tecnologia', sinal: 5000, parcela: 1200, multa: 1200, visitas: 2 },
-] as const;
-
-/** Salário + encargos por rodada. O nível define o desempenho. */
-export const NIVEIS = [
-  { nome: 'Iniciante', estrelas: 2.5, custo: 1430, atributos: ['C', 'D', 'C', 'D'], lote: 60, convence: 0.12 },
-  { nome: 'Intermediário', estrelas: 3.5, custo: 2700, atributos: ['B', 'B', 'C', 'B'], lote: 90, convence: 0.2 },
-  { nome: 'Especialista', estrelas: 5, custo: 3600, atributos: ['A', 'A', 'A', 'A'], lote: 120, convence: 0.33 },
-] as const;
-export const ATRIBUTOS = ['Experiência', 'Trabalho em grupo', 'Profissionalismo', 'Comunicação'];
-export const CANDIDATOS: Record<Funcao, string[]> = {
-  comprador: ['Beto Souza', 'Carla Nunes', 'Ralph Lemes'],
-  repositor: ['Duda Alves', 'Igor Matos', 'Ana Braga'],
-  vendedor: ['Nico Prado', 'Lia Torres', 'Henrique Lima'],
-  financeiro: ['Joana Reis', 'Paulo Dias', 'Marina Costa'],
-  marketing: ['Theo Ramos', 'Bia Campos', 'Vitor Leal'],
-  caixa: ['Sara Melo', 'Caio Pires', 'Rita Gomes'],
-};
-export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
-  comprador: { nome: 'Comprador', faz: 'Compra produtos para o estoque sozinho, respeitando o caixa mínimo.' },
-  repositor: { nome: 'Repositor', faz: 'Repõe sozinho as áreas de venda, na ordem que você definir.' },
-  vendedor: { nome: 'Vendedor', faz: 'Tenta convencer quem não se interessou pelos produtos.' },
-  financeiro: { nome: 'Assistente Financeiro', faz: 'Paga as contas da rodada com 1 turno. Comande em Financeiro > Contas a pagar.' },
-  marketing: { nome: 'Assistente de Marketing', faz: 'Contrata ou renova as publicidades escolhidas com 1 turno. Comande em Serviços.' },
-  caixa: { nome: 'Operador de Caixa', faz: 'Libera vendas a prazo. Configure em Financeiro > Pagamento.' },
-};
-const COMUNS = { vendidos: 'Mais vendidos', qualidade: 'Maior qualidade', equilibrado: 'Equilibrados', menor: 'Menor preço', maior: 'Maior preço' };
-export const ESTRATEGIAS_COMPRA = { ...COMUNS, escolhidos: 'Personalizado' };
-export const ESTRATEGIAS_REPOSICAO = { ...COMUNS, ordem: 'Minha ordem' };
-export type Reposicao = keyof typeof ESTRATEGIAS_REPOSICAO;
-/** Comprador e repositor agem a cada 4 minutos; o nível define quantas unidades por vez. */
-export const INTERVALO_FUNCIONARIO = 4 * 60 * 1000;
-
-export interface Funcoes {
-  comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[] };
-  repositor: Partial<Record<AreaId, { estrategia: Reposicao; ordem: string[] }>> & { margens?: Record<string, number> };
-  marketing: { campanhas: string[]; prazo: number };
-}
 /** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
 export function ajustes(c: any, equipe: any[] = []): Funcoes {
   const antigo = equipe.find((e) => e.funcao === 'comprador'); // v1.4 guardava no funcionário
@@ -74,36 +24,6 @@ export function ordenados(itens: Item[], area: AreaId, ordem: string[] = []) {
   const pos = (i: Item) => (ordem.indexOf(i.productId) + 1) || ordem.length + 1;
   return itens.filter((i) => i.areas[area]).sort((a, b) => pos(a) - pos(b));
 }
-
-export interface Boleto { venda: string; d: string; v: number; risco: number; atrasado?: boolean }
-export interface Conta { id: string; desc: string; valor: number; vence: number }
-export interface Contrato { id: string; inicio: number; prazo: number }
-export interface Evento { t: number; msg: string; detalhes?: string[]; produto?: string; d?: number }
-export interface Hora { h: number; vendas: number; receita: number; lucro: number; visitantes: number; compradores: number }
-export type Fluxo = Record<string, { receita: number; despesa: number }>;
-
-// peso = quanto a área chama atenção dos visitantes
-export const AREAS = [
-  { id: 'vitrine', nome: 'Vitrine', cap: 30, peso: 4 },
-  { id: 'frente', nome: 'Frente da loja', cap: 30, peso: 3 },
-  { id: 'centro', nome: 'Centro da loja', cap: 45, peso: 2 },
-  { id: 'fundos', nome: 'Fundos', cap: 45, peso: 1 },
-] as const;
-export type AreaId = (typeof AREAS)[number]['id'];
-
-export interface Vaga { qtd: number; alvo: number; margem: number }
-export interface Item {
-  id: string; companyId: string; ownerId: string; productId: string; cost: number;
-  stock: number; areas: Partial<Record<AreaId, Vaga>>;
-  /** Margem do produto, guardada mesmo fora do mostruário. */
-  margem?: number;
-}
-export interface Avaliacao {
-  t: number; visitante: string; comprou: boolean; produto?: string;
-  gostou: string; naoGostou: string; faltou: string; motivo?: string;
-}
-export type Funcao = 'comprador' | 'repositor' | 'vendedor' | 'financeiro' | 'marketing' | 'caixa';
-export type Estrategia = keyof typeof ESTRATEGIAS_COMPRA;
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
 const reais = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
@@ -132,7 +52,6 @@ export function chanceDeCompra(loja: Loja, margem: number, estrelas: number) {
   const preco = Math.max(0, 1 - Math.max(0, margem - min) / (2 * max - min));
   return 0.6 * preco * (0.5 + estrelas / 10);
 }
-
 
 const ler = async (col: string, id: string): Promise<any> => (await getDoc(doc(db, col, id))).data();
 const lista = async (col: string, campo: string, valor: string) =>
@@ -290,13 +209,6 @@ export async function configurarPrazo(companyId: string, aPrazo: boolean) {
   const c = await ler('companies', companyId);
   await setDoc(doc(db, 'companies', companyId), { ...c, aPrazo });
 }
-
-/** Regras das vendas a prazo. Não gasta turno. */
-export interface Prazo {
-  dinheiro: boolean; debito: boolean; credito: boolean; parcCartao: boolean; boleto: boolean;
-  taxaDebito: number; taxaCredito: number; taxaParcelado: number; taxaAntecipa: number; taxaPorParcela: number; juros: number; parcelas: number; minima: number; entrada: number;
-  limite: number; analise: 'rigorosa' | 'todos'; antecipar: boolean; pix: boolean; descontoPix: number;
-}
 export const regrasPrazo = (c: any): Prazo => {
   // Antes da v1.8: `meio`, `cartaoVista` e `credito` guardava a análise de crédito.
   const { meio = 'ambos', cartaoVista = true, credito, ...salvo } = c.prazo ?? {};
@@ -311,8 +223,6 @@ export const regrasPrazo = (c: any): Prazo => {
 };
 /** Taxa (%) da maquininha numa venda parcelada no cartão. */
 export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => r.taxaParcelado + (r.antecipar ? r.taxaAntecipa + r.taxaPorParcela * (parcelas - 1) : 0);
-/** Vendas a prazo liberadas além do teto, para a primeira venda da rodada não travar. */
-export const FOLGA_TETO = 50;
 export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
   const c = await ler('companies', companyId);
   await setDoc(doc(db, 'companies', companyId), { ...c, prazo: { ...regrasPrazo(c), ...regras } });

@@ -2,8 +2,8 @@
 import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
-import { aprender, gerou, registrar, resumir, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
-import type { Funcoes, Conta, Contrato, Evento, Hora, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
+import { gerou, type Motivo } from '@/lib/aprendizado';
+import type { Funcoes, Conta, Contrato, Evento, Hora, AreaId, Item, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
 import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, CAMPANHAS, CANDIDATOS, FUNCOES, AREAS } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
@@ -11,8 +11,9 @@ import { maxEquipe, ajustes, centavos, reais, precoVenda, naLoja, naArea, noEsto
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
-import { quem, revisarSalarios, trabalharEquipe, reorganizar } from '@/lib/operacao/funcionarios';
+import { quem, revisarSalarios, trabalharEquipe } from '@/lib/operacao/funcionarios';
 export { reorganizar } from '@/lib/operacao/funcionarios';
+import { coletor, processarSinais } from '@/lib/operacao/feedbacks';
 import { condicoesPrazo, escolherPagamento, fecharPagamento, agendarParcelas, type AReceber } from '@/lib/operacao/pagamentos';
 import { receberVencidos } from '@/lib/operacao/recebimentos';
 
@@ -260,18 +261,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const recebido = receberVencidos(c, rodada, t, sorte, eventos);
   const aReceber: AReceber = new Map();
   let fiado = 0, avista = 0, bruto = 0;
-  const feedbacks: string[] = [];
-  const avaliacoes: Avaliacao[] = [];
-  // O que o visitante sentiu falta: primeiro o que esgotou, depois o que a loja não expõe.
-  const sinais: Sinal[] = [];
-  const faltando = (v: number) => {
-    const tem = new Set(itens.filter((i) => naLoja(i) > 0).map((i) => i.productId));
-    const esgotados = itens.filter((i) => Object.keys(i.areas).length && !tem.has(i.productId)).map((i) => i.productId);
-    const fora = esgotados.length ? esgotados : (CATALOGO[loja] ?? []).map((p) => p.id).filter((id) => !tem.has(id));
-    const id = fora[v % fora.length];
-    const nome = CATALOGO[loja]?.find((p) => p.id === id)?.nome;
-    return { id: esgotados.includes(id) ? id : undefined, texto: nome ? `Sentiu falta de ${nome} no mostruário.` : 'Nada: encontrou o que queria ver.' };
-  };
+  const { feedbacks, avaliacoes, sinais, visitante: atender } = coletor(loja, itens, t);
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
   for (let v = 0; v < total; v++) {
     const vagas = itens.flatMap((i) => AREAS.filter((a) => (i.areas[a.id]?.qtd ?? 0) > 0).map((a) => ({ i, a })));
@@ -279,15 +269,10 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const alvo = vagas.find((x) => (dado -= x.a.peso) < 0);
     const vaga = alvo && alvo.i.areas[alvo.a.id]!;
     const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
-    const visitante = `Visitante ${v + 1}`;
-    const avaliar = (a: Omit<Avaliacao, 't' | 'visitante' | 'faltou'> & { faltou?: string }, sinal: Omit<Sinal, 'comprou' | 'produto'> = {}) => {
-      const f = faltando(v);
-      avaliacoes.push({ t, visitante, faltou: f.texto, ...a });
-      sinais.push({ comprou: a.comprou, produto: a.produto, faltou: f.id, ...sinal });
-    };
+    const atendimento = atender(v);
+    const visitante = atendimento.nome;
     if (!vaga || !produto) {
-      feedbacks.push('Não encontrou produtos.');
-      avaliar({ comprou: false, gostou: 'Nada em especial.', naoGostou: 'O mostruário estava vazio.', motivo: 'Não havia nenhum produto exposto.' }, { motivo: 'falta' });
+      atendimento.vazio();
       continue;
     }
     const [minima, maxima] = MARGEM_SUGERIDA[loja];
@@ -298,13 +283,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * (prazo ? atracao : 1)) {
       convencido = !!vendedor && sorte() < nivelDe(vendedor).convence;
       if (!convencido) {
-        feedbacks.push('Não teve interesse pelos produtos.');
-        const motivo = caro ? `${produto.nome} estava caro: ${reais(preco)}, com margem de ${vaga.margem}% (sugerida até ${maxima}%).`
-          : vaga.margem > (minima + maxima) / 2 ? `Achou ${reais(preco)} um pouco caro por ${produto.nome}.`
-          : produto.estrelas < 3.5 ? `Não gostou da qualidade de ${produto.nome} (★ ${produto.estrelas}).`
-          : `Olhou ${produto.nome}, mas não decidiu levar.`;
-        const tipo: Motivo = caro || vaga.margem > (minima + maxima) / 2 ? 'preço' : 'não gostou';
-        avaliar({ comprou: false, produto: produto.id, gostou: caro ? `Viu ${produto.nome} em ${onde}.` : `O preço de ${produto.nome} e a exposição em ${onde}.`, naoGostou: motivo, motivo }, { motivo: tipo, critica: tipo, area: alvo.a.id });
+        atendimento.semInteresse({ produto, vaga, preco, maxima, minima, caro, onde, area: alvo.a.id });
         continue;
       }
     }
@@ -312,8 +291,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const cheio = precoVenda(alvo.i.cost, vaga.margem) * n;
     const item = `${n}x ${produto.nome}`;
     const desistir = (motivo: string) => {
-      feedbacks.push(`Cancelou a compra de ${item} (${reais(cheio)}): ${motivo}.`);
-      avaliar({ comprou: false, produto: produto.id, gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}).`, naoGostou: `Não conseguiu pagar como queria: ${motivo}.`, motivo: `Desistiu no caixa: ${motivo}.` }, { motivo: 'pagamento' });
+      atendimento.desistiu(produto, item, cheio, motivo);
       eventos.push({ t, produto: alvo.i.productId, msg: `❌ ${visitante} cancelou ${item} (${reais(cheio)})`, detalhes: [`Motivo: ${motivo}.`, 'O produto continua na loja.'] });
     };
 
@@ -334,13 +312,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     receita += fechado.extra; lucro += fechado.extra;
     if (convencido) detalhes.push(`${quem(vendedor)} convenceu o cliente.`);
     detalhes.splice(3, 0, `Pagamento: ${forma}`);
-    feedbacks.push(`Comprou ${item} · ${forma}.`);
-    avaliar({
-      comprou: true, produto: produto.id,
-      gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}), ${caro ? 'mesmo pagando caro' : `pelo preço de ${reais(preco)}`}, e pagou com ${forma}.${convencido ? ' O atendimento ajudou a decidir.' : ''}`,
-      naoGostou: recusa ? `Não pôde parcelar: ${recusa}.` : caro ? `O preço estava acima do normal (margem de ${vaga.margem}%).` : 'Nada a reclamar.',
-      ...(faltouUnidade && { faltou: `Só havia 1 unidade de ${produto.nome} exposta.` }),
-    }, { area: alvo.a.id, ...(caro && { critica: 'preço' as Motivo }), ...(faltouUnidade && { faltou: produto.id }) });
+    atendimento.comprou({ produto, vaga, item, forma, preco, caro, convencido, recusa, faltouUnidade, area: alvo.a.id });
     // Quanto cada funcionário viabilizou nesta venda (margem do que passou pela mão dele).
     const ganho = preco - alvo.i.cost;
     for (const [funcao, campo] of [['comprador', 'comprado'], ['repositor', 'reposto']] as const) {
@@ -367,14 +339,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   c.horas = horas.slice(-24);
   // `d` é a ordem de entrada na tela; o milissegundo extra deixa cada aviso único.
   eventos.forEach((e, n) => { e.d = n; e.t = t + n; });
-  for (const sinal of sinais) {
-    const lote: Lote | undefined = registrar(c, sinal);
-    if (!lote) continue;
-    const resumo = resumir(lote, (id) => CATALOGO[loja].find((p) => p.id === id)?.nome ?? id, (id) => AREAS.find((a) => a.id === id)!.nome);
-    const alunos = aprender(c, lote, ativa, sorte);
-    const movidos = ativa.has('repositor') ? reorganizar(c, itens, ativa.get('repositor').nivel ?? 0) : [];
-    eventos.push({ t, msg: '📊 Resumo de 100 avaliações dos clientes', detalhes: [...resumo, alunos.length ? `Entregue a: ${alunos.join(' e ')}.` : 'Sem Comprador nem Repositor para aprender.', ...movidos] });
-  }
+  processarSinais(c, loja, itens, ativa, sinais, t, sorte, eventos);
   c.feed = [...eventos.reverse(), ...(c.feed ?? [])].slice(0, 150);
   c.avaliacoes = [...avaliacoes.reverse(), ...(c.avaliacoes ?? [])].slice(0, 100);
   return { visitantes: total, unidades, receita, recebido };

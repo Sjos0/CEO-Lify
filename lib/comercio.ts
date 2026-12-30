@@ -4,7 +4,7 @@ import { type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
 import type { Funcoes, Conta, Contrato, AreaId, Item, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS, CANDIDATOS, FUNCOES, AREAS } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS, CANDIDATOS, AREAS } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 import { maxEquipe, ajustes, centavos, reais, naLoja, naArea, noEstoque, comMargem, normalizar, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
@@ -13,24 +13,7 @@ export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { reorganizar } from '@/lib/operacao/funcionarios';
 import { simularLeva } from '@/lib/operacao/leva';
 export { simularLeva } from '@/lib/operacao/leva';
-
-/** Gasta 1 turno e aplica a mudança na loja, tudo de uma vez. A função devolve o custo, pago do caixa. */
-async function operar(userId: string, companyId: string, mudar: (c: any, rodada: number, equipe: any[]) => number) {
-  const u = await lerUsuario(userId);
-  if ((u?.turns ?? 0) < 1) throw new Error('Sem turnos. Um novo turno chega a cada 5 minutos.');
-  const c = { ...(await lerLoja(companyId)) };
-  const equipe = (await listarFuncionarios(companyId)).map((d) => d.dados);
-  const rodada = getCurrentRound();
-  gerarContas(c, equipe, rodada);
-  const custo = mudar(c, rodada, equipe);
-  if (custo > (c.companyCash ?? 0)) throw new Error('Caixa da empresa insuficiente.');
-  c.companyCash = centavos((c.companyCash ?? 0) - custo);
-  if (custo) anotar(c, rodada, 'despesa', custo);
-  const batch = novaTransacao();
-  batch.gastarTurno(userId, u.turns >= 50);
-  batch.salvarLoja(companyId, c);
-  return batch;
-}
+import { operar, exigir } from '@/lib/operacao/operar';
 
 export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[]) {
   if (!Number.isInteger(qtd) || qtd < 1) throw new Error('Quantidade inválida.');
@@ -116,10 +99,6 @@ export async function configurarRegras(companyId: string, regras: Partial<Prazo>
   const c = await lerLoja(companyId);
   await salvarLoja(companyId, { ...c, prazo: { ...regrasPrazo(c), ...regras } });
 }
-
-const exigir = (equipe: any[], funcao: Funcao) => {
-  if (!equipe.some((e) => e.funcao === funcao)) throw new Error(`Contrate um ${FUNCOES[funcao].nome}.`);
-};
 
 /** Assistente Financeiro: paga de uma vez o que vence até a próxima rodada, por 1 turno. */
 export async function pagarTudo(userId: string, companyId: string) {

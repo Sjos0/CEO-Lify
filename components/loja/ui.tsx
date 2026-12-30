@@ -10,12 +10,12 @@ export const Icone = ({ loja, id, t = 48 }: { loja: Loja; id: string; t?: number
   <img src={`/produtos/${loja}/${id}.png`} alt="" width={t} height={t} style={{ imageRendering: 'pixelated' }} />
 );
 
-export function Tela({ titulo, voltar, direita, children }: { titulo: string; voltar: () => void; direita?: React.ReactNode; children: React.ReactNode }) {
+export function Tela({ titulo, voltar, direita, centralizar = !!direita, children }: { titulo: string; voltar: () => void; direita?: React.ReactNode; centralizar?: boolean; children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-100 pb-28 text-gray-900">
       <header className="sticky top-0 z-10 flex items-center gap-3 bg-[#9C27B0] shadow-md p-4 text-white">
         <button aria-label="Voltar" className="rounded-lg bg-white/15 p-2" onClick={voltar}><ArrowLeft size={20} /></button>
-        <h1 className={`text-2xl font-bold ${direita ? 'min-w-0 flex-1 truncate text-center' : ''}`}>{titulo}</h1>
+        <h1 className={`text-2xl font-bold ${direita ? 'min-w-0 flex-1 truncate' : ''} ${centralizar ? 'text-center' : ''}`}>{titulo}</h1>
         {direita}
       </header>
       <main className="space-y-3 p-4">{children}</main>
@@ -28,9 +28,9 @@ export function Cartao({ onClick, children }: { onClick?: () => void; children: 
   return onClick ? <button className={`${c} active:scale-95`} onClick={onClick}>{children}</button> : <div className={c}>{children}</div>;
 }
 
-export const Botao = ({ children, onClick, leve }: { children: React.ReactNode; onClick: () => void; leve?: boolean }) => (
-  <button onClick={onClick}
-    className={`w-full rounded-xl px-4 shadow-sm py-3 text-lg font-bold ${leve ? 'border border-gray-200 bg-white text-gray-800' : 'bg-[#9C27B0] text-white'}`}>
+export const Botao = ({ children, onClick, leve, desativado }: { children: React.ReactNode; onClick: () => void; leve?: boolean; desativado?: boolean }) => (
+  <button onClick={onClick} disabled={desativado}
+    className={`w-full rounded-xl px-4 shadow-sm py-3 text-lg font-bold disabled:opacity-40 ${leve ? 'border border-gray-200 bg-white text-gray-800' : 'bg-[#9C27B0] text-white'}`}>
     {children}
   </button>
 );

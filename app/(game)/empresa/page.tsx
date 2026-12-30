@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS } from '@/lib/dominio/constantes';
-import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, capEstoque, custoAmpliar, custoRenomear, naArea, naLoja, nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda } from '@/lib/dominio/regras';
+import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, capEstoque, livreNoEstoque, limitarQtd, maxNaArea, custoAmpliar, custoRenomear, naArea, naLoja, nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda } from '@/lib/dominio/regras';
 import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoes-loja';
 import { cuidarPublicidade, cancelarServico, contratarServico } from '@/lib/operacao/acoes-servicos';
 import { ajustarMargem, comprar, expor } from '@/lib/operacao/acoes-estoque';
@@ -22,6 +22,7 @@ import Pagamento from '@/components/loja/Pagamento';
 import Equipe from '@/components/loja/Equipe';
 import { ComprarMercadorias, ReporMercadorias } from '@/components/loja/Estrategias';
 import { Estoque, Painel, Valores, exposto } from '@/components/loja/Resumo';
+import Quantidade from '@/components/loja/Quantidade';
 import Contas from '@/components/loja/Contas';
 import Declaracao from '@/components/loja/Declaracao';
 import Abertura from '@/components/Abertura';
@@ -97,10 +98,12 @@ export default function EmpresaPage() {
   if (!user || !empresas) return <Abertura />;
   const empresa = empresas.find((e) => e.id === atual) ?? empresas[0];
   const rodada = getCurrentRound();
+  const criarLoja = (
+    <button aria-label="Criar loja" onClick={() => router.push('/empresa/ofertas')} className="ml-auto h-10 w-10 shrink-0 rounded-full bg-white text-3xl leading-none text-[#9C27B0]">+</button>
+  );
   if (!empresa)
     return (
-      <Tela titulo="Negócios" voltar={() => router.push('/dashboard')}>
-        <button aria-label="Criar loja" onClick={() => router.push('/empresa/ofertas')} className="ml-auto block h-12 w-12 rounded-full bg-[#9C27B0] text-3xl text-white">+</button>
+      <Tela titulo="Negócios" voltar={() => router.push('/dashboard')} direita={criarLoja} centralizar={false}>
         <p>Você ainda não tem uma loja. Toque no + para fundar a primeira.</p>
       </Tela>
     );
@@ -151,14 +154,6 @@ export default function EmpresaPage() {
       const linhas = ids.map((id) => mostrar(produto(id))).filter(Boolean);
       return linhas.length ? <section key={nome} className="space-y-3"><h2 className="text-xl font-bold">{nome}</h2>{linhas}</section> : null;
     });
-  const passos = (max: number) => (
-    <div className="flex items-center gap-2">
-      {[-10, -1].map((n) => <Botao key={n} leve onClick={() => setQtd((q) => Math.max(0, q + n))}>{n}</Botao>)}
-      <span className="min-w-16 text-center text-3xl font-bold">{qtd}</span>
-      {[1, 10].map((n) => <Botao key={n} leve onClick={() => setQtd((q) => Math.min(max, q + n))}>+{n}</Botao>)}
-    </div>
-  );
-
   const margemAtual = (i?: Item) => (i && (margemDe(i.areas) ?? i.margem)) ?? MARGEM_SUGERIDA[loja][0];
   const abrirAjuste = (id: string) => { setMargem(margemAtual(item(id))); ir({ t: 'expor', id }); };
   const contas: Conta[] = [...(empresa.contas ?? [])].sort((a, b) => a.vence - b.vence);
@@ -190,7 +185,6 @@ export default function EmpresaPage() {
     titulo = 'Negócios';
     corpo = (
       <>
-        <button aria-label="Criar loja" onClick={() => router.push('/empresa/ofertas')} className="ml-auto block h-12 w-12 rounded-full bg-[#9C27B0] text-3xl text-white">+</button>
         {empresas.map((e) => (
           <Cartao key={e.id} onClick={() => { setAtual(e.id); ir({ t: 'loja' }); }}>
             <span className="block text-xl font-bold">{e.name}</span>
@@ -266,6 +260,8 @@ export default function EmpresaPage() {
     const p = produto(rota.id);
     const fornecedor = escolhido || empresa.fornecedorPadrao || 'padrao';
     const unitario = custoCompra(p, fornecedor);
+    const livre = livreNoEstoque(empresa, itens);
+    const n = limitarQtd(qtd, livre);
     titulo = p.nome;
     corpo = (
       <>
@@ -274,7 +270,7 @@ export default function EmpresaPage() {
           <Linha rotulo="Custo (un.)" valor={brl(unitario)} />
           <Linha rotulo="Qualidade da compra" valor={`★ ${estrelas(qualidadeCompra(p, fornecedor))}`} />
           <Linha rotulo="No estoque" valor={item(p.id)?.stock ?? 0} />
-          <Linha rotulo="Total" valor={brl(unitario * qtd)} />
+          <Linha rotulo="Total" valor={brl(unitario * n)} />
         </Cartao>
         <label className="block font-bold">Fornecedor
           <select className="mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 font-normal" value={fornecedor} onChange={(e) => setEscolhido(e.target.value as Fornecedor)}>
@@ -282,8 +278,9 @@ export default function EmpresaPage() {
           </select>
         </label>
         {fornecedor !== (empresa.fornecedorPadrao ?? 'padrao') && <Botao leve onClick={() => definirFornecedor(empresa.id, fornecedor)}>Usar sempre este fornecedor</Botao>}
-        {passos(capEstoque(empresa) - noEstoque(itens))}
-        <Botao onClick={() => setPedido({ operacao: `Comprar ${qtd}x ${p.nome}`, valor: unitario * qtd, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, qtd, itens, fornecedor) })}>Comprar</Botao>
+        {!livre && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">Estoque cheio: {noEstoque(itens)}/{capEstoque(empresa)}. Venda, exponha no mostruário ou amplie o estoque em Estrutura.</p>}
+        <Quantidade valor={n} max={livre} mudar={setQtd} />
+        <Botao desativado={!n} onClick={() => setPedido({ operacao: `Comprar ${n}x ${p.nome}`, valor: unitario * n, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, n, itens, fornecedor) })}>Comprar</Botao>
         {!!item(p.id)?.stock && <Botao leve onClick={() => abrirAjuste(p.id)}>Ajustar margem</Botao>}
       </>
     );
@@ -324,8 +321,9 @@ export default function EmpresaPage() {
     const i = item(rota.id)!;
     const area = rota.area;
     const nova = !!area && !i.areas[area]?.qtd;
-    const naVaga = area ? i.areas[area]?.qtd ?? 0 : 0;
     const [min, max] = MARGEM_SUGERIDA[loja];
+    const maximo = area ? maxNaArea(empresa, itens, i, area) : 0;
+    const n = limitarQtd(qtd, maximo);
     titulo = p.nome;
     corpo = (
       <>
@@ -343,8 +341,9 @@ export default function EmpresaPage() {
         {equipe.some((e) => e.funcao === 'repositor') && ajustes(empresa).repositor.margens?.[p.id] !== undefined && <p className="rounded-xl bg-purple-100 p-3">O Repositor mantém a margem fixa em {ajustes(empresa).repositor.margens![p.id]}%.</p>}
         {area ? (<>
           <p className="font-bold">Quantidade na área (0 retira)</p>
-          {passos(i.stock + naVaga)}
-          <Botao onClick={() => setPedido({ operacao: `Arrumar ${p.nome}`, valor: 0, volta: nova ? 2 : 1, fazer: () => expor(user.uid, i, area, qtd, margem, itens) })}>Confirmar</Botao>
+          {!maximo && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">Área cheia. Retire outro produto ou amplie o Mostruário em Estrutura.</p>}
+          <Quantidade valor={n} max={maximo} mudar={setQtd} />
+          <Botao onClick={() => setPedido({ operacao: `Arrumar ${p.nome}`, valor: 0, volta: nova ? 2 : 1, fazer: () => expor(user.uid, i, area, n, margem, itens) })}>Confirmar</Botao>
         </>) : (<>
           <Botao onClick={() => setPedido({ operacao: `Ajustar margem de ${p.nome}`, valor: 0, volta: 1, fazer: () => ajustarMargem(user.uid, i, margem) })}>Salvar margem</Botao>
           <Botao leve onClick={() => ir({ t: 'areas' })}>Ir ao mostruário</Botao>
@@ -581,7 +580,7 @@ export default function EmpresaPage() {
   }
 
   return (
-    <Tela titulo={titulo} voltar={voltar} direita={rota.t === 'loja' && (
+    <Tela titulo={titulo} voltar={voltar} centralizar={rota.t === 'loja'} direita={rota.t === 'lista' ? criarLoja : rota.t === 'loja' && (
       // eslint-disable-next-line @next/next/no-img-element
       <button aria-label="Configurações da loja" className="shrink-0 rounded-lg bg-white p-1" onClick={() => ir({ t: 'config' })}><img src="/icones/config.png" alt="" width={36} height={36} style={{ imageRendering: 'pixelated' }} /></button>
     )}>

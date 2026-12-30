@@ -1,7 +1,7 @@
 // Uma leva de visitantes: só coordena os outros módulos.
 import { MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
 import { gerou } from '@/lib/aprendizado';
-import type { Evento, Hora, Item } from '@/lib/dominio/tipos';
+import type { Evento, Hora, Item, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
 import { centavos, reais, precoVenda, atrasadas } from '@/lib/dominio/regras';
 import { anotar, gerarContas } from '@/lib/operacao/contas';
@@ -12,10 +12,10 @@ import { receberVencidos } from '@/lib/operacao/recebimentos';
 import { sortearChegadas, escolherProduto, avaliarInteresse } from '@/lib/operacao/visitantes';
 
 /** Uma leva de visitantes no instante `t`. Altera a loja e os itens recebidos. */
-export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rodada: number, sorte: () => number = Math.random) {
+export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t: number, rodada: number, sorte: () => number = Math.random) {
   const loja = c.offerId as Loja;
   gerarContas(c, equipe, rodada);
-  const ativa = new Map<string, any>(atrasadas(c, rodada).length ? [] : equipe.map((e) => [e.funcao, e]));
+  const ativa: EquipeAtiva = new Map(atrasadas(c, rodada).length ? [] : equipe.map((e) => [e.funcao, e]));
   const eventos: Evento[] = [];
   revisarSalarios(c, equipe, rodada, t, eventos);
   trabalharEquipe(c, itens, equipe, ativa, t, rodada, eventos);
@@ -65,7 +65,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
 
     const faltouUnidade = n === 1 && vaga.qtd === 1;
     vaga.qtd -= n;
-    (alvo.i as any).vendidos = ((alvo.i as any).vendidos ?? 0) + n;
+    alvo.i.vendidos = (alvo.i.vendidos ?? 0) + n;
     compradores++; unidades += n; receita += valor; bruto += valor; lucro += valor - alvo.i.cost * n;
     c.doPrazo.total += cheio;
     const detalhes = [`Produto: ${item}`, `Preço unitário: ${reais(cheio / n)}`, `Total (${n}x): ${reais(cheio)}`];
@@ -74,14 +74,14 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     fiado += fechado.fiado;
     for (const v of fechado.entradas) avista += v;
     receita += fechado.extra; lucro += fechado.extra;
-    if (convencido) detalhes.push(`${quem(vendedor)} convenceu o cliente.`);
+    if (convencido) detalhes.push(`${quem(vendedor!)} convenceu o cliente.`);
     detalhes.splice(3, 0, `Pagamento: ${forma}`);
     atendimento.comprou({ produto, vaga, item, forma, preco, caro, convencido, recusa, faltouUnidade, area: alvo.a.id });
     // Quanto cada funcionário viabilizou nesta venda (margem do que passou pela mão dele).
     const ganho = preco - alvo.i.cost;
     for (const [funcao, campo] of [['comprador', 'comprado'], ['repositor', 'reposto']] as const) {
-      const usadas = Math.min(n, (alvo.i as any)[campo] ?? 0);
-      if (usadas && ativa.get(funcao)) { gerou(c, funcao, ganho * usadas); (alvo.i as any)[campo] -= usadas; }
+      const usadas = Math.min(n, alvo.i[campo] ?? 0);
+      if (usadas && ativa.get(funcao)) { gerou(c, funcao, ganho * usadas); alvo.i[campo]! -= usadas; }
     }
     if (convencido) gerou(c, 'vendedor', ganho * n);
     if (depois) gerou(c, 'caixa', ganho * n);
@@ -92,7 +92,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   agendarParcelas(c, aReceber);
   // À vista entra o que foi pago; das vendas parceladas, só a entrada e o antecipado.
   const entrou = centavos(bruto - fiado + avista + recebido);
-  c.companyCash = centavos(c.companyCash + entrou);
+  c.companyCash = centavos(c.companyCash! + entrou);
   if (entrou) anotar(c, rodada, 'receita', entrou);
   const h = Math.floor(t / 3_600_000) * 3_600_000;
   const horas: Hora[] = (c.horas ??= []);

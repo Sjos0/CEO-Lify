@@ -1,7 +1,7 @@
 // Loja: regras de prazo, ampliação, nome e encerramento.
 import { lerUsuario, lerLoja, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { getCurrentRound } from '@/lib/gameLoop';
-import type { Conta, Item, Prazo } from '@/lib/dominio/tipos';
+import type { Conta, Item, Prazo, Empresa, Funcionario } from '@/lib/dominio/tipos';
 import { CAMPANHAS } from '@/lib/dominio/constantes';
 import { centavos, naLoja, normalizar, custoAmpliar, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 import { gerarContas } from '@/lib/operacao/contas';
@@ -40,7 +40,7 @@ export async function renomear(userId: string, companyId: string, nome: string) 
 }
 
 /** Declaração de encerramento: o que volta para a conta pessoal e o que é cobrado. */
-export function declaracao(loja: any, itens: Item[], equipe: any[], rodada: number) {
+export function declaracao(loja: Empresa, itens: Item[], equipe: Funcionario[], rodada: number) {
   const c = structuredClone(loja);
   gerarContas(c, equipe, rodada);
   const soma = (l: { valor: number }[]) => centavos(l.reduce((a, x) => a + x.valor, 0));

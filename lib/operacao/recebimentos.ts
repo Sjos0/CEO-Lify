@@ -1,14 +1,14 @@
 // Vendas a prazo do passado: vencimento, calote e atraso.
-import type { Boleto, Evento } from '@/lib/dominio/tipos';
+import type { Boleto, Evento, Empresa } from '@/lib/dominio/tipos';
 import { centavos, reais } from '@/lib/dominio/regras';
 
 /** Cobra o que venceu: calote, atraso e pagamento. Devolve o total recebido. */
-export function receberVencidos(c: any, rodada: number, t: number, sorte: () => number, eventos: Evento[]) {
+export function receberVencidos(c: Empresa, rodada: number, t: number, sorte: () => number, eventos: Evento[]) {
   // O que já venceu entra no caixa mesmo sem funcionário ou com contas atrasadas.
-  const vencidas = (c.receber ?? []).filter((x: any) => x.vence <= rodada);
+  const vencidas = (c.receber ?? []).filter((x) => x.vence <= rodada);
   let recebido = 0;
   if (vencidas.length) {
-    c.receber = c.receber.filter((x: any) => !vencidas.includes(x));
+    c.receber = c.receber!.filter((x) => !vencidas.includes(x));
     const pagos: string[] = [];
     const perdidos = new Set<string>();
     const atrasos: Boleto[] = [];
@@ -43,14 +43,14 @@ export function receberVencidos(c: any, rodada: number, t: number, sorte: () => 
       }
       if (x.boletos) x.boletos = x.boletos.filter((k: Boleto) => !perdidos.has(k.venda));
     }
-    c.receber = c.receber.filter((x: any) => x.valor > 0.005);
+    c.receber = c.receber.filter((x) => x.valor > 0.005);
     for (const k of atrasos) {
-      let conta = c.receber.find((x: any) => x.vence === rodada + 1);
+      let conta = c.receber.find((x) => x.vence === rodada + 1);
       if (!conta) c.receber.push((conta = { vence: rodada + 1, valor: 0, itens: [] }));
       conta.valor = centavos(conta.valor + k.v);
       (conta.boletos ??= []).push(k);
     }
-    c.receber.sort((a: any, b: any) => a.vence - b.vence);
+    c.receber.sort((a, b) => a.vence - b.vence);
     recebido = centavos(recebido);
     if (recebido) eventos.push({ t, msg: `Recebido ${reais(recebido)} de vendas a prazo`, detalhes: pagos });
   }

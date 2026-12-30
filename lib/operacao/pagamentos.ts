@@ -1,12 +1,12 @@
 // A venda que está acontecendo agora: forma de pagamento, parcelamento e taxas.
-import type { Boleto, Prazo } from '@/lib/dominio/tipos';
+import type { Boleto, Prazo, Empresa, Funcionario } from '@/lib/dominio/tipos';
 import { FOLGA_TETO } from '@/lib/dominio/constantes';
 import { centavos, reais, regrasPrazo, taxaCartao } from '@/lib/dominio/regras';
 
 export type AReceber = Map<number, { valor: number; itens: string[]; boletos: Boleto[] }>;
 
 /** Regras em vigor nesta leva e o efeito do parcelamento no movimento. */
-export function condicoesPrazo(c: any, operador: any) {
+export function condicoesPrazo(c: Empresa, operador: Funcionario | undefined) {
   const prazo = !!(operador && c.aPrazo && (regrasPrazo(c).parcCartao || regrasPrazo(c).boleto));
   const regras = regrasPrazo(c);
   // Extra de movimento e de procura pelo parcelamento; o acréscimo afasta um pouco.
@@ -18,7 +18,7 @@ export function condicoesPrazo(c: any, operador: any) {
 export type Condicoes = ReturnType<typeof condicoesPrazo>;
 
 /** Como o cliente tenta pagar. A ordem dos sorteios aqui é parte do comportamento. */
-export function escolherPagamento(c: any, { prazo, regras, procura }: Condicoes, cheio: number, sorte: () => number) {
+export function escolherPagamento(c: Empresa, { prazo, regras, procura }: Condicoes, cheio: number, sorte: () => number) {
     // Quem quer parcelar passa pela parcela mínima, pelo teto e pela análise de crédito.
     const financiado = cheio * (1 - regras.entrada / 100);
     const parcelas = regras.minima ? Math.min(regras.parcelas, Math.floor(financiado / regras.minima)) : regras.parcelas;
@@ -28,7 +28,7 @@ export function escolherPagamento(c: any, { prazo, regras, procura }: Condicoes,
     if (depois) {
       let chance = 0;
       if (parcelas < 1) [recusa, chance] = [`valor abaixo da parcela mínima de ${reais(regras.minima)}`, 0.2];
-      else if (c.doPrazo.prazo + cheio > ((c.doPrazo.total + cheio) * regras.limite) / 100 + FOLGA_TETO) [recusa, chance] = [`teto de ${regras.limite}% de vendas a prazo atingido`, 0.2];
+      else if (c.doPrazo!.prazo + cheio > ((c.doPrazo!.total + cheio) * regras.limite) / 100 + FOLGA_TETO) [recusa, chance] = [`teto de ${regras.limite}% de vendas a prazo atingido`, 0.2];
       else if (!noCartao && regras.analise === 'rigorosa' && sorte() >= 0.7) [recusa, chance] = ['crédito não aprovado', 0.4];
       if (recusa) {
         depois = false;
@@ -60,14 +60,14 @@ export function escolherPagamento(c: any, { prazo, regras, procura }: Condicoes,
 export type Pagamento = Extract<ReturnType<typeof escolherPagamento>, { desistiu: undefined }>;
 
 /** Fecha a venda: preenche os detalhes e diz o que entra agora, o que fica fiado e o extra cobrado. */
-export function fecharPagamento(c: any, p: Pagamento, regras: Prazo, venda: { cheio: number; item: string; t: number; visitante: string; rodada: number; detalhes: string[]; aReceber: AReceber }) {
+export function fecharPagamento(c: Empresa, p: Pagamento, regras: Prazo, venda: { cheio: number; item: string; t: number; visitante: string; rodada: number; detalhes: string[]; aReceber: AReceber }) {
   const { depois, noCartao, recusa, valor, taxaVista, financiado, parcelas } = p;
   const { cheio, item, t, visitante, rodada, detalhes, aReceber } = venda;
   let { forma } = p;
   let fiado = 0, extra = 0;
   const entradas: number[] = [];
     if (depois) {
-      c.doPrazo.prazo += cheio;
+      c.doPrazo!.prazo += cheio;
       fiado = valor;
       const entrada = valor - financiado;
       const pct = regras.juros;
@@ -109,15 +109,15 @@ export function fecharPagamento(c: any, p: Pagamento, regras: Prazo, venda: { ch
 }
 
 /** Junta as parcelas novas ao que já havia a receber. */
-export function agendarParcelas(c: any, aReceber: AReceber) {
+export function agendarParcelas(c: Empresa, aReceber: AReceber) {
   for (const [vence, { valor: v, itens: novos, boletos }] of aReceber) {
     c.receber ??= [];
-    const conta = c.receber.find((x: any) => x.vence === vence);
+    const conta = c.receber.find((x) => x.vence === vence);
     if (conta) {
       conta.itens = [...(conta.itens ?? [`Saldo anterior: ${reais(conta.valor)}`]), ...novos].slice(-60);
       conta.valor = centavos(conta.valor + v);
     } else c.receber.push({ vence, valor: centavos(v), itens: novos.slice(-60) });
-    if (boletos.length) (c.receber.find((x: any) => x.vence === vence).boletos ??= []).push(...boletos);
+    if (boletos.length) (c.receber.find((x) => x.vence === vence)!.boletos ??= []).push(...boletos);
   }
-  c.receber?.sort((a: any, b: any) => a.vence - b.vence);
+  c.receber?.sort((a, b) => a.vence - b.vence);
 }

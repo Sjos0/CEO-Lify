@@ -1,33 +1,33 @@
 // O que a equipe faz: compra, reposição, margens, salários e reorganização.
 import { CATALOGO, type Loja } from '@/lib/produtos';
 import { avaliarRetorno, type Aprendizado } from '@/lib/aprendizado';
-import type { Funcoes, Evento, Item, Funcao } from '@/lib/dominio/tipos';
+import type { Funcoes, Evento, Item, Funcao, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { FUNCOES, INTERVALO_FUNCIONARIO, AREAS } from '@/lib/dominio/constantes';
 import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, nivelDe, salarioDe, capEstoque, capArea, doCatalogo, nota } from '@/lib/dominio/regras';
 import { anotar, sincronizarSalarios } from '@/lib/operacao/contas';
 
 /** A margem fixada no Repositor prevalece sobre a do mostruário. */
-function fixarMargens(c: any, itens: Item[]) {
+function fixarMargens(c: Empresa, itens: Item[]) {
   const margens = ajustes(c).repositor.margens ?? {};
   for (const i of itens)
     if (margens[i.productId] !== undefined) for (const v of Object.values(i.areas)) v!.margem = margens[i.productId];
 }
 
-function repor(itens: Item[], c: any, max: number) {
+function repor(itens: Item[], c: Empresa, max: number) {
   const sabe = (c.aprendizado as Aprendizado | undefined)?.repositor;
   const feito: string[] = [];
   const cfg = ajustes(c).repositor;
   // Áreas bem avaliadas são abastecidas primeiro, com os produtos mais procurados.
   for (const { id, nome } of [...AREAS].sort((a, b) => (sabe?.areas[b.id] ?? 0) - (sabe?.areas[a.id] ?? 0))) {
     const { estrategia = 'ordem', ordem = [] } = cfg[id] ?? {};
-    const peso = (i: any) => nota(estrategia, doCatalogo(c, i), i.vendidos);
+    const peso = (i: Item) => nota(estrategia, doCatalogo(c, i), i.vendidos);
     for (const i of ordenados(itens, id, ordem).sort((a, b) => (sabe?.produtos[b.productId] ?? 0) - (sabe?.produtos[a.productId] ?? 0) || peso(b) - peso(a))) {
       const vaga = i.areas[id]!;
       const n = Math.max(0, Math.min(vaga.alvo - vaga.qtd, i.stock, capArea(c, id) - naArea(itens, id), max));
       if (!n) continue;
       vaga.qtd += n;
       i.stock -= n;
-      (i as any).reposto = ((i as any).reposto ?? 0) + n;
+      i.reposto = (i.reposto ?? 0) + n;
       max -= n;
       feito.push(`${n}x ${doCatalogo(c, i).nome} em ${nome}`);
     }
@@ -36,9 +36,9 @@ function repor(itens: Item[], c: any, max: number) {
 }
 
 /** Compra o que está acabando. Os 3 primeiros do mercado na estratégia têm prioridade. */
-function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number, dono: { companyId: string; ownerId: string }) {
+function abastecer(c: Empresa, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number, dono: { companyId: string; ownerId: string }) {
   const catalogo = CATALOGO[c.offerId as Loja];
-  const vendidos = (id: string) => (itens.find((i) => i.productId === id) as any)?.vendidos ?? 0;
+  const vendidos = (id: string) => itens.find((i) => i.productId === id)?.vendidos ?? 0;
   const peso = (id: string) => nota(cfg.estrategia, catalogo.find((p) => p.id === id)!, vendidos(id));
   const melhores = cfg.estrategia === 'escolhidos'
     ? cfg.produtos
@@ -61,7 +61,7 @@ function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador
     if (n <= 0) continue;
     if (!i) itens.push((i = { companyId: dono.companyId, ownerId: dono.ownerId, id: `${dono.companyId}_${id}`, productId: id, cost: p.custo, stock: 0, areas: {} }));
     i.stock += n;
-    (i as any).comprado = ((i as any).comprado ?? 0) + n;
+    i.comprado = (i.comprado ?? 0) + n;
     max -= n;
     gasto += n * i.cost;
     feito.push(`${n}x ${p.nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
@@ -70,7 +70,7 @@ function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador
 }
 
 /** Leva os produtos mais procurados para a melhor área, trocando com o menos procurado se preciso. */
-export function reorganizar(c: any, itens: Item[], nivel: number) {
+export function reorganizar(c: Empresa, itens: Item[], nivel: number) {
   const sabe = (c.aprendizado as Aprendizado | undefined)?.repositor;
   if (!sabe) return [];
   const atrai = (a: (typeof AREAS)[number]) => a.peso * (1 + (sabe.areas[a.id] ?? 0));
@@ -97,10 +97,10 @@ export function reorganizar(c: any, itens: Item[], nivel: number) {
   return feito;
 }
 
-export const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
+export const quem = (e: Funcionario) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
 
 /** Ajusta os salários pelo retorno de cada função e avisa o que mudou. */
-export function revisarSalarios(c: any, equipe: any[], rodada: number, t: number, eventos: Evento[]) {
+export function revisarSalarios(c: Empresa, equipe: Funcionario[], rodada: number, t: number, eventos: Evento[]) {
   const salarios = new Map(equipe.map((e) => [e.funcao, salarioDe(c, e)]));
   const avisos = avaliarRetorno(c, rodada, equipe, (e) => nivelDe(e).custo);
   sincronizarSalarios(c, equipe, rodada);
@@ -120,17 +120,17 @@ export function revisarSalarios(c: any, equipe: any[], rodada: number, t: number
 }
 
 /** Comprador e Repositor fazem o que der nesta leva. */
-export function trabalharEquipe(c: any, itens: Item[], equipe: any[], ativa: Map<string, any>, t: number, rodada: number, eventos: Evento[]) {
+export function trabalharEquipe(c: Empresa, itens: Item[], equipe: Funcionario[], ativa: EquipeAtiva, t: number, rodada: number, eventos: Evento[]) {
   // O relógio só reinicia quando o funcionário faz algo; sem trabalho, ele segue de prontidão.
   const ultimos = (c.ultimos ??= {});
   const naHora = (f: Funcao) => t - (ultimos[f] ?? -Infinity) >= INTERVALO_FUNCIONARIO;
   const comprador = ativa.get('comprador');
   if (comprador && naHora('comprador')) {
     const cfg = ajustes(c, equipe).comprador;
-    const { gasto, feito } = abastecer(c, itens, c.companyCash - cfg.caixaMinimo, cfg, nivelDe(comprador).lote, comprador);
+    const { gasto, feito } = abastecer(c, itens, c.companyCash! - cfg.caixaMinimo, cfg, nivelDe(comprador).lote, comprador);
     if (gasto) {
       ultimos.comprador = t;
-      c.companyCash = centavos(c.companyCash - gasto);
+      c.companyCash = centavos(c.companyCash! - gasto);
       anotar(c, rodada, 'despesa', gasto);
       eventos.push({ t, msg: `Comprador ${quem(comprador)} comprou`, detalhes: feito });
     }

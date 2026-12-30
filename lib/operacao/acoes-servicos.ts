@@ -19,7 +19,7 @@ export async function cuidarPublicidade(userId: string, companyId: string) {
       const base = k ? k.inicio + k.prazo : rodada;
       if (k) k.prazo += prazo;
       else c.contratos.push({ id, inicio: rodada, prazo });
-      for (let n = 1; n <= prazo; n++) c.contas.push({ id: `${id}${renova ? 'r' : ''}${n}_${base + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: base + n });
+      for (let n = 1; n <= prazo; n++) c.contas!.push({ id: `${id}${renova ? 'r' : ''}${n}_${base + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: base + n });
       custo += s.sinal;
     }
     if (!custo) throw new Error('Nada a contratar. Escolha as campanhas em Funções.');
@@ -33,7 +33,7 @@ export async function contratarServico(userId: string, companyId: string, id: st
   const batch = await operar(userId, companyId, (c, rodada) => {
     if (ativos(c, rodada).some((k) => k.id === id)) throw new Error('Esse contrato já está ativo.');
     c.contratos = [...ativos(c, rodada), { id, inicio: rodada, prazo }];
-    for (let n = 1; n <= prazo; n++) c.contas.push({ id: `${id}${n}_${rodada + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: rodada + n });
+    for (let n = 1; n <= prazo; n++) c.contas!.push({ id: `${id}${n}_${rodada + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: rodada + n });
     return s.sinal;
   });
   await batch.confirmar();
@@ -43,7 +43,7 @@ export async function cancelarServico(userId: string, companyId: string, id: str
   const s = CAMPANHAS.find((x) => x.id === id)!;
   const batch = await operar(userId, companyId, (c, rodada) => {
     c.contratos = (c.contratos ?? []).filter((k: Contrato) => k.id !== id);
-    c.contas = c.contas.filter((x: Conta) => !(x.id.startsWith(id) && x.vence > rodada));
+    c.contas = c.contas!.filter((x: Conta) => !(x.id.startsWith(id) && x.vence > rodada));
     return s.multa;
   });
   await batch.confirmar();

@@ -1,6 +1,6 @@
 // Visitantes: quantos chegam, o que olham e se ficam interessados. A ordem dos sorteios é parte do comportamento.
 import { CATALOGO, type Loja, type Produto } from '@/lib/produtos';
-import type { Item } from '@/lib/dominio/tipos';
+import type { Item, Empresa, Funcionario } from '@/lib/dominio/tipos';
 import { POR_DOIS_MIN, BASE_VISITAS, CAMPANHAS, AREAS } from '@/lib/dominio/constantes';
 import { chanceDeCompra, nivelDe, ativos } from '@/lib/dominio/regras';
 
@@ -13,7 +13,7 @@ function chegadas(media: number, sorte: () => number) {
 }
 
 /** Quantos visitantes entram nesta leva e quantos vieram de cada campanha. */
-export function sortearChegadas(c: any, t: number, rodada: number, sorte: () => number) {
+export function sortearChegadas(c: Empresa, t: number, rodada: number, sorte: () => number) {
   const loja = c.offerId as Loja;
   // Mais movimento à tarde e menos de madrugada; a média do dia não muda.
   const agito = 1 + 0.5 * Math.sin((2 * Math.PI * (new Date(t).getHours() - 9)) / 24);
@@ -46,7 +46,7 @@ export function escolherProduto(loja: Loja, itens: Item[], sorte: () => number) 
 }
 
 /** Interesse inicial; quem recusa ainda pode ser convencido pelo vendedor. */
-export function avaliarInteresse(loja: Loja, margem: number, produto: Produto, vendedor: any, { prazo, atracao }: { prazo: boolean; atracao: number }, sorte: () => number) {
+export function avaliarInteresse(loja: Loja, margem: number, produto: Produto, vendedor: Funcionario | undefined, { prazo, atracao }: { prazo: boolean; atracao: number }, sorte: () => number) {
   let convencido = false;
   if (sorte() >= chanceDeCompra(loja, margem, produto.estrelas) * (prazo ? atracao : 1)) {
     convencido = !!vendedor && sorte() < nivelDe(vendedor).convence;

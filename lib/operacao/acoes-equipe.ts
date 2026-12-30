@@ -14,7 +14,7 @@ export async function contratar(userId: string, companyId: string, funcao: Funca
   const batch = await operar(userId, companyId, (c, rodada, equipe) => {
     if (equipe.some((e) => e.funcao === funcao)) throw new Error('Essa função já está ocupada.');
     if (equipe.length >= maxEquipe(c)) throw new Error('Sem vaga. Amplie Funcionários em Estrutura.');
-    c.pagas = c.pagas.filter((id: string) => !id.startsWith(`sal_${funcao}_`));
+    c.pagas = c.pagas!.filter((id: string) => !id.startsWith(`sal_${funcao}_`));
     gerarContas(c, [...equipe, novo], rodada);
     if (c.retorno) delete c.retorno[funcao];
     return salarioDe(c, novo);

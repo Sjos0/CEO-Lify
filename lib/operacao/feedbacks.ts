@@ -1,7 +1,7 @@
 // Avaliações dos visitantes e o que a equipe aprende com elas.
 import { CATALOGO, type Loja, type Produto } from '@/lib/produtos';
 import { aprender, registrar, resumir, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
-import type { Evento, AreaId, Item, Avaliacao } from '@/lib/dominio/tipos';
+import type { Evento, AreaId, Item, Avaliacao, Empresa, EquipeAtiva } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
 import { reais, naLoja } from '@/lib/dominio/regras';
 import { reorganizar } from '@/lib/operacao/funcionarios';
@@ -61,13 +61,13 @@ export function coletor(loja: Loja, itens: Item[], t: number) {
 }
 
 /** A cada 100 avaliações: resumo, aprendizado da equipe e reorganização. */
-export function processarSinais(c: any, loja: Loja, itens: Item[], ativa: Map<string, any>, sinais: Sinal[], t: number, sorte: () => number, eventos: Evento[]) {
+export function processarSinais(c: Empresa, loja: Loja, itens: Item[], ativa: EquipeAtiva, sinais: Sinal[], t: number, sorte: () => number, eventos: Evento[]) {
   for (const sinal of sinais) {
     const lote: Lote | undefined = registrar(c, sinal);
     if (!lote) continue;
     const resumo = resumir(lote, (id) => CATALOGO[loja].find((p) => p.id === id)?.nome ?? id, (id) => AREAS.find((a) => a.id === id)!.nome);
     const alunos = aprender(c, lote, ativa, sorte);
-    const movidos = ativa.has('repositor') ? reorganizar(c, itens, ativa.get('repositor').nivel ?? 0) : [];
+    const movidos = ativa.has('repositor') ? reorganizar(c, itens, ativa.get('repositor')!.nivel ?? 0) : [];
     eventos.push({ t, msg: '📊 Resumo de 100 avaliações dos clientes', detalhes: [...resumo, alunos.length ? `Entregue a: ${alunos.join(' e ')}.` : 'Sem Comprador nem Repositor para aprender.', ...movidos] });
   }
 }

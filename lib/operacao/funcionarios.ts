@@ -3,7 +3,7 @@ import { CATALOGO, type Loja } from '@/lib/produtos';
 import { avaliarRetorno, type Aprendizado } from '@/lib/aprendizado';
 import type { Funcoes, Evento, Item, Funcao } from '@/lib/dominio/tipos';
 import { FUNCOES, INTERVALO_FUNCIONARIO, AREAS } from '@/lib/dominio/constantes';
-import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, expostos, nivelDe, salarioDe, capEstoque, capArea, doCatalogo, nota } from '@/lib/dominio/regras';
+import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, nivelDe, salarioDe, capEstoque, capArea, doCatalogo, nota } from '@/lib/dominio/regras';
 import { anotar, sincronizarSalarios } from '@/lib/operacao/contas';
 
 /** A margem fixada no Repositor prevalece sobre a do mostruário. */

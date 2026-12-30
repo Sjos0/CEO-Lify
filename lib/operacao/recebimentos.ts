@@ -1,6 +1,6 @@
 // Vendas a prazo do passado: vencimento, calote e atraso.
 import type { Boleto, Evento } from '@/lib/dominio/tipos';
-import { centavos, reais, atrasadas } from '@/lib/dominio/regras';
+import { centavos, reais } from '@/lib/dominio/regras';
 
 /** Cobra o que venceu: calote, atraso e pagamento. Devolve o total recebido. */
 export function receberVencidos(c: any, rodada: number, t: number, sorte: () => number, eventos: Evento[]) {

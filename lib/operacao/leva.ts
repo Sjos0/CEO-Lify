@@ -1,6 +1,6 @@
 // Uma leva de visitantes: só coordena os outros módulos.
 import { MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
-import { gerou, type Motivo } from '@/lib/aprendizado';
+import { gerou } from '@/lib/aprendizado';
 import type { Evento, Hora, Item } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
 import { centavos, reais, precoVenda, atrasadas } from '@/lib/dominio/regras';

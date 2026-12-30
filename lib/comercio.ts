@@ -1,5 +1,5 @@
 // Regras da loja: compra -> estoque -> áreas de venda -> venda automática, com equipe, contas e publicidade.
-import { db, collection, doc, getDoc, getDocs, query, where, writeBatch, increment, setDoc } from '@/lib/localdb';
+import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { aprender, avaliarRetorno, gerou, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
@@ -9,10 +9,6 @@ import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BAS
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 import { maxEquipe, ajustes, ordenados, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, doCatalogo, nota, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
-
-const ler = async (col: string, id: string): Promise<any> => (await getDoc(doc(db, col, id))).data();
-const lista = async (col: string, campo: string, valor: string) =>
-  (await getDocs(query(collection(db, col), where(campo, '==', valor)))).docs;
 
 function anotar(c: any, rodada: number, campo: 'receita' | 'despesa', valor: number) {
   const fluxo: Fluxo = (c.fluxo ??= {});
@@ -56,19 +52,19 @@ export function gerarContas(c: any, equipe: any[], rodada: number) {
 
 /** Gasta 1 turno e aplica a mudança na loja, tudo de uma vez. A função devolve o custo, pago do caixa. */
 async function operar(userId: string, companyId: string, mudar: (c: any, rodada: number, equipe: any[]) => number) {
-  const u = await ler('users', userId);
+  const u = await lerUsuario(userId);
   if ((u?.turns ?? 0) < 1) throw new Error('Sem turnos. Um novo turno chega a cada 5 minutos.');
-  const c = { ...(await ler('companies', companyId)) };
-  const equipe = (await lista('employees', 'companyId', companyId)).map((d) => d.data());
+  const c = { ...(await lerLoja(companyId)) };
+  const equipe = (await listarFuncionarios(companyId)).map((d) => d.dados);
   const rodada = getCurrentRound();
   gerarContas(c, equipe, rodada);
   const custo = mudar(c, rodada, equipe);
   if (custo > (c.companyCash ?? 0)) throw new Error('Caixa da empresa insuficiente.');
   c.companyCash = centavos((c.companyCash ?? 0) - custo);
   if (custo) anotar(c, rodada, 'despesa', custo);
-  const batch = writeBatch(db);
-  batch.update(doc(db, 'users', userId), { turns: increment(-1), ...(u.turns >= 50 ? { lastTurnUpdate: Date.now() } : {}) });
-  batch.set(doc(db, 'companies', companyId), c);
+  const batch = novaTransacao();
+  batch.gastarTurno(userId, u.turns >= 50);
+  batch.salvarLoja(companyId, c);
   return batch;
 }
 
@@ -81,11 +77,11 @@ export async function comprar(userId: string, companyId: string, produto: Produt
   });
   const atual = itens.find((i) => i.productId === produto.id);
   const { id: _id, ...anterior } = atual ?? ({} as Item);
-  batch.set(doc(db, 'inventory', `${companyId}_${produto.id}`), {
+  batch.salvarItem(`${companyId}_${produto.id}`, {
     ...anterior, companyId, ownerId: userId, productId: produto.id, cost: produto.custo,
     stock: (atual?.stock ?? 0) + qtd, areas: atual?.areas ?? {},
   });
-  await batch.commit();
+  await batch.confirmar();
 }
 
 export async function expor(userId: string, item: Item, area: AreaId, qtd: number, margem: number, itens: Item[]) {
@@ -101,15 +97,15 @@ export async function expor(userId: string, item: Item, area: AreaId, qtd: numbe
   const areas = { ...item.areas };
   if (qtd) areas[area] = { qtd, alvo: qtd, margem };
   else delete areas[area];
-  batch.update(doc(db, 'inventory', item.id), { margem, areas: comMargem(areas, margem), stock: item.stock + antes - qtd });
-  await batch.commit();
+  batch.atualizarItem(item.id, { margem, areas: comMargem(areas, margem), stock: item.stock + antes - qtd });
+  await batch.confirmar();
 }
 
 /** Ajusta a margem de um produto sem mexer no mostruário. */
 export async function ajustarMargem(userId: string, item: Item, margem: number) {
   const batch = await operar(userId, item.companyId, () => 0);
-  batch.update(doc(db, 'inventory', item.id), { margem, areas: comMargem(item.areas, margem) });
-  await batch.commit();
+  batch.atualizarItem(item.id, { margem, areas: comMargem(item.areas, margem) });
+  await batch.confirmar();
 }
 
 /** O primeiro salário é pago na contratação; os próximos viram contas a pagar. */
@@ -124,37 +120,37 @@ export async function contratar(userId: string, companyId: string, funcao: Funca
     if (c.retorno) delete c.retorno[funcao];
     return salarioDe(c, novo);
   });
-  batch.set(doc(db, 'employees', `${companyId}_${funcao}`), novo);
-  await batch.commit();
+  batch.salvarFuncionario(`${companyId}_${funcao}`, novo);
+  await batch.confirmar();
 }
 
 /** Demitir não gasta turno; salários ainda não vencidos são cancelados. */
 export async function demitir(id: string) {
-  const e = await ler('employees', id);
-  const c = { ...(await ler('companies', e.companyId)) };
+  const e = await lerFuncionario(id);
+  const c = { ...(await lerLoja(e.companyId)) };
   const rodada = getCurrentRound();
   if (e.funcao === 'comprador') c.funcoes = { ...c.funcoes, comprador: ajustes(c, [e]).comprador };
   c.contas = (c.contas ?? []).filter((x: Conta) => !(x.id.startsWith(`sal_${e.funcao}_`) && x.vence > rodada));
   if (c.retorno) delete c.retorno[e.funcao];
-  const batch = writeBatch(db);
-  batch.set(doc(db, 'companies', e.companyId), c);
-  batch.delete(doc(db, 'employees', id));
-  await batch.commit();
+  const batch = novaTransacao();
+  batch.salvarLoja(e.companyId, c);
+  batch.apagarFuncionario(id);
+  await batch.confirmar();
 }
 
 /** Muda um ajuste de função. Não gasta turno. */
 export async function ajustar<K extends keyof Funcoes>(companyId: string, funcao: K, valor: Funcoes[K]) {
-  const c = await ler('companies', companyId);
-  await setDoc(doc(db, 'companies', companyId), { ...c, funcoes: { ...c.funcoes, [funcao]: valor } });
+  const c = await lerLoja(companyId);
+  await salvarLoja(companyId, { ...c, funcoes: { ...c.funcoes, [funcao]: valor } });
 }
 
 export async function configurarPrazo(companyId: string, aPrazo: boolean) {
-  const c = await ler('companies', companyId);
-  await setDoc(doc(db, 'companies', companyId), { ...c, aPrazo });
+  const c = await lerLoja(companyId);
+  await salvarLoja(companyId, { ...c, aPrazo });
 }
 export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
-  const c = await ler('companies', companyId);
-  await setDoc(doc(db, 'companies', companyId), { ...c, prazo: { ...regrasPrazo(c), ...regras } });
+  const c = await lerLoja(companyId);
+  await salvarLoja(companyId, { ...c, prazo: { ...regrasPrazo(c), ...regras } });
 }
 
 const exigir = (equipe: any[], funcao: Funcao) => {
@@ -171,7 +167,7 @@ export async function pagarTudo(userId: string, companyId: string) {
     c.pagas = [...c.pagas, ...alvo.map((x) => x.id)];
     return centavos(alvo.reduce((a, x) => a + x.valor, 0));
   });
-  await batch.commit();
+  await batch.confirmar();
 }
 
 /** Assistente de Marketing: contrata o que falta e renova o que acaba nesta rodada, por 1 turno. */
@@ -195,7 +191,7 @@ export async function cuidarPublicidade(userId: string, companyId: string) {
     if (!custo) throw new Error('Nada a contratar. Escolha as campanhas em Funções.');
     return custo;
   });
-  await batch.commit();
+  await batch.confirmar();
 }
 
 export async function contratarServico(userId: string, companyId: string, id: string, prazo: number) {
@@ -206,7 +202,7 @@ export async function contratarServico(userId: string, companyId: string, id: st
     for (let n = 1; n <= prazo; n++) c.contas.push({ id: `${id}${n}_${rodada + n}`, desc: `${s.nome} (parcela ${n} de ${prazo})`, valor: s.parcela, vence: rodada + n });
     return s.sinal;
   });
-  await batch.commit();
+  await batch.confirmar();
 }
 
 export async function cancelarServico(userId: string, companyId: string, id: string) {
@@ -216,7 +212,7 @@ export async function cancelarServico(userId: string, companyId: string, id: str
     c.contas = c.contas.filter((x: Conta) => !(x.id.startsWith(id) && x.vence > rodada));
     return s.multa;
   });
-  await batch.commit();
+  await batch.confirmar();
 }
 
 export async function ampliar(userId: string, companyId: string, campo: 'nivelEstoque' | 'nivelMostruario' | 'nivelEquipe') {
@@ -226,12 +222,12 @@ export async function ampliar(userId: string, companyId: string, campo: 'nivelEs
     c[campo] = nivel + 1;
     return custoAmpliar(c, nivel);
   });
-  await batch.commit();
+  await batch.confirmar();
 }
 
 /** Pagar uma conta por vez não gasta turno. */
 export async function pagarConta(companyId: string, id: string) {
-  const c = { ...(await ler('companies', companyId)) };
+  const c = { ...(await lerLoja(companyId)) };
   const x: Conta | undefined = (c.contas ?? []).find((y: Conta) => y.id === id);
   if (!x) return;
   if (x.valor > (c.companyCash ?? 0)) throw new Error('Caixa da empresa insuficiente.');
@@ -239,19 +235,19 @@ export async function pagarConta(companyId: string, id: string) {
   c.contas = c.contas.filter((y: Conta) => y.id !== id);
   c.pagas = [...(c.pagas ?? []), id];
   anotar(c, getCurrentRound(), 'despesa', x.valor);
-  await setDoc(doc(db, 'companies', companyId), c);
+  await salvarLoja(companyId, c);
 }
 
 export async function transferir(userId: string, companyId: string, valor: number) {
-  const u = await ler('users', userId);
-  const c = await ler('companies', companyId);
+  const u = await lerUsuario(userId);
+  const c = await lerLoja(companyId);
   if (!valor || (valor > 0 ? valor > u.personalCash : -valor > c.companyCash)) throw new Error('Saldo insuficiente.');
   const batch = await operar(userId, companyId, (loja) => {
     loja.companyCash = centavos((loja.companyCash ?? 0) + valor);
     return 0;
   });
-  batch.update(doc(db, 'users', userId), { personalCash: increment(-valor) });
-  await batch.commit();
+  batch.somarCaixaPessoal(userId, -valor);
+  await batch.confirmar();
 }
 
 /** A margem fixada no Repositor prevalece sobre a do mostruário. */
@@ -678,17 +674,17 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
 
 /** Processa tudo que aconteceu desde a última vez. */
 export async function processarVendas(userId: string) {
-  for (const d of await lista('companies', 'ownerId', userId)) {
-    const c = { ...d.data() };
+  for (const d of await listarLojas(userId)) {
+    const c = { ...d.dados };
     const agora = Date.now();
     const visitas = Math.floor((agora - (c.lastSaleAt ?? agora)) / INTERVALO_VISITA);
-    const itens = (await lista('inventory', 'companyId', d.id)).map((x) => normalizar(x.data(), x.id));
-    const equipe = (await lista('employees', 'companyId', d.id)).map((x) => x.data());
+    const itens = (await listarItens(d.id)).map((x) => normalizar(x.dados, x.id));
+    const equipe = (await listarFuncionarios(d.id)).map((x) => x.dados);
     c.companyCash ??= 0;
     const rodada = getCurrentRound();
     // Sem leva nova, só grava se havia salário desatualizado (saves antigos).
     if (c.lastSaleAt && visitas < 1 && c.contas) {
-      if (sincronizarSalarios(c, equipe, rodada)) await setDoc(d.ref, c);
+      if (sincronizarSalarios(c, equipe, rodada)) await salvarLoja(d.id, c);
       continue;
     }
     const caloteAntes = c.calotes ?? 0;
@@ -720,24 +716,24 @@ export async function processarVendas(userId: string) {
     c.lastSaleAt = inicio + visitas * INTERVALO_VISITA;
     delete c.paidAt;
 
-    const batch = writeBatch(db);
-    for (const { id, ...dados } of itens) batch.set(doc(db, 'inventory', id), dados);
-    batch.set(d.ref, c);
-    await batch.commit();
+    const batch = novaTransacao();
+    for (const { id, ...dados } of itens) batch.salvarItem(id, dados);
+    batch.salvarLoja(d.id, c);
+    await batch.confirmar();
   }
 }
 
 export async function renomear(userId: string, companyId: string, nome: string) {
-  const u = await ler('users', userId);
-  const c = await ler('companies', companyId);
+  const u = await lerUsuario(userId);
+  const c = await lerLoja(companyId);
   const novo = nome.trim().slice(0, 30);
   if (!novo || novo === c.name) throw new Error('Digite um nome diferente.');
   const custo = custoRenomear(c);
   if (custo > (u.personalCash ?? 0)) throw new Error('Saldo pessoal insuficiente.');
-  const batch = writeBatch(db);
-  batch.set(doc(db, 'companies', companyId), { ...c, name: novo, renomeacoes: (c.renomeacoes ?? 0) + 1 });
-  batch.update(doc(db, 'users', userId), { personalCash: increment(-custo) });
-  await batch.commit();
+  const batch = novaTransacao();
+  batch.salvarLoja(companyId, { ...c, name: novo, renomeacoes: (c.renomeacoes ?? 0) + 1 });
+  batch.somarCaixaPessoal(userId, -custo);
+  await batch.confirmar();
 }
 
 /** Declaração de encerramento: o que volta para a conta pessoal e o que é cobrado. */
@@ -757,31 +753,31 @@ export function declaracao(loja: any, itens: Item[], equipe: any[], rodada: numb
 
 /** Fecha a loja: quita as dívidas e credita (ou debita) o saldo na conta pessoal. */
 export async function fecharLoja(userId: string, companyId: string) {
-  const c = await ler('companies', companyId);
+  const c = await lerLoja(companyId);
   if (!c) return;
-  const inventario = await lista('inventory', 'companyId', companyId);
-  const equipe = await lista('employees', 'companyId', companyId);
-  const d = declaracao(c, inventario.map((x) => normalizar(x.data(), x.id)), equipe.map((x) => x.data()), getCurrentRound());
-  const batch = writeBatch(db);
-  batch.delete(doc(db, 'companies', companyId));
-  for (const x of inventario) batch.delete(doc(db, 'inventory', x.id));
-  for (const x of equipe) batch.delete(doc(db, 'employees', x.id));
-  batch.update(doc(db, 'users', userId), { personalCash: increment(d.total) });
-  await batch.commit();
+  const inventario = await listarItens(companyId);
+  const equipe = await listarFuncionarios(companyId);
+  const d = declaracao(c, inventario.map((x) => normalizar(x.dados, x.id)), equipe.map((x) => x.dados), getCurrentRound());
+  const batch = novaTransacao();
+  batch.apagarLoja(companyId);
+  for (const x of inventario) batch.apagarItem(x.id);
+  for (const x of equipe) batch.apagarFuncionario(x.id);
+  batch.somarCaixaPessoal(userId, d.total);
+  await batch.confirmar();
 }
 
 /** Com a conta pessoal negativa, sacar o caixa da loja não gasta turno. */
 export async function sacarCaixa(userId: string, companyId: string) {
-  const c = await ler('companies', companyId);
+  const c = await lerLoja(companyId);
   if (!(c.companyCash > 0)) return;
-  const batch = writeBatch(db);
-  batch.update(doc(db, 'users', userId), { personalCash: increment(c.companyCash) });
-  batch.set(doc(db, 'companies', companyId), { ...c, companyCash: 0 });
-  await batch.commit();
+  const batch = novaTransacao();
+  batch.somarCaixaPessoal(userId, c.companyCash);
+  batch.salvarLoja(companyId, { ...c, companyCash: 0 });
+  await batch.confirmar();
 }
 
 export async function fecharResumo(companyId: string) {
-  const c = await ler('companies', companyId);
+  const c = await lerLoja(companyId);
   delete c.resumo;
-  await setDoc(doc(db, 'companies', companyId), c);
+  await salvarLoja(companyId, c);
 }

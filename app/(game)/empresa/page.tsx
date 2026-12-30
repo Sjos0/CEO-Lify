@@ -10,10 +10,8 @@ import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, cap
 import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoes-loja';
 import { cuidarPublicidade, cancelarServico, contratarServico } from '@/lib/operacao/acoes-servicos';
 import { ajustarMargem, comprar, expor } from '@/lib/operacao/acoes-estoque';
-import { definirFornecedor } from '@/lib/operacao/acoes-estoque';
-import { custoCompra, qualidadeCompra, qualidadeDe } from '@/lib/dominio/regras';
-import { FORNECEDORES } from '@/lib/dominio/constantes';
-import type { Fornecedor } from '@/lib/dominio/tipos';
+import { melhorarQualidade } from '@/lib/operacao/acoes-estoque';
+import { custoCompra, nivelQualidade, qualidadeNivel, maxNiveis, custoMelhoria, qualidadeDe } from '@/lib/dominio/regras';
 import { pagarConta, pagarTudo, transferir } from '@/lib/operacao/acoes-contas';
 import { contratar, demitir } from '@/lib/operacao/acoes-equipe';
 import type { AreaId, Conta, Funcao, Hora, Item } from '@/lib/dominio/tipos';
@@ -56,7 +54,6 @@ export default function EmpresaPage() {
   const [atual, setAtual] = useState('');
   const [pilha, setPilha] = useState<Rota[]>([{ t: 'lista' }]);
   const [qtd, setQtd] = useState(10);
-  const [escolhido, setEscolhido] = useState<Fornecedor | ''>('');
   const [margem, setMargem] = useState(0);
   const [valor, setValor] = useState('');
   const [pedido, setPedido] = useState<Pedido | null>(null);
@@ -255,11 +252,14 @@ export default function EmpresaPage() {
     );
   } else if (rota.t === 'comprar') {
     titulo = 'Comprar';
-    corpo = categorias((p) => linhaProduto(p, <>{brl(p.custo)}<br />tem {item(p.id)?.stock ?? 0}</>, () => { setQtd(10); setEscolhido(''); ir({ t: 'produto', id: p.id }); }));
+    corpo = categorias((p) => linhaProduto(p, <>{brl(p.custo)}<br />tem {item(p.id)?.stock ?? 0}</>, () => { setQtd(10); ir({ t: 'produto', id: p.id }); }));
   } else if (rota.t === 'produto') {
     const p = produto(rota.id);
-    const fornecedor = escolhido || empresa.fornecedorPadrao || 'padrao';
-    const unitario = custoCompra(p, fornecedor);
+    const nivel = nivelQualidade(empresa, p, item(p.id));
+    const unitario = custoCompra(p, nivel);
+    const proximo = nivel < maxNiveis(p) ? nivel + 1 : 0;
+    const investimento = proximo ? custoMelhoria(p, proximo) : 0;
+    const falta = investimento - (empresa.companyCash ?? 0);
     const livre = livreNoEstoque(empresa, itens);
     const n = limitarQtd(qtd, livre);
     titulo = p.nome;
@@ -268,20 +268,24 @@ export default function EmpresaPage() {
         <Cartao>
           <div className="flex justify-center"><Icone loja={loja} id={p.id} t={128} /></div>
           <Linha rotulo="Custo (un.)" valor={brl(unitario)} />
-          <Linha rotulo="Qualidade da compra" valor={`★ ${estrelas(qualidadeCompra(p, fornecedor))}`} />
+          <Linha rotulo="Qualidade da compra" valor={`★ ${estrelas(qualidadeNivel(p, nivel))}`} />
           <Linha rotulo="No estoque" valor={item(p.id)?.stock ?? 0} />
           <Linha rotulo="Total" valor={brl(unitario * n)} />
         </Cartao>
-        <label className="block font-bold">Fornecedor
-          <select className="mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 font-normal" value={fornecedor} onChange={(e) => setEscolhido(e.target.value as Fornecedor)}>
-            {Object.entries(FORNECEDORES).map(([id, f]) => <option key={id} value={id}>{f.nome}</option>)}
-          </select>
-        </label>
-        {fornecedor !== (empresa.fornecedorPadrao ?? 'padrao') && <Botao leve onClick={() => definirFornecedor(empresa.id, fornecedor)}>Usar sempre este fornecedor</Botao>}
         {!livre && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">Estoque cheio: {noEstoque(itens)}/{capEstoque(empresa)}. Venda, exponha no mostruário ou amplie o estoque em Estrutura.</p>}
         <Quantidade valor={n} max={livre} mudar={setQtd} />
-        <Botao desativado={!n} onClick={() => setPedido({ operacao: `Comprar ${n}x ${p.nome}`, valor: unitario * n, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, n, itens, fornecedor) })}>Comprar</Botao>
+        <Botao desativado={!n} onClick={() => setPedido({ operacao: `Comprar ${n}x ${p.nome}`, valor: unitario * n, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, n, itens) })}>Comprar</Botao>
         {!!item(p.id)?.stock && <Botao leve onClick={() => abrirAjuste(p.id)}>Ajustar margem</Botao>}
+        {proximo ? (
+          <Cartao>
+            <p className="font-bold">Melhorar qualidade ★ {estrelas(qualidadeNivel(p, nivel))} → ★ {estrelas(qualidadeNivel(p, proximo))}</p>
+            <Linha rotulo="Investimento (permanente)" valor={brl(investimento)} />
+            <Linha rotulo="Novo custo (un.)" valor={brl(custoCompra(p, proximo))} />
+            <p className="text-sm">As próximas compras vêm melhores: o cliente gosta mais e aceita pagar mais. O estoque atual não muda.</p>
+            {falta > 0 && <p role="alert" className="text-red-800">Faltam {brl(falta)} no caixa da empresa.</p>}
+            <Botao desativado={falta > 0} onClick={() => setPedido({ operacao: `Melhorar qualidade: ${p.nome}`, valor: investimento, volta: 0, fazer: () => melhorarQualidade(user.uid, empresa.id, p, itens) })}>Melhorar qualidade</Botao>
+          </Cartao>
+        ) : <p className="text-center font-bold">Qualidade no máximo.</p>}
       </>
     );
   } else if (rota.t === 'areas') {

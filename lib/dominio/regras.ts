@@ -2,8 +2,8 @@
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { comercioOffers, propertiesList } from '@/lib/gameData';
 import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, promovido } from '@/lib/aprendizado';
-import type { Fornecedor, Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo } from '@/lib/dominio/tipos';
-import { CAPACIDADE, NIVEIS, AREAS, FORNECEDORES, VALOR_ESTRELA } from '@/lib/dominio/constantes';
+import type { Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo } from '@/lib/dominio/tipos';
+import { CAPACIDADE, NIVEIS, AREAS, CUSTO_POR_ESTRELA, MELHORIA, VALOR_ESTRELA } from '@/lib/dominio/constantes';
 
 export const maxEquipe = (c: Empresa) => 3 * (c.nivelEquipe ?? 1);
 /** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
@@ -92,14 +92,28 @@ export function nota(estrategia: string, p: Produto, vendidos = 0) {
 export const custoRenomear = (c: Empresa) => 500 + 250 * (c.renomeacoes ?? 0);
 
 export const qualidadeDe = (i: Item | undefined, p: Produto) => i?.qualidade ?? p.estrelas;
-export const custoCompra = (p: Produto, f: Fornecedor) => centavos(p.custo * FORNECEDORES[f].custo);
-export const qualidadeCompra = (p: Produto, f: Fornecedor) => Math.min(5, Math.max(1, p.estrelas + FORNECEDORES[f].estrelas));
+/** Quantos níveis um produto tem até chegar a 5 estrelas. */
+export const maxNiveis = (p: Produto) => Math.max(0, Math.ceil(5 - p.estrelas - 1e-9));
+/**
+ * Nível desbloqueado na loja. Save de antes da v1.9.2 não tem o registro: quem tem
+ * qualidade acima do catálogo (comprou Premium) ganha o nível inteiro que a cobre.
+ */
+export function nivelQualidade(c: Empresa, p: Produto, i?: Item) {
+  const salvo = c.melhorias?.[p.id];
+  const nivel = salvo ?? Math.ceil((i?.qualidade ?? p.estrelas) - p.estrelas - 1e-9);
+  return Number.isFinite(nivel) ? Math.max(0, Math.min(maxNiveis(p), nivel)) : 0;
+}
+export const qualidadeNivel = (p: Produto, nivel: number) => Math.min(5, p.estrelas + nivel);
+export const custoCompra = (p: Produto, nivel: number) => centavos(p.custo * (1 + CUSTO_POR_ESTRELA * (qualidadeNivel(p, nivel) - p.estrelas)));
+/** Preço para desbloquear `nivel`, proporcional às estrelas que ele de fato soma. */
+export const custoMelhoria = (p: Produto, nivel: number) =>
+  Math.round(p.custo * MELHORIA.base * MELHORIA.fator ** (nivel - 1) * (qualidadeNivel(p, nivel) - qualidadeNivel(p, nivel - 1)));
 /** Custo e qualidade médios depois de somar `qtd` unidades ao que a loja já tem. */
-export function misturarCompra(i: Item | undefined, p: Produto, qtd: number, f: Fornecedor): { cost: number; qualidade?: number } {
+export function misturarCompra(i: Item | undefined, p: Produto, qtd: number, nivel: number): { cost: number; qualidade?: number } {
   const tinha = i ? i.stock + naLoja(i) : 0;
   const media = (antes: number, novo: number) => (!tinha || antes === novo ? novo : Math.round(((antes * tinha + novo * qtd) / (tinha + qtd)) * 10000) / 10000);
-  const cost = media(i?.cost ?? p.custo, custoCompra(p, f));
-  const qualidade = media(qualidadeDe(i, p), qualidadeCompra(p, f));
+  const cost = media(i?.cost ?? p.custo, custoCompra(p, nivel));
+  const qualidade = media(qualidadeDe(i, p), qualidadeNivel(p, nivel));
   return i?.qualidade !== undefined || qualidade !== p.estrelas ? { cost, qualidade } : { cost };
 }
 /** Como o cliente enxerga o preço: comparado ao que aquela qualidade costuma valer. */

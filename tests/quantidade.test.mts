@@ -19,8 +19,8 @@ test('espaço parcial trava no máximo, sem zerar', () => {
   assert.equal(R.limitarQtd(3 + 1, livre), 3);
 });
 
-test('a quantidade não depende do fornecedor', () => {
-  // O limite vem só do espaço: com folga, 10 + 1 é 11 com qualquer fornecedor.
+test('com folga, a quantidade sobe normalmente', () => {
+  // O limite vem só do espaço: com folga, 10 + 1 é 11.
   assert.equal(R.limitarQtd(10 + 1, R.livreNoEstoque(loja, [])), 11);
 });
 

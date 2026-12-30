@@ -57,11 +57,9 @@ export const AREAS = [
 /** Vendas a prazo liberadas além do teto, para a primeira venda da rodada não travar. */
 export const FOLGA_TETO = 50;
 
-/** `custo` multiplica o preço de catálogo; `estrelas` soma à qualidade (entre 1 e 5). */
-export const FORNECEDORES = {
-  economico: { nome: 'Econômico', custo: 0.75, estrelas: -1 },
-  padrao: { nome: 'Padrão', custo: 1, estrelas: 0 },
-  premium: { nome: 'Premium', custo: 1.4, estrelas: 1 },
-} as const;
+/** Cada estrela desbloqueada acima do catálogo encarece a reposição nesta proporção. */
+export const CUSTO_POR_ESTRELA = 0.4;
+/** Investimento do 1º nível: custo do produto × BASE; cada nível seguinte multiplica por FATOR. */
+export const MELHORIA = { base: 200, fator: 3 };
 /** Quanto o cliente aceita pagar a mais, ou quer de desconto, por estrela em relação ao catálogo. */
 export const VALOR_ESTRELA = { acima: 0.28, abaixo: 0.2 };

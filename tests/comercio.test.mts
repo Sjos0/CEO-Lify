@@ -229,3 +229,37 @@ test('a margem vale para o produto em todos os cômodos', async () => {
   const d = (await getDoc(doc(db, 'inventory', 'i'))).data();
   assert.deepEqual([d.areas.centro.margem, d.areas.fundos.margem], [35, 35]);
 });
+
+test('produto sem unidades some da listagem sem sair do estoque, e volta quando reposto', () => {
+  const item: any = { productId: 'prego', stock: 5, areas: { centro: { qtd: 0, alvo: 0, margem: 20 } } };
+  assert.equal(R.expostos([item], 'centro').length, 0);
+  assert.equal(item.stock, 5);
+  item.areas.centro.qtd = 2;
+  assert.equal(R.expostos([item], 'centro').length, 1);
+});
+
+test('margem ajustada fora do mostruário persiste e vale ao expor', async () => {
+  const item: any = { id: 'm', companyId: 'c', ownerId: 'u', productId: 'prego', cost: 5, stock: 5, areas: {} };
+  await setDoc(doc(db, 'inventory', 'm'), item);
+  await R.ajustarMargem('u', item, 42);
+  const salvo = R.normalizar((await getDoc(doc(db, 'inventory', 'm'))).data(), 'm');
+  assert.equal(salvo.margem, 42);
+  assert.deepEqual(salvo.areas, {});
+});
+
+test('todo visitante deixa avaliação coerente com a visita', () => {
+  let s = 7; const sorte = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const c: any = { offerId: 'ferragens', companyCash: 0 };
+  const itens = [{ id: 'p', productId: 'parafuso', cost: 8, stock: 0, areas: { centro: { qtd: 500, alvo: 500, margem: 70 } } }];
+  let visitas = 0;
+  for (let i = 0; i < 100; i++) visitas += R.simularLeva(c, itens, [], i * 20000, 1, sorte).visitantes;
+  assert.equal(c.avaliacoes.length, Math.min(visitas, 100));
+  assert.ok(c.avaliacoes[0].t >= c.avaliacoes.at(-1).t);
+  assert.ok(c.avaliacoes.some((a: any) => !a.comprou && a.motivo.includes('caro')));
+  itens[0].areas.centro.margem = 20;
+  for (let i = 100; i < 200; i++) R.simularLeva(c, itens, [], i * 20000, 1, sorte);
+  assert.ok(c.avaliacoes.some((a: any) => a.comprou && a.produto === 'parafuso' && a.gostou.includes('Gostou')));
+  const vazia: any = { offerId: 'ferragens', companyCash: 0 };
+  for (let i = 0; i < 20; i++) R.simularLeva(vazia, [], [], i * 20000, 1, sorte);
+  assert.ok(vazia.avaliacoes.length && vazia.avaliacoes.every((a: any) => !a.comprou && a.motivo.includes('Não havia') && a.faltou.includes('Sentiu falta')));
+});

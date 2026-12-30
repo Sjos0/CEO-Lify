@@ -6,11 +6,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import {
-  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, margemDe, maxEquipe, ordenados, pagarConta, pagarTudo, ativos, atrasadas,
+  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, margemDe, maxEquipe, ajustarMargem, expostos, pagarConta, pagarTudo, ativos, atrasadas,
   cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
   nivelDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
   type AreaId, type Conta, type Funcao, type Hora, type Item,
 } from '@/lib/comercio';
+import Avaliacoes from '@/components/loja/Avaliacoes';
 import Pagamento from '@/components/loja/Pagamento';
 import Equipe from '@/components/loja/Equipe';
 import { ComprarMercadorias, ReporMercadorias } from '@/components/loja/Estrategias';
@@ -24,10 +25,10 @@ import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
 type Rota =
-  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' | 'fcomprar' | 'frepor' | 'config' | 'falencia' }
+  | { t: 'lista' | 'loja' | 'estoque' | 'comprar' | 'areas' | 'equipe' | 'contratar' | 'caixa' | 'atividade' | 'servicos' | 'ofertasServ' | 'estrutura' | 'contas' | 'pagamento' | 'avaliacoes' | 'fcomprar' | 'frepor' | 'config' | 'falencia' }
   | { t: 'candidatos'; funcao: Funcao } | { t: 'contrato'; id: string } | { t: 'detalhe'; e: { msg: string; detalhes?: string[] } }
   | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
-  | { t: 'expor'; area: AreaId; id: string };
+  | { t: 'expor'; area?: AreaId; id: string };
 interface Pedido { operacao: string; valor: number; turnos?: number; fazer: () => Promise<void>; volta?: number }
 
 const campo = 'w-full rounded-xl border border-gray-200 bg-white p-3 text-lg';
@@ -150,6 +151,8 @@ export default function EmpresaPage() {
     </div>
   );
 
+  const margemAtual = (i?: Item) => (i && (margemDe(i.areas) ?? i.margem)) ?? MARGEM_SUGERIDA[loja][0];
+  const abrirAjuste = (id: string) => { setMargem(margemAtual(item(id))); ir({ t: 'expor', id }); };
   const contas: Conta[] = [...(empresa.contas ?? [])].sort((a, b) => a.vence - b.vence);
   const atraso = atrasadas(empresa, rodada);
   const contratos = ativos(empresa, rodada);
@@ -198,6 +201,10 @@ export default function EmpresaPage() {
     const devendo = contas.filter((x) => x.vence <= rodada + 1).reduce((a, x) => a + x.valor, 0);
     corpo = (
       <>
+        <Cartao onClick={() => ir({ t: 'avaliacoes' })}>
+          <span className="flex justify-between text-xl font-bold">Avaliações dos clientes<span>›</span></span>
+          <span className="text-gray-500">{(empresa.avaliacoes ?? []).length} registradas</span>
+        </Cartao>
         {atraso.length > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Há contas vencidas. A equipe parou até você pagar em Financeiro.</p>}
         {empresa.resumo && Date.now() - empresa.resumo.t < 10 * 60_000 && <p className="entra rounded-xl bg-white p-3 shadow-sm">{empresa.resumo.msg}</p>}
         <Botao onClick={() => { aberto.current = Date.now(); ir({ t: 'atividade' }); }}>Ver atividade em tempo real</Botao>
@@ -230,7 +237,7 @@ export default function EmpresaPage() {
     titulo = 'Estoque';
     const linhas = categorias((p) => {
       const i = item(p.id);
-      return i?.stock ? linhaProduto(p, `${i.stock} un.`, () => ir({ t: 'areas' })) : null;
+      return i?.stock ? linhaProduto(p, <>{i.stock} un.<br />margem {margemAtual(i)}%</>, () => abrirAjuste(p.id)) : null;
     });
     corpo = (
       <>
@@ -255,6 +262,7 @@ export default function EmpresaPage() {
         </Cartao>
         {passos(capEstoque(empresa) - noEstoque(itens))}
         <Botao onClick={() => setPedido({ operacao: `Comprar ${qtd}x ${p.nome}`, valor: p.custo * qtd, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, qtd, itens) })}>Comprar</Botao>
+        {!!item(p.id)?.stock && <Botao leve onClick={() => abrirAjuste(p.id)}>Ajustar margem</Botao>}
       </>
     );
   } else if (rota.t === 'areas') {
@@ -273,18 +281,18 @@ export default function EmpresaPage() {
     titulo = escolher ? 'Escolher produto' : area.nome;
     const abrir = (i: Item) => {
       const v = i.areas[area.id];
-      setQtd(v?.qtd ?? Math.min(10, i.stock));
-      setMargem(v?.margem ?? margemDe(itens.find((x) => x.productId === i.productId)?.areas ?? {}) ?? MARGEM_SUGERIDA[loja][0]);
+      setQtd(v?.qtd || Math.min(10, i.stock));
+      setMargem(margemAtual(i));
       ir({ t: 'expor', area: area.id, id: i.productId });
     };
-    const visiveis = escolher ? itens.filter((i) => i.stock > 0 && !i.areas[area.id]) : ordenados(itens, area.id, ajustes(empresa).repositor[area.id]?.ordem);
+    const visiveis = escolher ? itens.filter((i) => i.stock > 0 && !i.areas[area.id]?.qtd) : expostos(itens, area.id, ajustes(empresa).repositor[area.id]?.ordem);
     corpo = (
       <>
         <Barra usado={naArea(itens, area.id)} total={capArea(empresa, area.id)} />
         {!escolher && <Botao onClick={() => ir({ t: 'escolher', area: area.id })}>+ Adicionar produto</Botao>}
         {visiveis.map((i) => {
           const v = i.areas[area.id];
-          return linhaProduto(produto(i.productId), v ? <>{v.qtd}/{v.alvo} un.<br />{brl(precoVenda(i.cost, v.margem))}</> : `${i.stock} no estoque`, () => abrir(i));
+          return linhaProduto(produto(i.productId), v?.qtd ? <>{v.qtd}/{v.alvo} un.<br />{brl(precoVenda(i.cost, v.margem))}</> : `${i.stock} no estoque`, () => abrir(i));
         })}
         {!visiveis.length && <p>{escolher ? 'Nada no estoque para expor aqui.' : 'Área vazia.'}</p>}
       </>
@@ -293,7 +301,8 @@ export default function EmpresaPage() {
     const p = produto(rota.id);
     const i = item(rota.id)!;
     const area = rota.area;
-    const nova = !i.areas[area];
+    const nova = !!area && !i.areas[area]?.qtd;
+    const naVaga = area ? i.areas[area]?.qtd ?? 0 : 0;
     const [min, max] = MARGEM_SUGERIDA[loja];
     titulo = p.nome;
     corpo = (
@@ -310,9 +319,14 @@ export default function EmpresaPage() {
           <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} className="w-full accent-[#9C27B0]" />
         </label>
         {equipe.some((e) => e.funcao === 'repositor') && ajustes(empresa).repositor.margens?.[p.id] !== undefined && <p className="rounded-xl bg-purple-100 p-3">O Repositor mantém a margem fixa em {ajustes(empresa).repositor.margens![p.id]}%.</p>}
-        <p className="font-bold">Quantidade na área (0 retira)</p>
-        {passos(i.stock + (i.areas[area]?.qtd ?? 0))}
-        <Botao onClick={() => setPedido({ operacao: `Arrumar ${p.nome}`, valor: 0, volta: nova ? 2 : 1, fazer: () => expor(user.uid, i, area, qtd, margem, itens) })}>Confirmar</Botao>
+        {area ? (<>
+          <p className="font-bold">Quantidade na área (0 retira)</p>
+          {passos(i.stock + naVaga)}
+          <Botao onClick={() => setPedido({ operacao: `Arrumar ${p.nome}`, valor: 0, volta: nova ? 2 : 1, fazer: () => expor(user.uid, i, area, qtd, margem, itens) })}>Confirmar</Botao>
+        </>) : (<>
+          <Botao onClick={() => setPedido({ operacao: `Ajustar margem de ${p.nome}`, valor: 0, volta: 1, fazer: () => ajustarMargem(user.uid, i, margem) })}>Salvar margem</Botao>
+          <Botao leve onClick={() => ir({ t: 'areas' })}>Ir ao mostruário</Botao>
+        </>)}
       </>
     );
   } else if (rota.t === 'equipe') {
@@ -495,6 +509,9 @@ export default function EmpresaPage() {
         await fecharLoja(user.uid, id);
       }} />
     );
+  } else if (rota.t === 'avaliacoes') {
+    titulo = 'Avaliações dos clientes';
+    corpo = <Avaliacoes lista={empresa.avaliacoes ?? []} />;
   } else if (rota.t === 'detalhe') {
     const e = rota.e;
     titulo = 'Detalhes';

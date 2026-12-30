@@ -92,6 +92,12 @@ export interface Vaga { qtd: number; alvo: number; margem: number }
 export interface Item {
   id: string; companyId: string; ownerId: string; productId: string; cost: number;
   stock: number; areas: Partial<Record<AreaId, Vaga>>;
+  /** Margem do produto, guardada mesmo fora do mostruário. */
+  margem?: number;
+}
+export interface Avaliacao {
+  t: number; visitante: string; comprou: boolean; produto?: string;
+  gostou: string; naoGostou: string; faltou: string; motivo?: string;
 }
 export type Funcao = 'comprador' | 'repositor' | 'vendedor' | 'financeiro' | 'marketing' | 'caixa';
 export type Estrategia = keyof typeof ESTRATEGIAS_COMPRA;
@@ -106,6 +112,9 @@ export const noEstoque = (itens: Item[]) => itens.reduce((a, i) => a + i.stock, 
 export const margemDe = (areas: Item['areas']): number | undefined => AREAS.map((a) => areas[a.id]?.margem).find((m) => m !== undefined);
 const comMargem = (areas: Item['areas'], margem = 0): Item['areas'] =>
   Object.fromEntries(Object.entries(areas).map(([id, v]) => [id, { ...v!, margem }]));
+
+/** Só o que tem unidades expostas aparece nas listagens do mostruário. */
+export const expostos = (itens: Item[], area: AreaId, ordem?: string[]) => ordenados(itens, area, ordem).filter((i) => i.areas[area]!.qtd > 0);
 
 /** Converte o mostruário único da v1.1 para a área "centro". */
 export function normalizar(d: any, id: string): Item {
@@ -213,7 +222,14 @@ export async function expor(userId: string, item: Item, area: AreaId, qtd: numbe
   const areas = { ...item.areas };
   if (qtd) areas[area] = { qtd, alvo: qtd, margem };
   else delete areas[area];
-  batch.update(doc(db, 'inventory', item.id), { areas: comMargem(areas, margem), stock: item.stock + antes - qtd });
+  batch.update(doc(db, 'inventory', item.id), { margem, areas: comMargem(areas, margem), stock: item.stock + antes - qtd });
+  await batch.commit();
+}
+
+/** Ajusta a margem de um produto sem mexer no mostruário. */
+export async function ajustarMargem(userId: string, item: Item, margem: number) {
+  const batch = await operar(userId, item.companyId, () => 0);
+  batch.update(doc(db, 'inventory', item.id), { margem, areas: comMargem(item.areas, margem) });
   await batch.commit();
 }
 
@@ -566,6 +582,15 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const aReceber = new Map<number, { valor: number; itens: string[]; boletos: Boleto[] }>();
   let fiado = 0, avista = 0, bruto = 0;
   const feedbacks: string[] = [];
+  const avaliacoes: Avaliacao[] = [];
+  // O que o visitante sentiu falta: primeiro o que esgotou, depois o que a loja não expõe.
+  const faltando = (v: number) => {
+    const tem = new Set(itens.filter((i) => naLoja(i) > 0).map((i) => i.productId));
+    const esgotados = itens.filter((i) => Object.keys(i.areas).length && !tem.has(i.productId)).map((i) => i.productId);
+    const fora = esgotados.length ? esgotados : (CATALOGO[loja] ?? []).map((p) => p.id).filter((id) => !tem.has(id));
+    const nome = CATALOGO[loja]?.find((p) => p.id === fora[v % fora.length])?.nome;
+    return nome ? `Sentiu falta de ${nome} no mostruário.` : 'Nada: encontrou o que queria ver.';
+  };
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
   for (let v = 0; v < total; v++) {
     const vagas = itens.flatMap((i) => AREAS.filter((a) => (i.areas[a.id]?.qtd ?? 0) > 0).map((a) => ({ i, a })));
@@ -573,18 +598,37 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     const alvo = vagas.find((x) => (dado -= x.a.peso) < 0);
     const vaga = alvo && alvo.i.areas[alvo.a.id]!;
     const produto = alvo && CATALOGO[loja]?.find((p) => p.id === alvo.i.productId);
-    if (!vaga || !produto) { feedbacks.push('Não encontrou produtos.'); continue; }
+    const visitante = `Visitante ${v + 1}`;
+    const avaliar = (a: Omit<Avaliacao, 't' | 'visitante' | 'faltou'> & { faltou?: string }) =>
+      avaliacoes.push({ t, visitante, faltou: faltando(v), ...a });
+    if (!vaga || !produto) {
+      feedbacks.push('Não encontrou produtos.');
+      avaliar({ comprou: false, gostou: 'Nada em especial.', naoGostou: 'O mostruário estava vazio.', motivo: 'Não havia nenhum produto exposto.' });
+      continue;
+    }
+    const [minima, maxima] = MARGEM_SUGERIDA[loja];
+    const preco = precoVenda(alvo.i.cost, vaga.margem);
+    const caro = vaga.margem > maxima;
+    const onde = AREAS.find((a) => a.id === alvo.a.id)!.nome;
     let convencido = false;
     if (sorte() >= chanceDeCompra(loja, vaga.margem, produto.estrelas) * (prazo ? atracao : 1)) {
       convencido = !!vendedor && sorte() < nivelDe(vendedor).convence;
-      if (!convencido) { feedbacks.push('Não teve interesse pelos produtos.'); continue; }
+      if (!convencido) {
+        feedbacks.push('Não teve interesse pelos produtos.');
+        const motivo = caro ? `${produto.nome} estava caro: ${reais(preco)}, com margem de ${vaga.margem}% (sugerida até ${maxima}%).`
+          : vaga.margem > (minima + maxima) / 2 ? `Achou ${reais(preco)} um pouco caro por ${produto.nome}.`
+          : produto.estrelas < 3.5 ? `Não gostou da qualidade de ${produto.nome} (★ ${produto.estrelas}).`
+          : `Olhou ${produto.nome}, mas não decidiu levar.`;
+        avaliar({ comprou: false, produto: produto.id, gostou: caro ? `Viu ${produto.nome} em ${onde}.` : `O preço de ${produto.nome} e a exposição em ${onde}.`, naoGostou: motivo, motivo });
+        continue;
+      }
     }
     const n = Math.min(vaga.qtd, sorte() < 0.6 ? 2 : 1);
     const cheio = precoVenda(alvo.i.cost, vaga.margem) * n;
     const item = `${n}x ${produto.nome}`;
-    const visitante = `Visitante ${v + 1}`;
     const desistir = (motivo: string) => {
       feedbacks.push(`Cancelou a compra de ${item} (${reais(cheio)}): ${motivo}.`);
+      avaliar({ comprou: false, produto: produto.id, gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}).`, naoGostou: `Não conseguiu pagar como queria: ${motivo}.`, motivo: `Desistiu no caixa: ${motivo}.` });
       eventos.push({ t, produto: alvo.i.productId, msg: `❌ ${visitante} cancelou ${item} (${reais(cheio)})`, detalhes: [`Motivo: ${motivo}.`, 'O produto continua na loja.'] });
     };
 
@@ -618,6 +662,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       taxaVista = forma === 'Débito' ? regras.taxaDebito : forma === 'Crédito à vista' ? regras.taxaCredito : 0;
     }
 
+    const faltouUnidade = n === 1 && vaga.qtd === 1;
     vaga.qtd -= n;
     (alvo.i as any).vendidos = ((alvo.i as any).vendidos ?? 0) + n;
     compradores++; unidades += n; receita += valor; bruto += valor; lucro += valor - alvo.i.cost * n;
@@ -662,6 +707,12 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     if (convencido) detalhes.push(`${quem(vendedor)} convenceu o cliente.`);
     detalhes.splice(3, 0, `Pagamento: ${forma}`);
     feedbacks.push(`Comprou ${item} · ${forma}.`);
+    avaliar({
+      comprou: true, produto: produto.id,
+      gostou: `Gostou de ${produto.nome} (★ ${produto.estrelas}), ${caro ? 'mesmo pagando caro' : `pelo preço de ${reais(preco)}`}, e pagou com ${forma}.${convencido ? ' O atendimento ajudou a decidir.' : ''}`,
+      naoGostou: recusa ? `Não pôde parcelar: ${recusa}.` : caro ? `O preço estava acima do normal (margem de ${vaga.margem}%).` : 'Nada a reclamar.',
+      ...(faltouUnidade && { faltou: `Só havia 1 unidade de ${produto.nome} exposta.` }),
+    });
     eventos.push({ t, produto: alvo.i.productId, msg: `✅ ${visitante} comprou ${item} por ${reais(valor)} · ${forma}`, detalhes });
   }
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
@@ -690,6 +741,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   // `d` é a ordem de entrada na tela; o milissegundo extra deixa cada aviso único.
   eventos.forEach((e, n) => { e.d = n; e.t = t + n; });
   c.feed = [...eventos.reverse(), ...(c.feed ?? [])].slice(0, 150);
+  c.avaliacoes = [...avaliacoes.reverse(), ...(c.avaliacoes ?? [])].slice(0, 100);
   return { visitantes: total, unidades, receita };
 }
 

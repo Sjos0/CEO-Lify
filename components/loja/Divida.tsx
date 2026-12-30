@@ -5,7 +5,9 @@ import { BotaoAtualizacao } from '@/components/Atualizacao';
 import Declaracao from '@/components/loja/Declaracao';
 import { Botao, Cartao, Linha, brl } from '@/components/loja/ui';
 import { db, collection, doc, getDocs, onSnapshot, query, where, writeBatch } from '@/lib/localdb';
-import { fecharLoja, normalizar, sacarCaixa } from '@/lib/comercio';
+import { fecharLoja } from '@/lib/operacao/acoes-loja';
+import { normalizar } from '@/lib/dominio/regras';
+import { sacarCaixa } from '@/lib/operacao/acoes-contas';
 
 /** Única tela disponível enquanto a conta pessoal está negativa. */
 export default function Divida({ userId, saldo }: { userId: string; saldo: number }) {

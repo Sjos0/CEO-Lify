@@ -1,6 +1,7 @@
 'use client';
 
-import { declaracao, type Item } from '@/lib/comercio';
+import { declaracao } from '@/lib/operacao/acoes-loja';
+import type { Item } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Cartao, Linha, brl } from '@/components/loja/ui';
 

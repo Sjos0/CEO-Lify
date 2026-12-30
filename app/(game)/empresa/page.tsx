@@ -5,11 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
-import {
-  AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, margemDe, maxEquipe, ajustarMargem, expostos, pagarConta, pagarTudo, ativos, atrasadas,
-  cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
-  nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
-  type AreaId, type Conta, type Funcao, type Hora, type Item, fecharResumo } from '@/lib/comercio';
+import { AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS } from '@/lib/dominio/constantes';
+import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, capEstoque, custoAmpliar, custoRenomear, naArea, naLoja, nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda } from '@/lib/dominio/regras';
+import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoes-loja';
+import { cuidarPublicidade, cancelarServico, contratarServico } from '@/lib/operacao/acoes-servicos';
+import { ajustarMargem, comprar, expor } from '@/lib/operacao/acoes-estoque';
+import { pagarConta, pagarTudo, transferir } from '@/lib/operacao/acoes-contas';
+import { contratar, demitir } from '@/lib/operacao/acoes-equipe';
+import type { AreaId, Conta, Funcao, Hora, Item } from '@/lib/dominio/tipos';
 import Avaliacoes from '@/components/loja/Avaliacoes';
 import Pagamento from '@/components/loja/Pagamento';
 import Equipe from '@/components/loja/Equipe';

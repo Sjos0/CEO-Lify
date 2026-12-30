@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Conta } from '@/lib/comercio';
+import type { Conta } from '@/lib/dominio/tipos';
 import { Cartao, brl } from '@/components/loja/ui';
 
 export default function Contas({ contas, rodada, caixa, temAssistente, assistente, pagar }: {

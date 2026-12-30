@@ -17,7 +17,7 @@ import { getCurrentRound } from '@/lib/gameLoop';
 import { formatCompactMoney } from '@/lib/utils';
 import Abertura from '@/components/Abertura';
 import GraficoFluxo from '@/components/loja/Fluxo';
-import { patrimonioDe } from '@/lib/comercio';
+import { patrimonioDe } from '@/lib/dominio/regras';
 
 export default function DashboardPage() {
   const { user } = useAuth();

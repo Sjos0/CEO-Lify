@@ -2,14 +2,14 @@
 import { type Produto } from '@/lib/produtos';
 import type { AreaId, Fornecedor, Item } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
-import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, custoCompra, misturarCompra } from '@/lib/dominio/regras';
+import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra } from '@/lib/dominio/regras';
 import { lerLoja, salvarLoja } from '@/lib/infra/repositorio';
 import { operar } from '@/lib/operacao/operar';
 
 export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[], fornecedor: Fornecedor = 'padrao') {
   if (!Number.isInteger(qtd) || qtd < 1) throw new Error('Quantidade inválida.');
   const batch = await operar(userId, companyId, (c) => {
-    const livre = capEstoque(c) - noEstoque(itens);
+    const livre = livreNoEstoque(c, itens);
     if (qtd > livre) throw new Error(`Só cabem mais ${livre} no estoque.`);
     return centavos(custoCompra(produto, fornecedor) * qtd);
   });

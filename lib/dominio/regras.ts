@@ -47,6 +47,15 @@ export const nivelDe = (e: Pick<Funcionario, 'nivel'>) => NIVEIS[e.nivel ?? 0];
 export const salarioDe = (c: Pick<Empresa, 'retorno'>, e: Pick<Funcionario, 'funcao' | 'nivel'>): number => (FUNCOES_MEDIDAS.includes(e.funcao) && !promovido(c, e.funcao) ? SALARIO_APRENDIZ : nivelDe(e).custo);
 export const capEstoque = (c: Empresa) => CAPACIDADE * (c.nivelEstoque ?? 1);
 export const capArea = (c: Empresa, area: AreaId) => AREAS.find((a) => a.id === area)!.cap * (c.nivelMostruario ?? 1);
+/** Espaço que sobra no estoque. Nunca negativo. */
+export const livreNoEstoque = (c: Empresa, itens: Item[]) => Math.max(0, capEstoque(c) - noEstoque(itens));
+/** Mantém uma quantidade entre 0 e o máximo permitido. */
+export const limitarQtd = (qtd: number, max: number) => Math.max(0, Math.min(max, qtd));
+/** Quanto de um produto cabe numa área: o que há dele e o espaço que a área ainda tem. */
+export function maxNaArea(c: Empresa, itens: Item[], i: Item, area: AreaId) {
+  const antes = i.areas[area]?.qtd ?? 0;
+  return limitarQtd(i.stock + antes, capArea(c, area) - naArea(itens, area) + antes);
+}
 export const custoAmpliar = (c: Empresa, nivel: number) => (comercioOffers.find((o) => o.id === c.offerId)?.basePrice ?? 0) * nivel;
 export const atrasadas = (c: Empresa, rodada: number): Conta[] => (c.contas ?? []).filter((x: Conta) => x.vence < rodada);
 export const ativos = (c: Empresa, rodada: number): Contrato[] => (c.contratos ?? []).filter((k: Contrato) => rodada < k.inicio + k.prazo);

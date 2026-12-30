@@ -5,7 +5,7 @@ import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
 export const VERSAO = '1.9.0';
-const NOVIDADES = 'Agora dá para escolher o fornecedor na compra, e o Comprador também tem o seu.\\n\\nA qualidade passa a ser do que está na sua loja.';
+const NOVIDADES = 'Agora dá para escolher o fornecedor na compra, e o Comprador também tem o seu.\n\nA qualidade passa a ser do que está na sua loja.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

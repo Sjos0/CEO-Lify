@@ -5,7 +5,7 @@ import { useTurns } from '@/hooks/useTurns';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { db, doc, onSnapshot } from '@/lib/localdb';
-import { processarVendas } from '@/lib/comercio';
+import { processarVendas } from '@/lib/operacao/processar';
 import { atualizarCorreio } from '@/lib/correio';
 import Link from 'next/link';
 import { Home, User, Briefcase, Bell, Menu } from 'lucide-react';

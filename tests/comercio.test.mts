@@ -1,4 +1,5 @@
 process.env.TZ = 'America/Sao_Paulo'; // o movimento varia com a hora local
+import { readdirSync } from 'node:fs';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -6,7 +7,11 @@ const mem = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
 (globalThis as any).window = {};
 
-const R: any = await import("../lib/comercio.ts").then((m: any) => m.default ?? m);
+// Junta os módulos que os testes usam.
+const R: any = Object.assign({}, ...(await Promise.all(
+  ['dominio/constantes', 'dominio/regras', ...readdirSync(new URL('../lib/operacao/', import.meta.url)).map((f) => `operacao/${f.replace('.ts', '')}`)]
+    .map((p) => import(`../lib/${p}.ts`).then((m: any) => m.default ?? m)),
+)));
 const { setDoc, getDoc, doc, db }: any = await import("../lib/localdb.ts").then((m: any) => m.default ?? m);
 const { CATALOGO }: any = await import("../lib/produtos.ts").then((m: any) => m.default ?? m);
 

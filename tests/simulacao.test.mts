@@ -2,6 +2,7 @@
 // Para regravar a referência (só quando a mudança de comportamento for intencional):
 //   ATUALIZAR_REFERENCIA=1 npm test
 process.env.TZ = 'America/Sao_Paulo'; // o movimento varia com a hora local
+import { readdirSync } from 'node:fs';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +12,11 @@ const mem = new Map<string, string>();
 (globalThis as any).window = {};
 
 const imp = (p: string) => import(p).then((m: any) => m.default ?? m);
-const R: any = await imp('../lib/comercio.ts');
+// Junta os módulos que os testes usam.
+const R: any = Object.assign({}, ...(await Promise.all(
+  ['dominio/constantes', 'dominio/regras', ...readdirSync(new URL('../lib/operacao/', import.meta.url)).map((f) => `operacao/${f.replace('.ts', '')}`)]
+    .map((p) => import(`../lib/${p}.ts`).then((m: any) => m.default ?? m)),
+)));
 const { db, doc, setDoc }: any = await imp('../lib/localdb.ts');
 const { CATALOGO }: any = await imp('../lib/produtos.ts');
 

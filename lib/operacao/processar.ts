@@ -1,21 +1,10 @@
-// Regras da loja: compra -> estoque -> áreas de venda -> venda automática, com equipe, contas e publicidade.
+// Processa as vendas de todas as lojas desde a última vez, inclusive o período fora do jogo.
 import { listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { getCurrentRound } from '@/lib/gameLoop';
-export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
 import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA } from '@/lib/dominio/constantes';
-export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 import { reais, normalizar, atrasadas } from '@/lib/dominio/regras';
-export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
-export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
-export { reorganizar } from '@/lib/operacao/funcionarios';
 import { simularLeva } from '@/lib/operacao/leva';
-export { simularLeva } from '@/lib/operacao/leva';
-export { comprar, expor, ajustarMargem } from '@/lib/operacao/acoes-estoque';
-export { contratar, demitir, ajustar } from '@/lib/operacao/acoes-equipe';
-export { cuidarPublicidade, contratarServico, cancelarServico } from '@/lib/operacao/acoes-servicos';
-export { pagarTudo, pagarConta, transferir, sacarCaixa } from '@/lib/operacao/acoes-contas';
-export { configurarPrazo, configurarRegras, ampliar, renomear, declaracao, fecharLoja, fecharResumo } from '@/lib/operacao/acoes-loja';
 
 /** Processa tudo que aconteceu desde a última vez. */
 export async function processarVendas(userId: string) {

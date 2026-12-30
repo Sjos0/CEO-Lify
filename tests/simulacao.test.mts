@@ -120,8 +120,8 @@ test('referência: análise rigorosa e teto de prazo', () => {
 });
 
 test('referência: comprador, repositor, vendedor e salário por retorno', () => {
-  const r = simular({ loja: { retorno: { vendedor: { promovido: true, ruins: 1 } }, rodadaRetorno: 0 }, equipe: [pessoa('comprador'), pessoa('repositor'), pessoa('vendedor')], itens: itensBase(5, 8), levas: 500, passo: 60_000, rodadaCada: 100 });
-  passou(r, 'Comprador comprador comprou', 'Repositor repositor repôs', 'convenceu o cliente', '💰 Salário');
+  const r = simular({ loja: { retorno: { vendedor: { promovido: true, ruins: 1 }, comprador: { bons: 1, valor: 99999 } }, rodadaRetorno: 0 }, equipe: [pessoa('comprador'), pessoa('repositor'), pessoa('vendedor')], itens: itensBase(5, 8), levas: 500, passo: 60_000, rodadaCada: 100 });
+  passou(r, 'Comprador comprador comprou', 'Repositor repositor repôs', 'convenceu o cliente', 'Reduzido automaticamente', 'Aumento: retorno consistente');
   conferir('equipe', r);
 });
 

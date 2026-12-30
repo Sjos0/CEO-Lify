@@ -15,10 +15,10 @@
     "bons": 0
    },
    "comprador": {
-    "ultimo": 395.27,
-    "valor": 265.86,
     "bons": 0,
-    "ruins": 5,
+    "valor": 265.86,
+    "ultimo": 395.27,
+    "ruins": 4,
     "promovido": false
    },
    "repositor": {
@@ -155,7 +155,9 @@
   "pagas": [],
   "geradoAte": 8,
   "mudancasSalario": [
-   "💰 Salário de vendedor (Vendedor): R$ 3600,00 → R$ 715,00"
+   "💰 Salário de comprador (Comprador): R$ 715,00 → R$ 3600,00",
+   "💰 Salário de vendedor (Vendedor): R$ 3600,00 → R$ 715,00",
+   "💰 Salário de comprador (Comprador): R$ 3600,00 → R$ 715,00"
   ],
   "ultimos": {
    "comprador": 1798672560000,
@@ -2996,7 +2998,7 @@
    },
    "eventos": [
     {
-     "t": 1798642800002,
+     "t": 1798642800003,
      "msg": "Comprador comprador comprou",
      "detalhes": [
       "30x Alicate universal por R$ 573,60",
@@ -3004,13 +3006,22 @@
       "30x Arame recozido por R$ 811,20",
       "20x Parafuso (pacote) por R$ 160,00"
      ],
+     "d": 3
+    },
+    {
+     "t": 1798642800002,
+     "msg": "💰 Salário de vendedor (Vendedor): R$ 3600,00 → R$ 715,00",
+     "detalhes": [
+      "Reduzido automaticamente: o retorno ficou abaixo do salário.",
+      "Vale para as contas que ainda não venceram."
+     ],
      "d": 2
     },
     {
      "t": 1798642800001,
-     "msg": "💰 Salário de vendedor (Vendedor): R$ 3600,00 → R$ 715,00",
+     "msg": "💰 Salário de comprador (Comprador): R$ 715,00 → R$ 3600,00",
      "detalhes": [
-      "Reduzido automaticamente: o retorno ficou abaixo do salário.",
+      "Aumento: retorno consistente.",
       "Vale para as contas que ainda não venceram."
      ],
      "d": 1
@@ -6731,20 +6742,10 @@
    },
    "eventos": [
     {
-     "t": 1798648800002,
+     "t": 1798648800001,
      "msg": "⚠️ Vendedor rendeu menos que o salário: manter, trocar ou demitir?",
      "detalhes": [
       "Gerou na rodada: R$ 75,17",
-      "Salário comparado: R$ 715,00",
-      "Decida em Funcionários."
-     ],
-     "d": 2
-    },
-    {
-     "t": 1798648800001,
-     "msg": "⚠️ Repositor rendeu menos que o salário: manter, trocar ou demitir?",
-     "detalhes": [
-      "Gerou na rodada: R$ 263,50",
       "Salário comparado: R$ 715,00",
       "Decida em Funcionários."
      ],
@@ -6752,9 +6753,9 @@
     },
     {
      "t": 1798648800000,
-     "msg": "⚠️ Comprador rendeu menos que o salário: manter, trocar ou demitir?",
+     "msg": "⚠️ Repositor rendeu menos que o salário: manter, trocar ou demitir?",
      "detalhes": [
-      "Gerou na rodada: R$ 292,00",
+      "Gerou na rodada: R$ 263,50",
       "Salário comparado: R$ 715,00",
       "Decida em Funcionários."
      ],
@@ -10343,10 +10344,19 @@
    },
    "eventos": [
     {
-     "t": 1798654800003,
+     "t": 1798654800004,
      "msg": "1 visitante entrou.",
      "detalhes": [
       "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 4
+    },
+    {
+     "t": 1798654800003,
+     "msg": "💰 Salário de comprador (Comprador): R$ 3600,00 → R$ 715,00",
+     "detalhes": [
+      "Reduzido automaticamente: o retorno ficou abaixo do salário.",
+      "Vale para as contas que ainda não venceram."
      ],
      "d": 3
     },
@@ -10375,7 +10385,7 @@
      "msg": "⚠️ Comprador rendeu menos que o salário: manter, trocar ou demitir?",
      "detalhes": [
       "Gerou na rodada: R$ 274,64",
-      "Salário comparado: R$ 715,00",
+      "Salário comparado: R$ 3600,00",
       "Decida em Funcionários."
      ],
      "d": 0

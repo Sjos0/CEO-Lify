@@ -1,12 +1,11 @@
 // Regras da loja: compra -> estoque -> áreas de venda -> venda automática, com equipe, contas e publicidade.
 import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
-import { type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
-import type { Funcoes, Conta, Contrato, AreaId, Item, Funcao, Prazo } from '@/lib/dominio/tipos';
+import type { Funcoes, Conta, Contrato, Item, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS, CANDIDATOS, AREAS } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS, CANDIDATOS } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-import { maxEquipe, ajustes, centavos, reais, naLoja, naArea, noEstoque, comMargem, normalizar, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
+import { maxEquipe, ajustes, centavos, reais, naLoja, normalizar, salarioDe, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
@@ -14,46 +13,7 @@ export { reorganizar } from '@/lib/operacao/funcionarios';
 import { simularLeva } from '@/lib/operacao/leva';
 export { simularLeva } from '@/lib/operacao/leva';
 import { operar, exigir } from '@/lib/operacao/operar';
-
-export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[]) {
-  if (!Number.isInteger(qtd) || qtd < 1) throw new Error('Quantidade inválida.');
-  const batch = await operar(userId, companyId, (c) => {
-    const livre = capEstoque(c) - noEstoque(itens);
-    if (qtd > livre) throw new Error(`Só cabem mais ${livre} no estoque.`);
-    return centavos(produto.custo * qtd);
-  });
-  const atual = itens.find((i) => i.productId === produto.id);
-  const { id: _id, ...anterior } = atual ?? ({} as Item);
-  batch.salvarItem(`${companyId}_${produto.id}`, {
-    ...anterior, companyId, ownerId: userId, productId: produto.id, cost: produto.custo,
-    stock: (atual?.stock ?? 0) + qtd, areas: atual?.areas ?? {},
-  });
-  await batch.confirmar();
-}
-
-export async function expor(userId: string, item: Item, area: AreaId, qtd: number, margem: number, itens: Item[]) {
-  const antes = item.areas[area]?.qtd ?? 0;
-  const nome = AREAS.find((a) => a.id === area)!.nome;
-  if (!Number.isInteger(qtd) || qtd < 0 || qtd > item.stock + antes) throw new Error(`Escolha de 0 a ${item.stock + antes}.`);
-  const batch = await operar(userId, item.companyId, (c) => {
-    const livre = capArea(c, area) - (naArea(itens, area) - antes);
-    if (qtd > livre) throw new Error(`Só cabem ${livre} em ${nome}.`);
-    if (noEstoque(itens) + antes - qtd > capEstoque(c)) throw new Error('Não há espaço no estoque para devolver.');
-    return 0;
-  });
-  const areas = { ...item.areas };
-  if (qtd) areas[area] = { qtd, alvo: qtd, margem };
-  else delete areas[area];
-  batch.atualizarItem(item.id, { margem, areas: comMargem(areas, margem), stock: item.stock + antes - qtd });
-  await batch.confirmar();
-}
-
-/** Ajusta a margem de um produto sem mexer no mostruário. */
-export async function ajustarMargem(userId: string, item: Item, margem: number) {
-  const batch = await operar(userId, item.companyId, () => 0);
-  batch.atualizarItem(item.id, { margem, areas: comMargem(item.areas, margem) });
-  await batch.confirmar();
-}
+export { comprar, expor, ajustarMargem } from '@/lib/operacao/acoes-estoque';
 
 /** O primeiro salário é pago na contratação; os próximos viram contas a pagar. */
 export async function contratar(userId: string, companyId: string, funcao: Funcao, nivel: number) {

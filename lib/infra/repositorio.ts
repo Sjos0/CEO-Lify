@@ -1,17 +1,19 @@
 // Acesso aos dados da loja. Só aqui a camada de comércio conversa com o banco local.
+import type { Empresa, Funcionario, ItemSalvo, Usuario } from '@/lib/dominio/tipos';
 import { db, collection, doc, getDoc, getDocs, query, where, writeBatch, increment, setDoc } from '@/lib/localdb';
 
-const ler = async (col: string, id: string): Promise<any> => (await getDoc(doc(db, col, id))).data();
-const lista = async (col: string, campo: string, valor: string): Promise<{ id: string; dados: any }[]> =>
-  (await getDocs(query(collection(db, col), where(campo, '==', valor)))).docs.map((d) => ({ id: d.id, dados: d.data() }));
+// Borda com o banco: o documento entra sem tipo e sai daqui já como tipo do domínio.
+const ler = async <T>(col: string, id: string) => (await getDoc(doc(db, col, id))).data() as T;
+const lista = async <T>(col: string, campo: string, valor: string): Promise<{ id: string; dados: T }[]> =>
+  (await getDocs(query(collection(db, col), where(campo, '==', valor)))).docs.map((d) => ({ id: d.id, dados: d.data() as T }));
 
-export const lerUsuario = (id: string) => ler('users', id);
-export const lerLoja = (id: string) => ler('companies', id);
-export const lerFuncionario = (id: string) => ler('employees', id);
+export const lerUsuario = (id: string) => ler<Usuario>('users', id);
+export const lerLoja = (id: string) => ler<Empresa>('companies', id);
+export const lerFuncionario = (id: string) => ler<Funcionario>('employees', id);
 
-export const listarLojas = (ownerId: string) => lista('companies', 'ownerId', ownerId);
-export const listarItens = (companyId: string) => lista('inventory', 'companyId', companyId);
-export const listarFuncionarios = (companyId: string) => lista('employees', 'companyId', companyId);
+export const listarLojas = (ownerId: string) => lista<Empresa>('companies', 'ownerId', ownerId);
+export const listarItens = (companyId: string) => lista<ItemSalvo>('inventory', 'companyId', companyId);
+export const listarFuncionarios = (companyId: string) => lista<Funcionario>('employees', 'companyId', companyId);
 
 export const salvarLoja = (id: string, dados: object) => setDoc(doc(db, 'companies', id), dados);
 

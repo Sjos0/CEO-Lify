@@ -7,15 +7,16 @@ import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS } from 
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 import { centavos, reais, naLoja, normalizar, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
-import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
+import { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { reorganizar } from '@/lib/operacao/funcionarios';
 import { simularLeva } from '@/lib/operacao/leva';
 export { simularLeva } from '@/lib/operacao/leva';
-import { operar, exigir } from '@/lib/operacao/operar';
+import { operar } from '@/lib/operacao/operar';
 export { comprar, expor, ajustarMargem } from '@/lib/operacao/acoes-estoque';
 export { contratar, demitir, ajustar } from '@/lib/operacao/acoes-equipe';
 export { cuidarPublicidade, contratarServico, cancelarServico } from '@/lib/operacao/acoes-servicos';
+export { pagarTudo, pagarConta, transferir, sacarCaixa } from '@/lib/operacao/acoes-contas';
 
 export async function configurarPrazo(companyId: string, aPrazo: boolean) {
   const c = await lerLoja(companyId);
@@ -26,19 +27,6 @@ export async function configurarRegras(companyId: string, regras: Partial<Prazo>
   await salvarLoja(companyId, { ...c, prazo: { ...regrasPrazo(c), ...regras } });
 }
 
-/** Assistente Financeiro: paga de uma vez o que vence até a próxima rodada, por 1 turno. */
-export async function pagarTudo(userId: string, companyId: string) {
-  const batch = await operar(userId, companyId, (c, rodada, equipe) => {
-    exigir(equipe, 'financeiro');
-    const alvo: Conta[] = c.contas.filter((x: Conta) => x.vence <= rodada + 1);
-    if (!alvo.length) throw new Error('Não há contas para pagar agora.');
-    c.contas = c.contas.filter((x: Conta) => !alvo.includes(x));
-    c.pagas = [...c.pagas, ...alvo.map((x) => x.id)];
-    return centavos(alvo.reduce((a, x) => a + x.valor, 0));
-  });
-  await batch.confirmar();
-}
-
 export async function ampliar(userId: string, companyId: string, campo: 'nivelEstoque' | 'nivelMostruario' | 'nivelEquipe') {
   const batch = await operar(userId, companyId, (c) => {
     const nivel = c[campo] ?? 1;
@@ -46,31 +34,6 @@ export async function ampliar(userId: string, companyId: string, campo: 'nivelEs
     c[campo] = nivel + 1;
     return custoAmpliar(c, nivel);
   });
-  await batch.confirmar();
-}
-
-/** Pagar uma conta por vez não gasta turno. */
-export async function pagarConta(companyId: string, id: string) {
-  const c = { ...(await lerLoja(companyId)) };
-  const x: Conta | undefined = (c.contas ?? []).find((y: Conta) => y.id === id);
-  if (!x) return;
-  if (x.valor > (c.companyCash ?? 0)) throw new Error('Caixa da empresa insuficiente.');
-  c.companyCash = centavos(c.companyCash - x.valor);
-  c.contas = c.contas.filter((y: Conta) => y.id !== id);
-  c.pagas = [...(c.pagas ?? []), id];
-  anotar(c, getCurrentRound(), 'despesa', x.valor);
-  await salvarLoja(companyId, c);
-}
-
-export async function transferir(userId: string, companyId: string, valor: number) {
-  const u = await lerUsuario(userId);
-  const c = await lerLoja(companyId);
-  if (!valor || (valor > 0 ? valor > u.personalCash : -valor > c.companyCash)) throw new Error('Saldo insuficiente.');
-  const batch = await operar(userId, companyId, (loja) => {
-    loja.companyCash = centavos((loja.companyCash ?? 0) + valor);
-    return 0;
-  });
-  batch.somarCaixaPessoal(userId, -valor);
   await batch.confirmar();
 }
 
@@ -165,16 +128,6 @@ export async function fecharLoja(userId: string, companyId: string) {
   for (const x of inventario) batch.apagarItem(x.id);
   for (const x of equipe) batch.apagarFuncionario(x.id);
   batch.somarCaixaPessoal(userId, d.total);
-  await batch.confirmar();
-}
-
-/** Com a conta pessoal negativa, sacar o caixa da loja não gasta turno. */
-export async function sacarCaixa(userId: string, companyId: string) {
-  const c = await lerLoja(companyId);
-  if (!(c.companyCash > 0)) return;
-  const batch = novaTransacao();
-  batch.somarCaixaPessoal(userId, c.companyCash);
-  batch.salvarLoja(companyId, { ...c, companyCash: 0 });
   await batch.confirmar();
 }
 

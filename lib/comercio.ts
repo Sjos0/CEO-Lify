@@ -2,15 +2,17 @@
 import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
-import { aprender, avaliarRetorno, gerou, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
+import { aprender, gerou, registrar, resumir, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
 import type { Funcoes, Boleto, Conta, Contrato, Evento, Hora, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, CAMPANHAS, CANDIDATOS, FUNCOES, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, CAMPANHAS, CANDIDATOS, FUNCOES, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-import { maxEquipe, ajustes, ordenados, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, doCatalogo, nota, custoRenomear } from '@/lib/dominio/regras';
+import { maxEquipe, ajustes, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
+import { quem, revisarSalarios, trabalharEquipe, reorganizar } from '@/lib/operacao/funcionarios';
+export { reorganizar } from '@/lib/operacao/funcionarios';
 
 /** Gasta 1 turno e aplica a mudança na loja, tudo de uma vez. A função devolve o custo, pago do caixa. */
 async function operar(userId: string, companyId: string, mudar: (c: any, rodada: number, equipe: any[]) => number) {
@@ -212,97 +214,6 @@ export async function transferir(userId: string, companyId: string, valor: numbe
   await batch.confirmar();
 }
 
-/** A margem fixada no Repositor prevalece sobre a do mostruário. */
-function fixarMargens(c: any, itens: Item[]) {
-  const margens = ajustes(c).repositor.margens ?? {};
-  for (const i of itens)
-    if (margens[i.productId] !== undefined) for (const v of Object.values(i.areas)) v!.margem = margens[i.productId];
-}
-
-function repor(itens: Item[], c: any, max: number) {
-  const sabe = (c.aprendizado as Aprendizado | undefined)?.repositor;
-  const feito: string[] = [];
-  const cfg = ajustes(c).repositor;
-  // Áreas bem avaliadas são abastecidas primeiro, com os produtos mais procurados.
-  for (const { id, nome } of [...AREAS].sort((a, b) => (sabe?.areas[b.id] ?? 0) - (sabe?.areas[a.id] ?? 0))) {
-    const { estrategia = 'ordem', ordem = [] } = cfg[id] ?? {};
-    const peso = (i: any) => nota(estrategia, doCatalogo(c, i), i.vendidos);
-    for (const i of ordenados(itens, id, ordem).sort((a, b) => (sabe?.produtos[b.productId] ?? 0) - (sabe?.produtos[a.productId] ?? 0) || peso(b) - peso(a))) {
-      const vaga = i.areas[id]!;
-      const n = Math.max(0, Math.min(vaga.alvo - vaga.qtd, i.stock, capArea(c, id) - naArea(itens, id), max));
-      if (!n) continue;
-      vaga.qtd += n;
-      i.stock -= n;
-      (i as any).reposto = ((i as any).reposto ?? 0) + n;
-      max -= n;
-      feito.push(`${n}x ${doCatalogo(c, i).nome} em ${nome}`);
-    }
-  }
-  return feito;
-}
-
-/** Compra o que está acabando. Os 3 primeiros do mercado na estratégia têm prioridade. */
-function abastecer(c: any, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number, dono: { companyId: string; ownerId: string }) {
-  const catalogo = CATALOGO[c.offerId as Loja];
-  const vendidos = (id: string) => (itens.find((i) => i.productId === id) as any)?.vendidos ?? 0;
-  const peso = (id: string) => nota(cfg.estrategia, catalogo.find((p) => p.id === id)!, vendidos(id));
-  const melhores = cfg.estrategia === 'escolhidos'
-    ? cfg.produtos
-    : catalogo.map((p) => p.id).filter((id) => cfg.estrategia !== 'vendidos' || vendidos(id)).sort((a, b) => peso(b) - peso(a)).slice(0, 3);
-  const expostos = cfg.estrategia === 'escolhidos' ? [] : itens.filter((i) => Object.keys(i.areas).length).map((i) => i.productId);
-  let fila = [...melhores, ...expostos.filter((id) => !melhores.includes(id)).sort((a, b) => peso(b) - peso(a))];
-  const sabe = (c.aprendizado as Aprendizado | undefined)?.comprador?.produtos;
-  if (sabe && cfg.estrategia !== 'escolhidos') {
-    const pontos = (id: string) => sabe[id] ?? 0;
-    const pedidos = catalogo.map((p) => p.id).filter((id) => pontos(id) > 0).sort((a, b) => pontos(b) - pontos(a)).slice(0, 3);
-    fila = [...pedidos, ...fila.filter((id) => !pedidos.includes(id) && pontos(id) >= 0)];
-  }
-  let gasto = 0;
-  const feito: string[] = [];
-  for (const id of fila) {
-    const p = catalogo.find((x) => x.id === id)!;
-    let i = itens.find((x) => x.productId === id);
-    if ((i?.stock ?? 0) >= 15) continue;
-    const n = Math.min(30, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / (i?.cost ?? p.custo)));
-    if (n <= 0) continue;
-    if (!i) itens.push((i = { companyId: dono.companyId, ownerId: dono.ownerId, id: `${dono.companyId}_${id}`, productId: id, cost: p.custo, stock: 0, areas: {} }));
-    i.stock += n;
-    (i as any).comprado = ((i as any).comprado ?? 0) + n;
-    max -= n;
-    gasto += n * i.cost;
-    feito.push(`${n}x ${p.nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
-  }
-  return { gasto: centavos(gasto), feito };
-}
-
-/** Leva os produtos mais procurados para a melhor área, trocando com o menos procurado se preciso. */
-export function reorganizar(c: any, itens: Item[], nivel: number) {
-  const sabe = (c.aprendizado as Aprendizado | undefined)?.repositor;
-  if (!sabe) return [];
-  const atrai = (a: (typeof AREAS)[number]) => a.peso * (1 + (sabe.areas[a.id] ?? 0));
-  const melhor = [...AREAS].sort((a, b) => atrai(b) - atrai(a))[0];
-  const nota = (i: Item) => sabe.produtos[i.productId] ?? 0;
-  const feito: string[] = [];
-  const fora = itens.filter((i) => nota(i) > 0 && !i.areas[melhor.id] && naLoja(i) > 0).sort((a, b) => nota(b) - nota(a));
-  for (const i of fora.slice(0, nivel + 1)) {
-    const de = AREAS.find((a) => (i.areas[a.id]?.qtd ?? 0) > 0)!.id;
-    const vaga = i.areas[de]!;
-    const nome = CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)!.nome;
-    if (capArea(c, melhor.id) - naArea(itens, melhor.id) < vaga.qtd) {
-      const pior = itens.filter((x) => x.areas[melhor.id] && !x.areas[de] && nota(x) < nota(i)).sort((a, b) => nota(a) - nota(b))[0];
-      if (!pior) continue;
-      const outra = pior.areas[melhor.id]!;
-      if (naArea(itens, melhor.id) - outra.qtd + vaga.qtd > capArea(c, melhor.id) || naArea(itens, de) - vaga.qtd + outra.qtd > capArea(c, de)) continue;
-      pior.areas[de] = outra;
-      delete pior.areas[melhor.id];
-    }
-    i.areas[melhor.id] = vaga;
-    delete i.areas[de];
-    feito.push(`${nome} foi para ${melhor.nome}`);
-  }
-  return feito;
-}
-
 /** Sorteio de chegadas: a média se mantém, mas o número varia. */
 function chegadas(media: number, sorte: () => number) {
   const limite = Math.exp(-media);
@@ -317,47 +228,8 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   gerarContas(c, equipe, rodada);
   const ativa = new Map<string, any>(atrasadas(c, rodada).length ? [] : equipe.map((e) => [e.funcao, e]));
   const eventos: Evento[] = [];
-  const salarios = new Map(equipe.map((e) => [e.funcao, salarioDe(c, e)]));
-  const avisos = avaliarRetorno(c, rodada, equipe, (e) => nivelDe(e).custo);
-  sincronizarSalarios(c, equipe, rodada);
-  for (const a of avisos.filter((x) => x.tipo === 'alerta')) {
-    const nome = FUNCOES[a.funcao as Funcao].nome;
-    eventos.push({ t, msg: `⚠️ ${nome} rendeu menos que o salário: manter, trocar ou demitir?`,
-      detalhes: [`Gerou na rodada: ${reais(a.valor)}`, `Salário comparado: ${reais(a.salario)}`, 'Decida em Funcionários.'] });
-  }
-  for (const e of equipe) {
-    const antes = salarios.get(e.funcao)!;
-    const depois = salarioDe(c, e);
-    if (antes === depois) continue;
-    const msg = `💰 Salário de ${e.nome ?? FUNCOES[e.funcao as Funcao].nome} (${FUNCOES[e.funcao as Funcao].nome}): ${reais(antes)} → ${reais(depois)}`;
-    eventos.push({ t, msg, detalhes: [depois < antes ? 'Reduzido automaticamente: o retorno ficou abaixo do salário.' : 'Aumento: retorno consistente.', 'Vale para as contas que ainda não venceram.'] });
-    (c.mudancasSalario ??= []).push(msg);
-  }
-  const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
-
-  // O relógio só reinicia quando o funcionário faz algo; sem trabalho, ele segue de prontidão.
-  const ultimos = (c.ultimos ??= {});
-  const naHora = (f: Funcao) => t - (ultimos[f] ?? -Infinity) >= INTERVALO_FUNCIONARIO;
-  const comprador = ativa.get('comprador');
-  if (comprador && naHora('comprador')) {
-    const cfg = ajustes(c, equipe).comprador;
-    const { gasto, feito } = abastecer(c, itens, c.companyCash - cfg.caixaMinimo, cfg, nivelDe(comprador).lote, comprador);
-    if (gasto) {
-      ultimos.comprador = t;
-      c.companyCash = centavos(c.companyCash - gasto);
-      anotar(c, rodada, 'despesa', gasto);
-      eventos.push({ t, msg: `Comprador ${quem(comprador)} comprou`, detalhes: feito });
-    }
-  }
-  const repositor = ativa.get('repositor');
-  if (repositor) fixarMargens(c, itens);
-  if (repositor && naHora('repositor')) {
-    const feito = repor(itens, c, nivelDe(repositor).lote);
-    if (feito.length) {
-      ultimos.repositor = t;
-      eventos.push({ t, msg: `Repositor ${quem(repositor)} repôs`, detalhes: feito });
-    }
-  }
+  revisarSalarios(c, equipe, rodada, t, eventos);
+  trabalharEquipe(c, itens, equipe, ativa, t, rodada, eventos);
 
   // Mais movimento à tarde e menos de madrugada; a média do dia não muda.
   const agito = 1 + 0.5 * Math.sin((2 * Math.PI * (new Date(t).getHours() - 9)) / 24);

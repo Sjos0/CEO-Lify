@@ -10,6 +10,10 @@ import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, cap
 import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoes-loja';
 import { cuidarPublicidade, cancelarServico, contratarServico } from '@/lib/operacao/acoes-servicos';
 import { ajustarMargem, comprar, expor } from '@/lib/operacao/acoes-estoque';
+import { definirFornecedor } from '@/lib/operacao/acoes-estoque';
+import { custoCompra, qualidadeCompra, qualidadeDe } from '@/lib/dominio/regras';
+import { FORNECEDORES } from '@/lib/dominio/constantes';
+import type { Fornecedor } from '@/lib/dominio/tipos';
 import { pagarConta, pagarTudo, transferir } from '@/lib/operacao/acoes-contas';
 import { contratar, demitir } from '@/lib/operacao/acoes-equipe';
 import type { AreaId, Conta, Funcao, Hora, Item } from '@/lib/dominio/tipos';
@@ -51,6 +55,7 @@ export default function EmpresaPage() {
   const [atual, setAtual] = useState('');
   const [pilha, setPilha] = useState<Rota[]>([{ t: 'lista' }]);
   const [qtd, setQtd] = useState(10);
+  const [escolhido, setEscolhido] = useState<Fornecedor | ''>('');
   const [margem, setMargem] = useState(0);
   const [valor, setValor] = useState('');
   const [pedido, setPedido] = useState<Pedido | null>(null);
@@ -128,13 +133,14 @@ export default function EmpresaPage() {
     }
   };
 
+  const estrelas = (v: number) => Math.round(v * 10) / 10;
   const linhaProduto = (p: Produto, detalhe: React.ReactNode, onClick: () => void) => (
     <Cartao key={p.id} onClick={onClick}>
       <span className="flex items-center gap-3">
         <Icone loja={loja} id={p.id} />
         <span className="flex-1">
           <span className="block text-lg font-bold">{p.nome}</span>
-          <span className="text-[#FFB400]">★ {p.estrelas}</span>
+          <span className="text-[#FFB400]">★ {estrelas(qualidadeDe(item(p.id), p))}</span>
         </span>
         <span className="text-right">{detalhe}</span>
       </span>
@@ -255,20 +261,29 @@ export default function EmpresaPage() {
     );
   } else if (rota.t === 'comprar') {
     titulo = 'Comprar';
-    corpo = categorias((p) => linhaProduto(p, <>{brl(p.custo)}<br />tem {item(p.id)?.stock ?? 0}</>, () => { setQtd(10); ir({ t: 'produto', id: p.id }); }));
+    corpo = categorias((p) => linhaProduto(p, <>{brl(p.custo)}<br />tem {item(p.id)?.stock ?? 0}</>, () => { setQtd(10); setEscolhido(''); ir({ t: 'produto', id: p.id }); }));
   } else if (rota.t === 'produto') {
     const p = produto(rota.id);
+    const fornecedor = escolhido || empresa.fornecedorPadrao || 'padrao';
+    const unitario = custoCompra(p, fornecedor);
     titulo = p.nome;
     corpo = (
       <>
         <Cartao>
           <div className="flex justify-center"><Icone loja={loja} id={p.id} t={128} /></div>
-          <Linha rotulo="Custo (un.)" valor={brl(p.custo)} />
+          <Linha rotulo="Custo (un.)" valor={brl(unitario)} />
+          <Linha rotulo="Qualidade da compra" valor={`★ ${estrelas(qualidadeCompra(p, fornecedor))}`} />
           <Linha rotulo="No estoque" valor={item(p.id)?.stock ?? 0} />
-          <Linha rotulo="Total" valor={brl(p.custo * qtd)} />
+          <Linha rotulo="Total" valor={brl(unitario * qtd)} />
         </Cartao>
+        <label className="block font-bold">Fornecedor
+          <select className="mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 font-normal" value={fornecedor} onChange={(e) => setEscolhido(e.target.value as Fornecedor)}>
+            {Object.entries(FORNECEDORES).map(([id, f]) => <option key={id} value={id}>{f.nome}</option>)}
+          </select>
+        </label>
+        {fornecedor !== (empresa.fornecedorPadrao ?? 'padrao') && <Botao leve onClick={() => definirFornecedor(empresa.id, fornecedor)}>Usar sempre este fornecedor</Botao>}
         {passos(capEstoque(empresa) - noEstoque(itens))}
-        <Botao onClick={() => setPedido({ operacao: `Comprar ${qtd}x ${p.nome}`, valor: p.custo * qtd, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, qtd, itens) })}>Comprar</Botao>
+        <Botao onClick={() => setPedido({ operacao: `Comprar ${qtd}x ${p.nome}`, valor: unitario * qtd, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, qtd, itens, fornecedor) })}>Comprar</Botao>
         {!!item(p.id)?.stock && <Botao leve onClick={() => abrirAjuste(p.id)}>Ajustar margem</Botao>}
       </>
     );

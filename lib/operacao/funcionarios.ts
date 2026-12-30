@@ -3,7 +3,7 @@ import { CATALOGO, type Loja } from '@/lib/produtos';
 import { avaliarRetorno, type Aprendizado } from '@/lib/aprendizado';
 import type { Funcoes, Evento, Item, Funcao, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { FUNCOES, INTERVALO_FUNCIONARIO, AREAS } from '@/lib/dominio/constantes';
-import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, nivelDe, salarioDe, capEstoque, capArea, doCatalogo, nota } from '@/lib/dominio/regras';
+import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, nivelDe, salarioDe, capEstoque, capArea, doCatalogo, custoCompra, misturarCompra, nota } from '@/lib/dominio/regras';
 import { anotar, sincronizarSalarios } from '@/lib/operacao/contas';
 
 /** A margem fixada no Repositor prevalece sobre a do mostruário. */
@@ -57,14 +57,17 @@ function abastecer(c: Empresa, itens: Item[], caixa: number, cfg: Funcoes['compr
     const p = catalogo.find((x) => x.id === id)!;
     let i = itens.find((x) => x.productId === id);
     if ((i?.stock ?? 0) >= 15) continue;
-    const n = Math.min(30, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / (i?.cost ?? p.custo)));
+    const fornecedor = cfg.fornecedor === 'misto' ? (c.aprendizado?.comprador?.fornecedor?.[id] ?? 'padrao') : (cfg.fornecedor ?? 'padrao');
+    const unitario = custoCompra(p, fornecedor);
+    const n = Math.min(30, max, capEstoque(c) - noEstoque(itens), Math.floor((caixa - gasto) / unitario));
     if (n <= 0) continue;
     if (!i) itens.push((i = { companyId: dono.companyId, ownerId: dono.ownerId, id: `${dono.companyId}_${id}`, productId: id, cost: p.custo, stock: 0, areas: {} }));
+    Object.assign(i, misturarCompra(i, p, n, fornecedor));
     i.stock += n;
     i.comprado = (i.comprado ?? 0) + n;
     max -= n;
-    gasto += n * i.cost;
-    feito.push(`${n}x ${p.nome} por R$ ${(n * i.cost).toFixed(2).replace('.', ',')}`);
+    gasto += n * unitario;
+    feito.push(`${n}x ${p.nome} por R$ ${(n * unitario).toFixed(2).replace('.', ',')}`);
   }
   return { gasto: centavos(gasto), feito };
 }

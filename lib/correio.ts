@@ -4,8 +4,8 @@ import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
 import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.8.3';
-const NOVIDADES = 'Os salários das contas em aberto agora seguem o valor atual do funcionário.\n\nToda mudança de salário aparece na atividade.\n\nAo voltar, um resumo mostra vendas, recebimentos, calotes e contas atrasadas. As vendas com o jogo fechado contam até 24h.';
+export const VERSAO = '1.9.0';
+const NOVIDADES = 'Agora dá para escolher o fornecedor na compra, e o Comprador também tem o seu.\\n\\nA qualidade passa a ser do que está na sua loja.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

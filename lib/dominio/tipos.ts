@@ -4,8 +4,9 @@ import type { Aprendizado, Lote } from '@/lib/aprendizado';
 import type { AREAS, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO } from './constantes';
 
 export type Reposicao = keyof typeof ESTRATEGIAS_REPOSICAO;
+export type Fornecedor = 'economico' | 'padrao' | 'premium';
 export interface Funcoes {
-  comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[] };
+  comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[]; fornecedor?: Fornecedor | 'misto' };
   repositor: Partial<Record<AreaId, { estrategia: Reposicao; ordem: string[] }>> & { margens?: Record<string, number> };
   marketing: { campanhas: string[]; prazo: number };
 }
@@ -22,6 +23,8 @@ export interface Item {
   stock: number; areas: Partial<Record<AreaId, Vaga>>;
   /** Margem do produto, guardada mesmo fora do mostruário. */
   margem?: number;
+  /** Qualidade média do que está no estoque e exposto; sem o campo vale a do catálogo. */
+  qualidade?: number;
   /** Contadores de venda e do que cada funcionário viabilizou; saves antigos não têm. */
   vendidos?: number; comprado?: number; reposto?: number;
 }
@@ -51,6 +54,7 @@ export interface FuncoesSalvas {
 /** Documento de `companies`. Opcional = pode faltar em save antigo ou loja recém-criada. */
 export interface Empresa {
   name: string; ownerId: string; offerId: Loja; imovelId?: string;
+  fornecedorPadrao?: Fornecedor;
   companyCash?: number;
   nivelEstoque?: number; nivelMostruario?: number; nivelEquipe?: number;
   funcoes?: FuncoesSalvas;

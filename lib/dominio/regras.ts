@@ -2,8 +2,8 @@
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { comercioOffers, propertiesList } from '@/lib/gameData';
 import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, promovido } from '@/lib/aprendizado';
-import type { Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo } from '@/lib/dominio/tipos';
-import { CAPACIDADE, NIVEIS, AREAS } from '@/lib/dominio/constantes';
+import type { Fornecedor, Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo } from '@/lib/dominio/tipos';
+import { CAPACIDADE, NIVEIS, AREAS, FORNECEDORES, VALOR_ESTRELA } from '@/lib/dominio/constantes';
 
 export const maxEquipe = (c: Empresa) => 3 * (c.nivelEquipe ?? 1);
 /** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
@@ -81,3 +81,22 @@ export function nota(estrategia: string, p: Produto, vendidos = 0) {
 }
 /** Cada troca de nome custa mais: R$ 500, R$ 750, R$ 1.000... */
 export const custoRenomear = (c: Empresa) => 500 + 250 * (c.renomeacoes ?? 0);
+
+export const qualidadeDe = (i: Item | undefined, p: Produto) => i?.qualidade ?? p.estrelas;
+export const custoCompra = (p: Produto, f: Fornecedor) => centavos(p.custo * FORNECEDORES[f].custo);
+export const qualidadeCompra = (p: Produto, f: Fornecedor) => Math.min(5, Math.max(1, p.estrelas + FORNECEDORES[f].estrelas));
+/** Custo e qualidade médios depois de somar `qtd` unidades ao que a loja já tem. */
+export function misturarCompra(i: Item | undefined, p: Produto, qtd: number, f: Fornecedor): { cost: number; qualidade?: number } {
+  const tinha = i ? i.stock + naLoja(i) : 0;
+  const media = (antes: number, novo: number) => (!tinha || antes === novo ? novo : Math.round(((antes * tinha + novo * qtd) / (tinha + qtd)) * 10000) / 10000);
+  const cost = media(i?.cost ?? p.custo, custoCompra(p, f));
+  const qualidade = media(qualidadeDe(i, p), qualidadeCompra(p, f));
+  return i?.qualidade !== undefined || qualidade !== p.estrelas ? { cost, qualidade } : { cost };
+}
+/** Como o cliente enxerga o preço: comparado ao que aquela qualidade costuma valer. */
+export function margemPercebida(i: Item, p: Produto, margem: number) {
+  const dif = qualidadeDe(i, p) - p.estrelas;
+  if (!dif && i.cost === p.custo) return margem;
+  const justo = p.custo * (1 + dif * (dif > 0 ? VALOR_ESTRELA.acima : VALOR_ESTRELA.abaixo));
+  return Math.round((precoVenda(i.cost, margem) / justo - 1) * 100);
+}

@@ -1,11 +1,11 @@
 // Regras da loja: compra -> estoque -> áreas de venda -> venda automática, com equipe, contas e publicidade.
-import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
+import { lerUsuario, lerLoja, listarLojas, listarItens, listarFuncionarios, salvarLoja, novaTransacao } from '@/lib/infra/repositorio';
 import { getCurrentRound } from '@/lib/gameLoop';
-import type { Funcoes, Conta, Contrato, Item, Funcao, Prazo } from '@/lib/dominio/tipos';
+import type { Conta, Contrato, Item, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS, CANDIDATOS } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, CAMPANHAS } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-import { maxEquipe, ajustes, centavos, reais, naLoja, normalizar, salarioDe, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
+import { ajustes, centavos, reais, naLoja, normalizar, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
@@ -14,42 +14,7 @@ import { simularLeva } from '@/lib/operacao/leva';
 export { simularLeva } from '@/lib/operacao/leva';
 import { operar, exigir } from '@/lib/operacao/operar';
 export { comprar, expor, ajustarMargem } from '@/lib/operacao/acoes-estoque';
-
-/** O primeiro salário é pago na contratação; os próximos viram contas a pagar. */
-export async function contratar(userId: string, companyId: string, funcao: Funcao, nivel: number) {
-  const nome = CANDIDATOS[funcao][nivel];
-  const novo = { companyId, ownerId: userId, funcao, nivel, nome };
-  const batch = await operar(userId, companyId, (c, rodada, equipe) => {
-    if (equipe.some((e) => e.funcao === funcao)) throw new Error('Essa função já está ocupada.');
-    if (equipe.length >= maxEquipe(c)) throw new Error('Sem vaga. Amplie Funcionários em Estrutura.');
-    c.pagas = c.pagas.filter((id: string) => !id.startsWith(`sal_${funcao}_`));
-    gerarContas(c, [...equipe, novo], rodada);
-    if (c.retorno) delete c.retorno[funcao];
-    return salarioDe(c, novo);
-  });
-  batch.salvarFuncionario(`${companyId}_${funcao}`, novo);
-  await batch.confirmar();
-}
-
-/** Demitir não gasta turno; salários ainda não vencidos são cancelados. */
-export async function demitir(id: string) {
-  const e = await lerFuncionario(id);
-  const c = { ...(await lerLoja(e.companyId)) };
-  const rodada = getCurrentRound();
-  if (e.funcao === 'comprador') c.funcoes = { ...c.funcoes, comprador: ajustes(c, [e]).comprador };
-  c.contas = (c.contas ?? []).filter((x: Conta) => !(x.id.startsWith(`sal_${e.funcao}_`) && x.vence > rodada));
-  if (c.retorno) delete c.retorno[e.funcao];
-  const batch = novaTransacao();
-  batch.salvarLoja(e.companyId, c);
-  batch.apagarFuncionario(id);
-  await batch.confirmar();
-}
-
-/** Muda um ajuste de função. Não gasta turno. */
-export async function ajustar<K extends keyof Funcoes>(companyId: string, funcao: K, valor: Funcoes[K]) {
-  const c = await lerLoja(companyId);
-  await salvarLoja(companyId, { ...c, funcoes: { ...c.funcoes, [funcao]: valor } });
-}
+export { contratar, demitir, ajustar } from '@/lib/operacao/acoes-equipe';
 
 export async function configurarPrazo(companyId: string, aPrazo: boolean) {
   const c = await lerLoja(companyId);

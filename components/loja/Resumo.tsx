@@ -1,11 +1,12 @@
 'use client';
 
+import { qualidadeDe } from '@/lib/dominio/regras';
 import { CATALOGO, type Loja } from '@/lib/produtos';
 import { precoVenda } from '@/lib/dominio/regras';
 import type { AreaId, Item } from '@/lib/dominio/tipos';
 import { Cartao, Linha, brl } from '@/components/loja/ui';
 
-const estrelasDe = (loja: Loja, id: string) => CATALOGO[loja].find((p) => p.id === id)!.estrelas;
+const estrelasDe = (loja: Loja, i: Item) => qualidadeDe(i, CATALOGO[loja].find((p) => p.id === i.productId)!);
 const nota = (n: number) => n.toFixed(1).replace('.', ',');
 
 /** Cartão no modelo da referência: caixa com quantidade à esquerda, detalhes à direita. */
@@ -36,7 +37,7 @@ export function exposto(loja: Loja, itens: Item[], area?: AreaId) {
       qtd += v!.qtd;
       custo += v!.qtd * i.cost;
       venda += v!.qtd * precoVenda(i.cost, v!.margem);
-      estrelas += v!.qtd * estrelasDe(loja, i.productId);
+      estrelas += v!.qtd * estrelasDe(loja, i);
     }
   return { qtd, custo, venda, estrelas: qtd ? estrelas / qtd : 0 };
 }
@@ -58,7 +59,7 @@ export function Estoque({ loja, itens, total, onClick }: { loja: Loja; itens: It
   const faixas = [0, 0, 0, 0, 0];
   let qtd = 0, custo = 0, estrelas = 0;
   for (const i of itens) {
-    const e = estrelasDe(loja, i.productId);
+    const e = estrelasDe(loja, i);
     qtd += i.stock;
     custo += i.stock * i.cost;
     estrelas += i.stock * e;

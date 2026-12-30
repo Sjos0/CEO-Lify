@@ -3,7 +3,7 @@ import { MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
 import { gerou } from '@/lib/aprendizado';
 import type { Evento, Hora, Item, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
-import { centavos, reais, precoVenda, atrasadas } from '@/lib/dominio/regras';
+import { centavos, reais, precoVenda, atrasadas, qualidadeDe, margemPercebida } from '@/lib/dominio/regras';
 import { anotar, gerarContas } from '@/lib/operacao/contas';
 import { quem, revisarSalarios, trabalharEquipe } from '@/lib/operacao/funcionarios';
 import { coletor, processarSinais } from '@/lib/operacao/feedbacks';
@@ -41,14 +41,17 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
       atendimento.vazio();
       continue;
     }
-    const { alvo, vaga, produto } = escolha;
+    const { alvo, vaga } = escolha;
+    // O cliente avalia a qualidade do que está na loja, não a do catálogo.
+    const produto = { ...escolha.produto, estrelas: Math.round(qualidadeDe(alvo.i, escolha.produto) * 10) / 10 };
+    const percebida = margemPercebida(alvo.i, escolha.produto, vaga.margem);
     const [minima, maxima] = MARGEM_SUGERIDA[loja];
     const preco = precoVenda(alvo.i.cost, vaga.margem);
-    const caro = vaga.margem > maxima;
+    const caro = percebida > maxima;
     const onde = AREAS.find((a) => a.id === alvo.a.id)!.nome;
-    const { interessado, convencido } = avaliarInteresse(loja, vaga.margem, produto, vendedor, condicoes, sorte);
+    const { interessado, convencido } = avaliarInteresse(loja, percebida, produto, vendedor, condicoes, sorte);
     if (!interessado) {
-      atendimento.semInteresse({ produto, vaga, preco, maxima, minima, caro, onde, area: alvo.a.id });
+      atendimento.semInteresse({ produto, vaga, percebida, preco, maxima, minima, caro, onde, area: alvo.a.id });
       continue;
     }
     const n = Math.min(vaga.qtd, sorte() < 0.6 ? 2 : 1);

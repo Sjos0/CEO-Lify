@@ -33,13 +33,13 @@ export function coletor(loja: Loja, itens: Item[], t: number) {
         feedbacks.push('Não encontrou produtos.');
         avaliar({ comprou: false, gostou: 'Nada em especial.', naoGostou: 'O mostruário estava vazio.', motivo: 'Não havia nenhum produto exposto.' }, { motivo: 'falta' });
       },
-      semInteresse({ produto, vaga, preco, maxima, minima, caro, onde, area }: { produto: Produto; vaga: { margem: number }; preco: number; maxima: number; minima: number; caro: boolean; onde: string; area: AreaId }) {
+      semInteresse({ produto, vaga, percebida, preco, maxima, minima, caro, onde, area }: { produto: Produto; vaga: { margem: number }; percebida: number; preco: number; maxima: number; minima: number; caro: boolean; onde: string; area: AreaId }) {
         feedbacks.push('Não teve interesse pelos produtos.');
         const motivo = caro ? `${produto.nome} estava caro: ${reais(preco)}, com margem de ${vaga.margem}% (sugerida até ${maxima}%).`
-          : vaga.margem > (minima + maxima) / 2 ? `Achou ${reais(preco)} um pouco caro por ${produto.nome}.`
+          : percebida > (minima + maxima) / 2 ? `Achou ${reais(preco)} um pouco caro por ${produto.nome}.`
           : produto.estrelas < 3.5 ? `Não gostou da qualidade de ${produto.nome} (★ ${produto.estrelas}).`
           : `Olhou ${produto.nome}, mas não decidiu levar.`;
-        const tipo: Motivo = caro || vaga.margem > (minima + maxima) / 2 ? 'preço' : 'não gostou';
+        const tipo: Motivo = caro || percebida > (minima + maxima) / 2 ? 'preço' : 'não gostou';
         avaliar({ comprou: false, produto: produto.id, gostou: caro ? `Viu ${produto.nome} em ${onde}.` : `O preço de ${produto.nome} e a exposição em ${onde}.`, naoGostou: motivo, motivo }, { motivo: tipo, critica: tipo, area });
       },
       desistiu(produto: Produto, item: string, cheio: number, motivo: string) {

@@ -3,16 +3,17 @@ import { lerUsuario, lerLoja, lerFuncionario, listarLojas, listarItens, listarFu
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { aprender, gerou, registrar, resumir, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
-import type { Funcoes, Boleto, Conta, Contrato, Evento, Hora, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
+import type { Funcoes, Conta, Contrato, Evento, Hora, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, CAMPANHAS, CANDIDATOS, FUNCOES, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, CAMPANHAS, CANDIDATOS, FUNCOES, AREAS } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-import { maxEquipe, ajustes, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
+import { maxEquipe, ajustes, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 import { anotar, gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 export { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
 import { quem, revisarSalarios, trabalharEquipe, reorganizar } from '@/lib/operacao/funcionarios';
 export { reorganizar } from '@/lib/operacao/funcionarios';
+import { condicoesPrazo, escolherPagamento, fecharPagamento, agendarParcelas, type AReceber } from '@/lib/operacao/pagamentos';
 import { receberVencidos } from '@/lib/operacao/recebimentos';
 
 /** Gasta 1 turno e aplica a mudança na loja, tudo de uma vez. A função devolve o custo, pago do caixa. */
@@ -253,15 +254,11 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   const vendedor = ativa.get('vendedor');
   // Vendas a prazo só existem com Operador de Caixa ativo; ele recebe o que venceu.
   const operador = ativa.get('caixa');
-  const prazo = !!(operador && c.aPrazo && (regrasPrazo(c).parcCartao || regrasPrazo(c).boleto));
-  const regras = regrasPrazo(c);
-  // Extra de movimento e de procura pelo parcelamento; o acréscimo afasta um pouco.
-  const acrescimo = regras.juros + (regras.parcCartao && !regras.boleto ? taxaCartao(regras) : 0);
-  const atracao = 1 + Math.max(0, 0.08 + 0.02 * regras.parcelas - 0.006 * acrescimo);
-  const procura = Math.min(0.75, Math.max(0.05, 0.32 + 0.08 * regras.parcelas - 0.02 * acrescimo - regras.entrada / 500));
+  const condicoes = condicoesPrazo(c, operador);
+  const { prazo, regras, atracao } = condicoes;
   if (c.doPrazo?.rodada !== rodada) c.doPrazo = { rodada, total: 0, prazo: 0 };
   const recebido = receberVencidos(c, rodada, t, sorte, eventos);
-  const aReceber = new Map<number, { valor: number; itens: string[]; boletos: Boleto[] }>();
+  const aReceber: AReceber = new Map();
   let fiado = 0, avista = 0, bruto = 0;
   const feedbacks: string[] = [];
   const avaliacoes: Avaliacao[] = [];
@@ -320,42 +317,9 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
       eventos.push({ t, produto: alvo.i.productId, msg: `❌ ${visitante} cancelou ${item} (${reais(cheio)})`, detalhes: [`Motivo: ${motivo}.`, 'O produto continua na loja.'] });
     };
 
-    // Quem quer parcelar passa pela parcela mínima, pelo teto e pela análise de crédito.
-    const financiado = cheio * (1 - regras.entrada / 100);
-    const parcelas = regras.minima ? Math.min(regras.parcelas, Math.floor(financiado / regras.minima)) : regras.parcelas;
-    let depois = prazo && sorte() < procura;
-    let recusa = '';
-    const noCartao = depois && regras.parcCartao && (!regras.boleto || sorte() < 0.6);
-    if (depois) {
-      let chance = 0;
-      if (parcelas < 1) [recusa, chance] = [`valor abaixo da parcela mínima de ${reais(regras.minima)}`, 0.2];
-      else if (c.doPrazo.prazo + cheio > ((c.doPrazo.total + cheio) * regras.limite) / 100 + FOLGA_TETO) [recusa, chance] = [`teto de ${regras.limite}% de vendas a prazo atingido`, 0.2];
-      else if (!noCartao && regras.analise === 'rigorosa' && sorte() >= 0.7) [recusa, chance] = ['crédito não aprovado', 0.4];
-      if (recusa) {
-        depois = false;
-        if (sorte() < chance) { desistir(recusa); continue; }
-      }
-    }
-    let forma = '', valor = cheio, taxaVista = 0;
-    if (!depois) {
-      const escolha = sorte();
-      const pix = 0.5 + regras.descontoPix * 0.02;
-      const quer = escolha < pix ? 'Pix' : escolha < pix + 0.15 ? 'Débito' : escolha < pix + 0.3 ? 'Crédito à vista' : 'Dinheiro';
-      const aceitas = { Dinheiro: regras.dinheiro, Pix: regras.pix, 'Débito': regras.debito, 'Crédito à vista': regras.credito };
-      const outra = (Object.keys(aceitas) as (keyof typeof aceitas)[]).find((f) => aceitas[f]);
-      if (!outra) { desistir('a loja não aceita pagamento à vista'); continue; }
-      if (!aceitas[quer] && sorte() < 0.15) { desistir(`a loja não aceita ${quer}`); continue; }
-      forma = aceitas[quer] ? quer : outra;
-      if (forma === 'Pix') valor = centavos(cheio * (1 - regras.descontoPix / 100));
-      taxaVista = forma === 'Débito' ? regras.taxaDebito : forma === 'Crédito à vista' ? regras.taxaCredito : 0;
-      // Quanto maior a taxa cobrada, mais cliente muda de forma ou desiste.
-      if (taxaVista && sorte() < taxaVista / 50) {
-        const semTaxa = regras.pix ? 'Pix' : regras.dinheiro ? 'Dinheiro' : '';
-        if (!semTaxa) { desistir(`achou alta a taxa de ${taxaVista}% no cartão`); continue; }
-        forma = semTaxa; taxaVista = 0;
-        if (forma === 'Pix') valor = centavos(cheio * (1 - regras.descontoPix / 100));
-      }
-    }
+    const pagamento = escolherPagamento(c, condicoes, cheio, sorte);
+    if (pagamento.desistiu !== undefined) { desistir(pagamento.desistiu); continue; }
+    const { depois, recusa, valor } = pagamento;
 
     const faltouUnidade = n === 1 && vaga.qtd === 1;
     vaga.qtd -= n;
@@ -363,44 +327,11 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
     compradores++; unidades += n; receita += valor; bruto += valor; lucro += valor - alvo.i.cost * n;
     c.doPrazo.total += cheio;
     const detalhes = [`Produto: ${item}`, `Preço unitário: ${reais(cheio / n)}`, `Total (${n}x): ${reais(cheio)}`];
-    if (depois) {
-      c.doPrazo.prazo += cheio;
-      fiado += valor;
-      const entrada = valor - financiado;
-      const pct = regras.juros;
-      const taxaPct = noCartao ? taxaCartao(regras, parcelas) : 0;
-      const juros = (financiado * pct) / 100;
-      // A taxa é cobrada do cliente e fica com a loja.
-      const taxa = (financiado * taxaPct) / 100;
-      const liquido = financiado + juros + taxa;
-      const parcela = liquido / parcelas;
-      avista += entrada;
-      receita += juros + taxa; lucro += juros + taxa;
-      forma = `${noCartao ? 'Cartão de crédito' : 'Crediário / boleto'} ${parcelas}x de ${reais(parcela)}`;
-      if (entrada) detalhes.push(`Entrada: ${reais(entrada)}`);
-      if (juros) detalhes.push(`Acréscimo de ${pct.toLocaleString('pt-BR')}%: ${reais(juros)}`);
-      if (taxa) detalhes.push(`Taxa da maquininha (${taxaPct.toLocaleString('pt-BR')}%) paga pelo cliente: ${reais(taxa)}`);
-      if (noCartao && regras.antecipar) {
-        avista += liquido;
-        detalhes.push(`Antecipado: ${reais(liquido)} entrou no caixa agora.`);
-      } else for (let k = 1; k <= parcelas; k++) {
-        const conta = aReceber.get(rodada + k) ?? { valor: 0, itens: [], boletos: [] };
-        const v = centavos(liquido / parcelas);
-        const d = `Parcela ${k}/${parcelas} de ${item} (${noCartao ? 'cartão' : 'boleto'})`;
-        conta.valor += v;
-        if (noCartao) conta.itens.push(`${d}: ${reais(v)}`);
-        else conta.boletos.push({ venda: `${t}_${visitante}`, d, v, risco: (regras.analise === 'todos' ? 0.08 : 0.01) / parcelas });
-        aReceber.set(rodada + k, conta);
-        detalhes.push(`Parcela ${k}/${parcelas}: ${reais(v)} na rodada ${rodada + k}`);
-      }
-    } else {
-      if (recusa) detalhes.push(`Não parcelou (${recusa}); pagou à vista.`);
-      if (valor < cheio) detalhes.push(`Desconto no Pix: ${reais(cheio - valor)}`);
-      const taxa = centavos((valor * taxaVista) / 100);
-      if (taxa) detalhes.push(`Taxa da maquininha (${taxaVista.toLocaleString('pt-BR')}%) paga pelo cliente: ${reais(taxa)}`);
-      avista += taxa; lucro += taxa; receita += taxa;
-      detalhes.push(`Recebido agora: ${reais(valor + taxa)}`);
-    }
+    const fechado = fecharPagamento(c, pagamento, regras, { cheio, item, t, visitante, rodada, detalhes, aReceber });
+    const { forma } = fechado;
+    fiado += fechado.fiado;
+    for (const v of fechado.entradas) avista += v;
+    receita += fechado.extra; lucro += fechado.extra;
     if (convencido) detalhes.push(`${quem(vendedor)} convenceu o cliente.`);
     detalhes.splice(3, 0, `Pagamento: ${forma}`);
     feedbacks.push(`Comprou ${item} · ${forma}.`);
@@ -422,16 +353,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   }
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
 
-  for (const [vence, { valor: v, itens: novos, boletos }] of aReceber) {
-    c.receber ??= [];
-    const conta = c.receber.find((x: any) => x.vence === vence);
-    if (conta) {
-      conta.itens = [...(conta.itens ?? [`Saldo anterior: ${reais(conta.valor)}`]), ...novos].slice(-60);
-      conta.valor = centavos(conta.valor + v);
-    } else c.receber.push({ vence, valor: centavos(v), itens: novos.slice(-60) });
-    if (boletos.length) (c.receber.find((x: any) => x.vence === vence).boletos ??= []).push(...boletos);
-  }
-  c.receber?.sort((a: any, b: any) => a.vence - b.vence);
+  agendarParcelas(c, aReceber);
   // À vista entra o que foi pago; das vendas parceladas, só a entrada e o antecipado.
   const entrou = centavos(bruto - fiado + avista + recebido);
   c.companyCash = centavos(c.companyCash + entrou);

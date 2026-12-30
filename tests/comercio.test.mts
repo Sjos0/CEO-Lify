@@ -1,3 +1,4 @@
+process.env.TZ = 'America/Sao_Paulo'; // o movimento varia com a hora local
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -174,10 +175,11 @@ test('atividade detalha Pix, parcelas e cancelamentos, e o caixa fecha', () => {
   const c: any = { offerId: 'ferragens', companyCash: 0, aPrazo: true, prazo: { parcelas: 2, descontoPix: 10 } };
   const itens = [{ id: 'p', productId: 'parafuso', cost: 8, stock: 0, areas: { centro: { qtd: 500, alvo: 500, margem: 20 } } }];
   let pix = false, parcelado = false, cancelou = false, somado = 0;
+  const inicio = new Date('2026-12-30T12:00:00-03:00').getTime(); // horário fixo: de madrugada entra pouca gente
   for (let i = 0; i < 600; i++) {
     const antes = c.companyCash;
-    R.simularLeva(c, itens, [{ funcao: 'caixa', nivel: 0 }], i * 20000, 1, sorte);
-    for (const e of c.feed.filter((x: any) => Math.floor(x.t / 20000) === i)) {
+    R.simularLeva(c, itens, [{ funcao: 'caixa', nivel: 0 }], inicio + i * 20000, 1, sorte);
+    for (const e of c.feed.filter((x: any) => Math.floor((x.t - inicio) / 20000) === i)) {
       pix ||= e.msg.includes('Pix'); parcelado ||= e.msg.includes('2x de'); cancelou ||= e.msg.includes('cancelou');
       const r = e.detalhes?.find((d: string) => d.startsWith('Recebido agora'));
       if (r) somado += Number(r.split('R$ ')[1].replace(',', '.'));

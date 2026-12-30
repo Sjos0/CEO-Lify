@@ -1,6 +1,7 @@
 // Caixa de entrada: relatórios por rodada, avisos, marcos do Pai e novidades da versão.
 import { db, collection, doc, getDoc, getDocs, query, where, writeBatch } from '@/lib/localdb';
-import { atrasadas, noEstoque, naLoja, normalizar, type Conta } from '@/lib/comercio';
+import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
+import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
 export const VERSAO = '1.8.3';

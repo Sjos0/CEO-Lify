@@ -1,0 +1,957 @@
+{
+ "loja": {
+  "name": "Loja",
+  "ownerId": "local",
+  "offerId": "ferragens",
+  "imovelId": "padrao",
+  "companyCash": 60000,
+  "nivelEquipe": 2,
+  "contas": [
+   {
+    "id": "energia_2",
+    "desc": "Serviço de energia",
+    "valor": 150,
+    "vence": 2
+   },
+   {
+    "id": "agua_2",
+    "desc": "Serviço de água",
+    "valor": 150,
+    "vence": 2
+   },
+   {
+    "id": "energia_3",
+    "desc": "Serviço de energia",
+    "valor": 150,
+    "vence": 3
+   },
+   {
+    "id": "agua_3",
+    "desc": "Serviço de água",
+    "valor": 150,
+    "vence": 3
+   },
+   {
+    "id": "energia_4",
+    "desc": "Serviço de energia",
+    "valor": 150,
+    "vence": 4
+   },
+   {
+    "id": "agua_4",
+    "desc": "Serviço de água",
+    "valor": 150,
+    "vence": 4
+   }
+  ],
+  "pagas": [],
+  "geradoAte": 4,
+  "rodadaRetorno": 1,
+  "ultimos": {},
+  "doPrazo": {
+   "rodada": 1,
+   "total": 0,
+   "prazo": 0
+  },
+  "horas": [
+   {
+    "h": 1798642800000,
+    "vendas": 0,
+    "receita": 0,
+    "lucro": 0,
+    "visitantes": 16,
+    "compradores": 0
+   }
+  ],
+  "feed": [
+   {
+    "t": 1798643340000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643200000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643180000,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos.",
+     "Visitante 2: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643100000,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos.",
+     "Visitante 2: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643080000,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos.",
+     "Visitante 2: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643020000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642980000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642940000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642900000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642860000,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos.",
+     "Visitante 2: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642840000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642820000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não encontrou produtos."
+    ],
+    "d": 0
+   }
+  ],
+  "avaliacoes": [
+   {
+    "t": 1798643340000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643200000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643180000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643180000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643100000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643100000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643080000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643080000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798643020000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642980000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642940000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642900000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642860000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642860000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642840000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   },
+   {
+    "t": 1798642820000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Alicate universal no mostruário.",
+    "comprou": false,
+    "gostou": "Nada em especial.",
+    "naoGostou": "O mostruário estava vazio.",
+    "motivo": "Não havia nenhum produto exposto."
+   }
+  ],
+  "lote": {
+   "n": 16,
+   "faltas": {},
+   "elogios": {},
+   "criticas": {},
+   "motivos": {
+    "falta": 16
+   },
+   "areas": {}
+  }
+ },
+ "itens": [],
+ "equipe": [],
+ "trilha": [
+  {
+   "n": 0,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 1,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642820000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642820000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642840000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642840000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "sorteios": 5,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642860000,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos.",
+      "Visitante 2: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642860000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    },
+    {
+     "t": 1798642860000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 5,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642900000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642900000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 7,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642940000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642940000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 9,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642980000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642980000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 11,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643020000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643020000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 13,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 14,
+   "sorteios": 5,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643080000,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos.",
+      "Visitante 2: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643080000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    },
+    {
+     "t": 1798643080000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "sorteios": 5,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643100000,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos.",
+      "Visitante 2: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643100000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    },
+    {
+     "t": 1798643100000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 17,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 18,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 19,
+   "sorteios": 5,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643180000,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos.",
+      "Visitante 2: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643180000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Arame galvanizado no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    },
+    {
+     "t": 1798643180000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643200000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643200000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 22,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 23,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 24,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 25,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 26,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 27,
+   "sorteios": 3,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643340000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não encontrou produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643340000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Alicate universal no mostruário.",
+     "comprou": false,
+     "gostou": "Nada em especial.",
+     "naoGostou": "O mostruário estava vazio.",
+     "motivo": "Não havia nenhum produto exposto."
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 29,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  }
+ ]
+}

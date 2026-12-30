@@ -1,8 +1,9 @@
 'use client';
 
-import {
-  ATRIBUTOS, CAMPANHAS, FUNCOES, ajustar, ajustes, maxEquipe, nivelDe, salarioDe, type Funcao,
-} from '@/lib/comercio';
+import { ATRIBUTOS, CAMPANHAS, FUNCOES } from '@/lib/dominio/constantes';
+import { ajustar } from '@/lib/operacao/acoes-equipe';
+import { ajustes, maxEquipe, nivelDe, salarioDe } from '@/lib/dominio/regras';
+import type { Funcao } from '@/lib/dominio/tipos';
 import { Botao, Cartao, Linha, brl } from '@/components/loja/ui';
 
 const CORES: Record<Funcao, string> = { comprador: '#2980B9', repositor: '#E67E22', vendedor: '#D35400', financeiro: '#16A085', marketing: '#8E44AD', caixa: '#2C3E50' };

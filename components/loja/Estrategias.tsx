@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { CATALOGO, MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
-import {
-  AREAS, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, ajustar, ajustes, ordenados,
-  type AreaId, type Estrategia, type Funcoes, type Item, type Reposicao,
-} from '@/lib/comercio';
+import { AREAS, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO } from '@/lib/dominio/constantes';
+import { ajustar } from '@/lib/operacao/acoes-equipe';
+import { ajustes, ordenados } from '@/lib/dominio/regras';
+import type { AreaId, Estrategia, Funcoes, Item, Reposicao } from '@/lib/dominio/tipos';
 
 const campo = 'w-full rounded-xl border border-gray-200 bg-white p-3';
 const EXPLICA: Record<Estrategia, string> = {

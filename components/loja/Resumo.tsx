@@ -1,7 +1,8 @@
 'use client';
 
 import { CATALOGO, type Loja } from '@/lib/produtos';
-import { precoVenda, type AreaId, type Item } from '@/lib/comercio';
+import { precoVenda } from '@/lib/dominio/regras';
+import type { AreaId, Item } from '@/lib/dominio/tipos';
 import { Cartao, Linha, brl } from '@/components/loja/ui';
 
 const estrelasDe = (loja: Loja, id: string) => CATALOGO[loja].find((p) => p.id === id)!.estrelas;

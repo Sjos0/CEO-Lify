@@ -1,0 +1,6156 @@
+{
+ "sorteios": 22226,
+ "banco": {
+  "users": {
+   "local": {
+    "turns": 50,
+    "personalCash": 0,
+    "createdAt": 1798642800000,
+    "lastTurnUpdate": 1798642800000
+   }
+  },
+  "companies": {
+   "c": {
+    "name": "Loja",
+    "ownerId": "local",
+    "offerId": "ferragens",
+    "imovelId": "padrao",
+    "companyCash": 58150.98,
+    "nivelEquipe": 2,
+    "lastSaleAt": 1798750800000,
+    "aPrazo": true,
+    "prazo": {
+     "parcelas": 2
+    },
+    "contas": [
+     {
+      "id": "energia_2",
+      "desc": "Serviço de energia",
+      "valor": 150,
+      "vence": 2
+     },
+     {
+      "id": "agua_2",
+      "desc": "Serviço de água",
+      "valor": 150,
+      "vence": 2
+     },
+     {
+      "id": "sal_comprador_2",
+      "desc": "Salário + encargos de comprador",
+      "valor": 715,
+      "vence": 2
+     },
+     {
+      "id": "sal_repositor_2",
+      "desc": "Salário + encargos de repositor",
+      "valor": 715,
+      "vence": 2
+     },
+     {
+      "id": "sal_vendedor_2",
+      "desc": "Salário + encargos de vendedor",
+      "valor": 715,
+      "vence": 2
+     },
+     {
+      "id": "sal_caixa_2",
+      "desc": "Salário + encargos de caixa",
+      "valor": 715,
+      "vence": 2
+     },
+     {
+      "id": "energia_3",
+      "desc": "Serviço de energia",
+      "valor": 150,
+      "vence": 3
+     },
+     {
+      "id": "agua_3",
+      "desc": "Serviço de água",
+      "valor": 150,
+      "vence": 3
+     },
+     {
+      "id": "sal_comprador_3",
+      "desc": "Salário + encargos de comprador",
+      "valor": 715,
+      "vence": 3
+     },
+     {
+      "id": "sal_repositor_3",
+      "desc": "Salário + encargos de repositor",
+      "valor": 715,
+      "vence": 3
+     },
+     {
+      "id": "sal_vendedor_3",
+      "desc": "Salário + encargos de vendedor",
+      "valor": 715,
+      "vence": 3
+     },
+     {
+      "id": "sal_caixa_3",
+      "desc": "Salário + encargos de caixa",
+      "valor": 715,
+      "vence": 3
+     },
+     {
+      "id": "energia_4",
+      "desc": "Serviço de energia",
+      "valor": 150,
+      "vence": 4
+     },
+     {
+      "id": "agua_4",
+      "desc": "Serviço de água",
+      "valor": 150,
+      "vence": 4
+     },
+     {
+      "id": "sal_comprador_4",
+      "desc": "Salário + encargos de comprador",
+      "valor": 715,
+      "vence": 4
+     },
+     {
+      "id": "sal_repositor_4",
+      "desc": "Salário + encargos de repositor",
+      "valor": 715,
+      "vence": 4
+     },
+     {
+      "id": "sal_vendedor_4",
+      "desc": "Salário + encargos de vendedor",
+      "valor": 715,
+      "vence": 4
+     },
+     {
+      "id": "sal_caixa_4",
+      "desc": "Salário + encargos de caixa",
+      "valor": 715,
+      "vence": 4
+     },
+     {
+      "id": "energia_5",
+      "desc": "Serviço de energia",
+      "valor": 150,
+      "vence": 5
+     },
+     {
+      "id": "agua_5",
+      "desc": "Serviço de água",
+      "valor": 150,
+      "vence": 5
+     },
+     {
+      "id": "sal_comprador_5",
+      "desc": "Salário + encargos de comprador",
+      "valor": 715,
+      "vence": 5
+     },
+     {
+      "id": "sal_repositor_5",
+      "desc": "Salário + encargos de repositor",
+      "valor": 715,
+      "vence": 5
+     },
+     {
+      "id": "sal_vendedor_5",
+      "desc": "Salário + encargos de vendedor",
+      "valor": 715,
+      "vence": 5
+     },
+     {
+      "id": "sal_caixa_5",
+      "desc": "Salário + encargos de caixa",
+      "valor": 715,
+      "vence": 5
+     }
+    ],
+    "pagas": [],
+    "geradoAte": 5,
+    "rodadaRetorno": 2,
+    "ultimos": {
+     "repositor": 1798750600000,
+     "comprador": 1798750620000
+    },
+    "doPrazo": {
+     "rodada": 2,
+     "total": 57196.95999999987,
+     "prazo": 22881.560000000056
+    },
+    "horas": [
+     {
+      "h": 1798668000000,
+      "vendas": 166,
+      "receita": 3591.51,
+      "lucro": 625.19,
+      "visitantes": 147,
+      "compradores": 105
+     },
+     {
+      "h": 1798671600000,
+      "vendas": 111,
+      "receita": 2627.86,
+      "lucro": 454.54,
+      "visitantes": 105,
+      "compradores": 70
+     },
+     {
+      "h": 1798675200000,
+      "vendas": 135,
+      "receita": 2829.72,
+      "lucro": 490.44,
+      "visitantes": 110,
+      "compradores": 82
+     },
+     {
+      "h": 1798678800000,
+      "vendas": 127,
+      "receita": 2670.79,
+      "lucro": 462.71,
+      "visitantes": 109,
+      "compradores": 79
+     },
+     {
+      "h": 1798682400000,
+      "vendas": 110,
+      "receita": 2783.78,
+      "lucro": 490.34,
+      "visitantes": 91,
+      "compradores": 72
+     },
+     {
+      "h": 1798686000000,
+      "vendas": 95,
+      "receita": 2354.95,
+      "lucro": 408.95,
+      "visitantes": 85,
+      "compradores": 57
+     },
+     {
+      "h": 1798689600000,
+      "vendas": 76,
+      "receita": 1940.14,
+      "lucro": 340.58,
+      "visitantes": 69,
+      "compradores": 47
+     },
+     {
+      "h": 1798693200000,
+      "vendas": 73,
+      "receita": 1917.7,
+      "lucro": 333.98,
+      "visitantes": 64,
+      "compradores": 46
+     },
+     {
+      "h": 1798696800000,
+      "vendas": 63,
+      "receita": 1653.81,
+      "lucro": 286.53,
+      "visitantes": 56,
+      "compradores": 40
+     },
+     {
+      "h": 1798700400000,
+      "vendas": 80,
+      "receita": 2193.78,
+      "lucro": 380.5,
+      "visitantes": 64,
+      "compradores": 50
+     },
+     {
+      "h": 1798704000000,
+      "vendas": 84,
+      "receita": 2144.55,
+      "lucro": 371.63,
+      "visitantes": 69,
+      "compradores": 52
+     },
+     {
+      "h": 1798707600000,
+      "vendas": 81,
+      "receita": 1982.12,
+      "lucro": 342.72,
+      "visitantes": 68,
+      "compradores": 51
+     },
+     {
+      "h": 1798711200000,
+      "vendas": 103,
+      "receita": 2433.05,
+      "lucro": 428.45,
+      "visitantes": 94,
+      "compradores": 65
+     },
+     {
+      "h": 1798714800000,
+      "vendas": 126,
+      "receita": 2442.28,
+      "lucro": 423.96,
+      "visitantes": 101,
+      "compradores": 81
+     },
+     {
+      "h": 1798718400000,
+      "vendas": 124,
+      "receita": 2456.88,
+      "lucro": 425.8,
+      "visitantes": 106,
+      "compradores": 78
+     },
+     {
+      "h": 1798722000000,
+      "vendas": 169,
+      "receita": 3671.8,
+      "lucro": 638.32,
+      "visitantes": 140,
+      "compradores": 102
+     },
+     {
+      "h": 1798725600000,
+      "vendas": 214,
+      "receita": 4435.38,
+      "lucro": 769.06,
+      "visitantes": 173,
+      "compradores": 137
+     },
+     {
+      "h": 1798729200000,
+      "vendas": 208,
+      "receita": 4542.14,
+      "lucro": 794.78,
+      "visitantes": 169,
+      "compradores": 131
+     },
+     {
+      "h": 1798732800000,
+      "vendas": 206,
+      "receita": 4165.29,
+      "lucro": 728.13,
+      "visitantes": 166,
+      "compradores": 129
+     },
+     {
+      "h": 1798736400000,
+      "vendas": 225,
+      "receita": 5279.83,
+      "lucro": 914.99,
+      "visitantes": 189,
+      "compradores": 149
+     },
+     {
+      "h": 1798740000000,
+      "vendas": 204,
+      "receita": 3898.47,
+      "lucro": 675.27,
+      "visitantes": 173,
+      "compradores": 128
+     },
+     {
+      "h": 1798743600000,
+      "vendas": 229,
+      "receita": 5457.13,
+      "lucro": 945.41,
+      "visitantes": 187,
+      "compradores": 143
+     },
+     {
+      "h": 1798747200000,
+      "vendas": 208,
+      "receita": 4716.33,
+      "lucro": 825.45,
+      "visitantes": 193,
+      "compradores": 128
+     },
+     {
+      "h": 1798750800000,
+      "vendas": 2,
+      "receita": 16.8,
+      "lucro": 2.8,
+      "visitantes": 1,
+      "compradores": 1
+     }
+    ],
+    "feed": [
+     {
+      "t": 1798750800001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arruela (pacote) · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750800000,
+      "produto": "arruela",
+      "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 16,80"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750780001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame recozido · Crédito à vista."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750780000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 1x Arame recozido por R$ 32,45 · Crédito à vista",
+      "detalhes": [
+       "Produto: 1x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (1x): R$ 32,45",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,81",
+       "Recebido agora: R$ 33,26"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750760001,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Comprou 2x Arruela (pacote) · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750760000,
+      "produto": "arruela",
+      "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 16,80"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750720002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame galvanizado · Cartão de crédito 2x de R$ 17,63.",
+       "Visitante 2: Comprou 1x Martelo de madeira · Dinheiro."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750720001,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 2 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750720000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Cartão de crédito 2x de R$ 17,63",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Cartão de crédito 2x de R$ 17,63",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,69",
+       "Parcela 1/2: R$ 17,63 na rodada 3",
+       "Parcela 2/2: R$ 17,63 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750660001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame recozido · Cartão de crédito 2x de R$ 16,55."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750660000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 1x Arame recozido por R$ 32,45 · Cartão de crédito 2x de R$ 16,55",
+      "detalhes": [
+       "Produto: 1x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (1x): R$ 32,45",
+       "Pagamento: Cartão de crédito 2x de R$ 16,55",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,65",
+       "Parcela 1/2: R$ 16,55 na rodada 3",
+       "Parcela 2/2: R$ 16,55 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750640000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750620001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750620000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "9x Arruela (pacote) por R$ 63,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750600002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Comprou 2x Chave de fenda · Cartão de crédito 2x de R$ 11,02."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750600001,
+      "produto": "chave-de-fenda",
+      "msg": "✅ Visitante 2 comprou 2x Chave de fenda por R$ 21,60 · Cartão de crédito 2x de R$ 11,02",
+      "detalhes": [
+       "Produto: 2x Chave de fenda",
+       "Preço unitário: R$ 10,80",
+       "Total (2x): R$ 21,60",
+       "Pagamento: Cartão de crédito 2x de R$ 11,02",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,43",
+       "Parcela 1/2: R$ 11,02 na rodada 3",
+       "Parcela 2/2: R$ 11,02 na rodada 4",
+       "vendedor convenceu o cliente."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750600000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "3x Arruela (pacote) em Vitrine",
+       "6x Alicate de bico em Centro da loja"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750580001,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Alicate de bico · Dinheiro.",
+       "Visitante 2: Não teve interesse pelos produtos."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750580000,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 1 comprou 2x Alicate de bico por R$ 43,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 2x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (2x): R$ 43,20",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 43,20"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750560001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Alicate de bico · Dinheiro."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750560000,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 1 comprou 2x Alicate de bico por R$ 43,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 2x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (2x): R$ 43,20",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 43,20"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750520002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arruela (pacote) · Cartão de crédito 2x de R$ 8,57.",
+       "Visitante 2: Comprou 1x Arame galvanizado · Pix."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750520001,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 2 comprou 1x Arame galvanizado por R$ 34,56 · Pix",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 34,56"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750520000,
+      "produto": "arruela",
+      "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Cartão de crédito 2x de R$ 8,57",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Cartão de crédito 2x de R$ 8,57",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,34",
+       "Parcela 1/2: R$ 8,57 na rodada 3",
+       "Parcela 2/2: R$ 8,57 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750480001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Alicate de bico · Dinheiro."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750480000,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 1 comprou 2x Alicate de bico por R$ 43,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 2x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (2x): R$ 43,20",
+       "Pagamento: Dinheiro",
+       "Não parcelou (teto de 40% de vendas a prazo atingido); pagou à vista.",
+       "Recebido agora: R$ 43,20"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750440000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750380002,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Cancelou a compra de 2x Arame recozido (R$ 64,90): teto de 40% de vendas a prazo atingido."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750380001,
+      "produto": "arame-recozido",
+      "msg": "❌ Visitante 1 cancelou 2x Arame recozido (R$ 64,90)",
+      "detalhes": [
+       "Motivo: teto de 40% de vendas a prazo atingido.",
+       "O produto continua na loja."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750380000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "14x Martelo de madeira por R$ 224,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750360001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750360000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "4x Martelo de madeira em Frente da loja",
+       "2x Parafuso (pacote) em Fundos",
+       "8x Arruela (pacote) em Vitrine"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750260001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Cancelou a compra de 1x Arame galvanizado (R$ 34,56): teto de 40% de vendas a prazo atingido."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750260000,
+      "produto": "arame-galvanizado",
+      "msg": "❌ Visitante 1 cancelou 1x Arame galvanizado (R$ 34,56)",
+      "detalhes": [
+       "Motivo: teto de 40% de vendas a prazo atingido.",
+       "O produto continua na loja."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750240000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750220000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750200002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Cartão de crédito 2x de R$ 33,10.",
+       "Visitante 2: Comprou 2x Parafuso (pacote) · Cartão de crédito 2x de R$ 9,79."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750200001,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 2 comprou 2x Parafuso (pacote) por R$ 19,20 · Cartão de crédito 2x de R$ 9,79",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Cartão de crédito 2x de R$ 9,79",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,38",
+       "Parcela 1/2: R$ 9,79 na rodada 3",
+       "Parcela 2/2: R$ 9,79 na rodada 4"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750200000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Cartão de crédito 2x de R$ 33,10",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Cartão de crédito 2x de R$ 33,10",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 1,30",
+       "Parcela 1/2: R$ 33,10 na rodada 3",
+       "Parcela 2/2: R$ 33,10 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750180000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750160001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Martelo de madeira · Cartão de crédito 2x de R$ 19,58."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750160000,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Cartão de crédito 2x de R$ 19,58",
+      "detalhes": [
+       "Produto: 2x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (2x): R$ 38,40",
+       "Pagamento: Cartão de crédito 2x de R$ 19,58",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,77",
+       "Parcela 1/2: R$ 19,58 na rodada 3",
+       "Parcela 2/2: R$ 19,58 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750140003,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame galvanizado · Cartão de crédito 2x de R$ 17,63.",
+       "Visitante 2: Comprou 1x Arruela (pacote) · Cartão de crédito 2x de R$ 4,28."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798750140002,
+      "produto": "arruela",
+      "msg": "✅ Visitante 2 comprou 1x Arruela (pacote) por R$ 8,40 · Cartão de crédito 2x de R$ 4,28",
+      "detalhes": [
+       "Produto: 1x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (1x): R$ 8,40",
+       "Pagamento: Cartão de crédito 2x de R$ 4,28",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,17",
+       "Parcela 1/2: R$ 4,28 na rodada 3",
+       "Parcela 2/2: R$ 4,28 na rodada 4"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750140001,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Cartão de crédito 2x de R$ 17,63",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Cartão de crédito 2x de R$ 17,63",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,69",
+       "Parcela 1/2: R$ 17,63 na rodada 3",
+       "Parcela 2/2: R$ 17,63 na rodada 4"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750140000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "11x Martelo de madeira por R$ 176,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750120003,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arruela (pacote) · Débito.",
+       "Visitante 2: Comprou 2x Arame galvanizado · Crediário / boleto 2x de R$ 34,56."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798750120002,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 2 comprou 2x Arame galvanizado por R$ 69,12 · Crediário / boleto 2x de R$ 34,56",
+      "detalhes": [
+       "Produto: 2x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (2x): R$ 69,12",
+       "Pagamento: Crediário / boleto 2x de R$ 34,56",
+       "Parcela 1/2: R$ 34,56 na rodada 3",
+       "Parcela 2/2: R$ 34,56 na rodada 4"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798750120001,
+      "produto": "arruela",
+      "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Débito",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Débito",
+       "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,25",
+       "Recebido agora: R$ 17,05"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750120000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "3x Chave de fenda em Fundos",
+       "7x Arruela (pacote) em Vitrine",
+       "1x Alicate de bico em Centro da loja"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750060001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Chave de fenda · Cartão de crédito 2x de R$ 5,51."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750060000,
+      "produto": "chave-de-fenda",
+      "msg": "✅ Visitante 1 comprou 1x Chave de fenda por R$ 10,80 · Cartão de crédito 2x de R$ 5,51",
+      "detalhes": [
+       "Produto: 1x Chave de fenda",
+       "Preço unitário: R$ 10,80",
+       "Total (1x): R$ 10,80",
+       "Pagamento: Cartão de crédito 2x de R$ 5,51",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,22",
+       "Parcela 1/2: R$ 5,51 na rodada 3",
+       "Parcela 2/2: R$ 5,51 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798750000001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame galvanizado · Crediário / boleto 2x de R$ 17,28."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798750000000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Crediário / boleto 2x de R$ 17,28",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Crediário / boleto 2x de R$ 17,28",
+       "Parcela 1/2: R$ 17,28 na rodada 3",
+       "Parcela 2/2: R$ 17,28 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749980001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Alicate de bico · Cartão de crédito 2x de R$ 11,02."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749980000,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 1 comprou 1x Alicate de bico por R$ 21,60 · Cartão de crédito 2x de R$ 11,02",
+      "detalhes": [
+       "Produto: 1x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (1x): R$ 21,60",
+       "Pagamento: Cartão de crédito 2x de R$ 11,02",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,43",
+       "Parcela 1/2: R$ 11,02 na rodada 3",
+       "Parcela 2/2: R$ 11,02 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749960002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Martelo de madeira · Crédito à vista.",
+       "Visitante 2: Comprou 1x Martelo de madeira · Dinheiro."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749960001,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 2 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 19,20",
+       "vendedor convenceu o cliente."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749960000,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Crédito à vista",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,48",
+       "Recebido agora: R$ 19,68"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749940000,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749920001,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arruela (pacote) · Cartão de crédito 2x de R$ 8,57.",
+       "Visitante 2: Não teve interesse pelos produtos."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749920000,
+      "produto": "arruela",
+      "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Cartão de crédito 2x de R$ 8,57",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Cartão de crédito 2x de R$ 8,57",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,34",
+       "Parcela 1/2: R$ 8,57 na rodada 3",
+       "Parcela 2/2: R$ 8,57 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749900003,
+      "msg": "3 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Comprou 2x Arruela (pacote) · Crédito à vista.",
+       "Visitante 3: Comprou 2x Chave de fenda · Pix."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749900002,
+      "produto": "chave-de-fenda",
+      "msg": "✅ Visitante 3 comprou 2x Chave de fenda por R$ 21,60 · Pix",
+      "detalhes": [
+       "Produto: 2x Chave de fenda",
+       "Preço unitário: R$ 10,80",
+       "Total (2x): R$ 21,60",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 21,60"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749900001,
+      "produto": "arruela",
+      "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Crédito à vista",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,42",
+       "Recebido agora: R$ 17,22"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749900000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "21x Arruela (pacote) por R$ 147,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749880002,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame galvanizado · Cartão de crédito 2x de R$ 35,25."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749880001,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Cartão de crédito 2x de R$ 35,25",
+      "detalhes": [
+       "Produto: 2x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (2x): R$ 69,12",
+       "Pagamento: Cartão de crédito 2x de R$ 35,25",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 1,38",
+       "Parcela 1/2: R$ 35,25 na rodada 3",
+       "Parcela 2/2: R$ 35,25 na rodada 4"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749880000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "3x Martelo de madeira em Frente da loja",
+       "4x Parafuso (pacote) em Fundos",
+       "10x Arruela (pacote) em Vitrine",
+       "4x Alicate de bico em Centro da loja"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749860002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Parafuso (pacote) · Cartão de crédito 2x de R$ 9,79.",
+       "Visitante 2: Comprou 1x Martelo de madeira · Dinheiro."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749860001,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 2 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749860000,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 1 comprou 2x Parafuso (pacote) por R$ 19,20 · Cartão de crédito 2x de R$ 9,79",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Cartão de crédito 2x de R$ 9,79",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,38",
+       "Parcela 1/2: R$ 9,79 na rodada 3",
+       "Parcela 2/2: R$ 9,79 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749840001,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Comprou 2x Arame galvanizado · Débito."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749840000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 2 comprou 2x Arame galvanizado por R$ 69,12 · Débito",
+      "detalhes": [
+       "Produto: 2x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (2x): R$ 69,12",
+       "Pagamento: Débito",
+       "Taxa da maquininha (1,5%) paga pelo cliente: R$ 1,04",
+       "Recebido agora: R$ 70,16",
+       "vendedor convenceu o cliente."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749820003,
+      "msg": "4 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame galvanizado · Crediário / boleto 2x de R$ 17,28.",
+       "Visitante 2: Comprou 2x Martelo de madeira · Crédito à vista.",
+       "Visitante 3: Não teve interesse pelos produtos.",
+       "Visitante 4: Comprou 2x Alicate de bico · Pix."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749820002,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 4 comprou 2x Alicate de bico por R$ 43,20 · Pix",
+      "detalhes": [
+       "Produto: 2x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (2x): R$ 43,20",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 43,20"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749820001,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 2 comprou 2x Martelo de madeira por R$ 38,40 · Crédito à vista",
+      "detalhes": [
+       "Produto: 2x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (2x): R$ 38,40",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,96",
+       "Recebido agora: R$ 39,36"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749820000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Crediário / boleto 2x de R$ 17,28",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Crediário / boleto 2x de R$ 17,28",
+       "Parcela 1/2: R$ 17,28 na rodada 3",
+       "Parcela 2/2: R$ 17,28 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749800002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Parafuso (pacote) · Dinheiro.",
+       "Visitante 2: Comprou 1x Parafuso (pacote) · Débito."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749800001,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 2 comprou 1x Parafuso (pacote) por R$ 9,60 · Débito",
+      "detalhes": [
+       "Produto: 1x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (1x): R$ 9,60",
+       "Pagamento: Débito",
+       "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,14",
+       "Recebido agora: R$ 9,74"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749800000,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 1 comprou 1x Parafuso (pacote) por R$ 9,60 · Dinheiro",
+      "detalhes": [
+       "Produto: 1x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (1x): R$ 9,60",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 9,60"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749780001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arruela (pacote) · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749780000,
+      "produto": "arruela",
+      "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+      "detalhes": [
+       "Produto: 2x Arruela (pacote)",
+       "Preço unitário: R$ 8,40",
+       "Total (2x): R$ 16,80",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 16,80"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749760001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Alicate de bico · Cartão de crédito 2x de R$ 22,03."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749760000,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 1 comprou 2x Alicate de bico por R$ 43,20 · Cartão de crédito 2x de R$ 22,03",
+      "detalhes": [
+       "Produto: 2x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (2x): R$ 43,20",
+       "Pagamento: Cartão de crédito 2x de R$ 22,03",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,86",
+       "Parcela 1/2: R$ 22,03 na rodada 3",
+       "Parcela 2/2: R$ 22,03 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749740001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame galvanizado · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749740000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Pix",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 34,56"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749700000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749660002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Cartão de crédito 2x de R$ 33,10.",
+       "Visitante 2: Não teve interesse pelos produtos."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749660001,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Cartão de crédito 2x de R$ 33,10",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Cartão de crédito 2x de R$ 33,10",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 1,30",
+       "Parcela 1/2: R$ 33,10 na rodada 3",
+       "Parcela 2/2: R$ 33,10 na rodada 4"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749660000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "7x Arruela (pacote) por R$ 49,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749640003,
+      "msg": "3 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Cancelou a compra de 2x Arame recozido (R$ 64,90): crédito não aprovado.",
+       "Visitante 2: Não teve interesse pelos produtos.",
+       "Visitante 3: Comprou 2x Arame recozido · Crédito à vista."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749640002,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 3 comprou 2x Arame recozido por R$ 64,90 · Crédito à vista",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,62",
+       "Recebido agora: R$ 66,52"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749640001,
+      "produto": "arame-recozido",
+      "msg": "❌ Visitante 1 cancelou 2x Arame recozido (R$ 64,90)",
+      "detalhes": [
+       "Motivo: crédito não aprovado.",
+       "O produto continua na loja."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749640000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "2x Martelo de madeira em Frente da loja",
+       "2x Parafuso (pacote) em Fundos",
+       "3x Arruela (pacote) em Vitrine"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749560001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Crediário / boleto 2x de R$ 32,45."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749560000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Crediário / boleto 2x de R$ 32,45",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Crediário / boleto 2x de R$ 32,45",
+       "Parcela 1/2: R$ 32,45 na rodada 3",
+       "Parcela 2/2: R$ 32,45 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749540001,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Comprou 1x Arame galvanizado · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749540000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 2 comprou 1x Arame galvanizado por R$ 34,56 · Pix",
+      "detalhes": [
+       "Produto: 1x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (1x): R$ 34,56",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 34,56"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749520001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Parafuso (pacote) · Dinheiro."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749520000,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 1 comprou 2x Parafuso (pacote) por R$ 19,20 · Dinheiro",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749500000,
+      "msg": "📊 Resumo de 100 avaliações dos clientes",
+      "detalhes": [
+       "Mais sentidos falta: Arruela (pacote) (38), Arame recozido (29), Alicate universal (26)",
+       "Mais elogiados (compraram e gostaram): Martelo de madeira (23), Arame galvanizado (14), Alicate universal (12)",
+       "Mais criticados: Arame recozido (8, principalmente não gostou), Martelo de madeira (6, principalmente não gostou), Alicate de bico (5, principalmente não gostou)",
+       "Motivos de não-compra: não gostou (30)",
+       "Vitrine: 68% das visitas terminaram em compra",
+       "Centro da loja: 44% das visitas terminaram em compra",
+       "Frente da loja: 79% das visitas terminaram em compra",
+       "Fundos: 75% das visitas terminaram em compra",
+       "Entregue a: Comprador e Repositor."
+      ]
+     },
+     {
+      "t": 1798749500000,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749460000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749440001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Martelo de madeira · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749440000,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Pix",
+      "detalhes": [
+       "Produto: 2x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (2x): R$ 38,40",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 38,40",
+       "vendedor convenceu o cliente."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749420000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "27x Arame recozido por R$ 730,08"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749400000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "4x Parafuso (pacote) em Fundos",
+       "3x Alicate de bico em Centro da loja",
+       "2x Arame galvanizado em Vitrine",
+       "8x Arame recozido em Vitrine",
+       "10x Martelo de madeira em Frente da loja"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749380000,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749360001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Martelo de madeira · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749360000,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Pix",
+      "detalhes": [
+       "Produto: 2x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (2x): R$ 38,40",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 38,40"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749320003,
+      "msg": "3 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Martelo de madeira · Pix.",
+       "Visitante 2: Comprou 1x Alicate de bico · Pix.",
+       "Visitante 3: Comprou 1x Martelo de madeira · Pix."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749320002,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 3 comprou 1x Martelo de madeira por R$ 19,20 · Pix",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749320001,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 2 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+      "detalhes": [
+       "Produto: 1x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (1x): R$ 21,60",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 21,60"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749320000,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Pix",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749300001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749300000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Pix",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 64,90"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749280001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Arame recozido · Crédito à vista."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749280000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 1x Arame recozido por R$ 32,45 · Crédito à vista",
+      "detalhes": [
+       "Produto: 1x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (1x): R$ 32,45",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,81",
+       "Recebido agora: R$ 33,26"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749260001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Dinheiro."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749260000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Dinheiro",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Dinheiro",
+       "Recebido agora: R$ 64,90"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749240001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Débito."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749240000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Débito",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Débito",
+       "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,97",
+       "Recebido agora: R$ 65,87"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749200004,
+      "msg": "5 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Comprou 1x Martelo de madeira · Crédito à vista.",
+       "Visitante 3: Comprou 2x Parafuso (pacote) · Crédito à vista.",
+       "Visitante 4: Comprou 1x Arame recozido · Cartão de crédito 2x de R$ 16,55.",
+       "Visitante 5: Comprou 2x Parafuso (pacote) · Pix."
+      ],
+      "d": 4
+     },
+     {
+      "t": 1798749200003,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 5 comprou 2x Parafuso (pacote) por R$ 19,20 · Pix",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749200002,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 4 comprou 1x Arame recozido por R$ 32,45 · Cartão de crédito 2x de R$ 16,55",
+      "detalhes": [
+       "Produto: 1x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (1x): R$ 32,45",
+       "Pagamento: Cartão de crédito 2x de R$ 16,55",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,65",
+       "Parcela 1/2: R$ 16,55 na rodada 3",
+       "Parcela 2/2: R$ 16,55 na rodada 4"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749200001,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 3 comprou 2x Parafuso (pacote) por R$ 19,20 · Crédito à vista",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,48",
+       "Recebido agora: R$ 19,68"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749200000,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 2 comprou 1x Martelo de madeira por R$ 19,20 · Crédito à vista",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Crédito à vista",
+       "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,48",
+       "Recebido agora: R$ 19,68"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749180003,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Martelo de madeira · Débito.",
+       "Visitante 2: Comprou 2x Martelo de madeira · Cartão de crédito 2x de R$ 19,58."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749180002,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 2 comprou 2x Martelo de madeira por R$ 38,40 · Cartão de crédito 2x de R$ 19,58",
+      "detalhes": [
+       "Produto: 2x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (2x): R$ 38,40",
+       "Pagamento: Cartão de crédito 2x de R$ 19,58",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,77",
+       "Parcela 1/2: R$ 19,58 na rodada 3",
+       "Parcela 2/2: R$ 19,58 na rodada 4"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749180001,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Débito",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Débito",
+       "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,29",
+       "Recebido agora: R$ 19,49",
+       "vendedor convenceu o cliente."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749180000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "11x Chave de fenda por R$ 99,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749160004,
+      "msg": "4 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame galvanizado · Pix.",
+       "Visitante 2: Comprou 2x Alicate de bico · Pix.",
+       "Visitante 3: Não teve interesse pelos produtos.",
+       "Visitante 4: Comprou 2x Martelo de madeira · Débito."
+      ],
+      "d": 4
+     },
+     {
+      "t": 1798749160003,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 4 comprou 2x Martelo de madeira por R$ 38,40 · Débito",
+      "detalhes": [
+       "Produto: 2x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (2x): R$ 38,40",
+       "Pagamento: Débito",
+       "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,58",
+       "Recebido agora: R$ 38,98",
+       "vendedor convenceu o cliente."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798749160002,
+      "produto": "alicate-de-bico",
+      "msg": "✅ Visitante 2 comprou 2x Alicate de bico por R$ 43,20 · Pix",
+      "detalhes": [
+       "Produto: 2x Alicate de bico",
+       "Preço unitário: R$ 21,60",
+       "Total (2x): R$ 43,20",
+       "Pagamento: Pix",
+       "Não parcelou (crédito não aprovado); pagou à vista.",
+       "Recebido agora: R$ 43,20"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749160001,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Pix",
+      "detalhes": [
+       "Produto: 2x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (2x): R$ 69,12",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 69,12"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749160000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "4x Parafuso (pacote) em Fundos",
+       "2x Arame galvanizado em Vitrine",
+       "4x Arame recozido em Vitrine",
+       "1x Martelo de madeira em Frente da loja"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749120000,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Não teve interesse pelos produtos.",
+       "Visitante 2: Não teve interesse pelos produtos."
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749100002,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame galvanizado · Dinheiro.",
+       "Visitante 2: Comprou 2x Arame recozido · Crediário / boleto 2x de R$ 32,45."
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798749100001,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 2 comprou 2x Arame recozido por R$ 64,90 · Crediário / boleto 2x de R$ 32,45",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Crediário / boleto 2x de R$ 32,45",
+       "Parcela 1/2: R$ 32,45 na rodada 3",
+       "Parcela 2/2: R$ 32,45 na rodada 4"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749100000,
+      "produto": "arame-galvanizado",
+      "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Dinheiro",
+      "detalhes": [
+       "Produto: 2x Arame galvanizado",
+       "Preço unitário: R$ 34,56",
+       "Total (2x): R$ 69,12",
+       "Pagamento: Dinheiro",
+       "Não parcelou (teto de 40% de vendas a prazo atingido); pagou à vista.",
+       "Recebido agora: R$ 69,12"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798749020001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Parafuso (pacote) · Pix."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798749020000,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 1 comprou 2x Parafuso (pacote) por R$ 19,20 · Pix",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Pix",
+       "Não parcelou (teto de 40% de vendas a prazo atingido); pagou à vista.",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798748960001,
+      "msg": "1 visitante entrou.",
+      "detalhes": [
+       "Visitante 1: Comprou 2x Arame recozido · Cartão de crédito 2x de R$ 33,10."
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798748960000,
+      "produto": "arame-recozido",
+      "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Cartão de crédito 2x de R$ 33,10",
+      "detalhes": [
+       "Produto: 2x Arame recozido",
+       "Preço unitário: R$ 32,45",
+       "Total (2x): R$ 64,90",
+       "Pagamento: Cartão de crédito 2x de R$ 33,10",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 1,30",
+       "Parcela 1/2: R$ 33,10 na rodada 3",
+       "Parcela 2/2: R$ 33,10 na rodada 4"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798748940000,
+      "msg": "Comprador comprador comprou",
+      "detalhes": [
+       "12x Alicate de bico por R$ 216,00"
+      ],
+      "d": 0
+     },
+     {
+      "t": 1798748920003,
+      "msg": "2 visitantes entraram.",
+      "detalhes": [
+       "Visitante 1: Comprou 1x Martelo de madeira · Pix.",
+       "Visitante 2: Comprou 2x Parafuso (pacote) · Cartão de crédito 2x de R$ 9,79."
+      ],
+      "d": 3
+     },
+     {
+      "t": 1798748920002,
+      "produto": "parafuso",
+      "msg": "✅ Visitante 2 comprou 2x Parafuso (pacote) por R$ 19,20 · Cartão de crédito 2x de R$ 9,79",
+      "detalhes": [
+       "Produto: 2x Parafuso (pacote)",
+       "Preço unitário: R$ 9,60",
+       "Total (2x): R$ 19,20",
+       "Pagamento: Cartão de crédito 2x de R$ 9,79",
+       "Taxa da maquininha (2%) paga pelo cliente: R$ 0,38",
+       "Parcela 1/2: R$ 9,79 na rodada 3",
+       "Parcela 2/2: R$ 9,79 na rodada 4"
+      ],
+      "d": 2
+     },
+     {
+      "t": 1798748920001,
+      "produto": "martelo-de-madeira",
+      "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Pix",
+      "detalhes": [
+       "Produto: 1x Martelo de madeira",
+       "Preço unitário: R$ 19,20",
+       "Total (1x): R$ 19,20",
+       "Pagamento: Pix",
+       "Recebido agora: R$ 19,20"
+      ],
+      "d": 1
+     },
+     {
+      "t": 1798748920000,
+      "msg": "Repositor repositor repôs",
+      "detalhes": [
+       "3x Alicate de bico em Centro da loja",
+       "3x Arame galvanizado em Vitrine",
+       "3x Arame recozido em Vitrine",
+       "3x Martelo de madeira em Frente da loja"
+      ],
+      "d": 0
+     }
+    ],
+    "avaliacoes": [
+     {
+      "t": 1798750800000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750780000,
+      "visitante": "Visitante 1",
+      "faltou": "Só havia 1 unidade de Arame recozido exposta.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750760000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750760000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798750720000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750720000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Cartão de crédito 2x de R$ 17,63.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750660000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Cartão de crédito 2x de R$ 16,55.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750640000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "alicate-de-bico",
+      "gostou": "O preço de Alicate de bico e a exposição em Centro da loja.",
+      "naoGostou": "Olhou Alicate de bico, mas não decidiu levar.",
+      "motivo": "Olhou Alicate de bico, mas não decidiu levar."
+     },
+     {
+      "t": 1798750620000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arruela",
+      "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+      "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+     },
+     {
+      "t": 1798750600000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "chave-de-fenda",
+      "gostou": "Gostou de Chave de fenda (★ 4), pelo preço de R$ 10,80, e pagou com Cartão de crédito 2x de R$ 11,02. O atendimento ajudou a decidir.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750600000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798750580000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "parafuso",
+      "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+      "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+      "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+     },
+     {
+      "t": 1798750580000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750560000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750520000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750520000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Cartão de crédito 2x de R$ 8,57.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750480000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Dinheiro.",
+      "naoGostou": "Não pôde parcelar: teto de 40% de vendas a prazo atingido."
+     },
+     {
+      "t": 1798750440000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798750380000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4).",
+      "naoGostou": "Não conseguiu pagar como queria: teto de 40% de vendas a prazo atingido.",
+      "motivo": "Desistiu no caixa: teto de 40% de vendas a prazo atingido."
+     },
+     {
+      "t": 1798750360000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "martelo-de-madeira",
+      "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+      "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+      "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+     },
+     {
+      "t": 1798750260000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5).",
+      "naoGostou": "Não conseguiu pagar como queria: teto de 40% de vendas a prazo atingido.",
+      "motivo": "Desistiu no caixa: teto de 40% de vendas a prazo atingido."
+     },
+     {
+      "t": 1798750240000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798750220000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798750200000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Cartão de crédito 2x de R$ 9,79.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750200000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Cartão de crédito 2x de R$ 33,10.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750180000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798750160000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Cartão de crédito 2x de R$ 19,58.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750140000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Cartão de crédito 2x de R$ 4,28.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750140000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Cartão de crédito 2x de R$ 17,63.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750120000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crediário / boleto 2x de R$ 34,56.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750120000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Débito.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750060000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "chave-de-fenda",
+      "gostou": "Gostou de Chave de fenda (★ 4), pelo preço de R$ 10,80, e pagou com Cartão de crédito 2x de R$ 5,51.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798750000000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crediário / boleto 2x de R$ 17,28.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749980000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Cartão de crédito 2x de R$ 11,02.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749960000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro. O atendimento ajudou a decidir.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749960000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749940000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "chave-de-fenda",
+      "gostou": "O preço de Chave de fenda e a exposição em Fundos.",
+      "naoGostou": "Olhou Chave de fenda, mas não decidiu levar.",
+      "motivo": "Olhou Chave de fenda, mas não decidiu levar."
+     },
+     {
+      "t": 1798749940000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "martelo-de-madeira",
+      "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+      "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+      "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+     },
+     {
+      "t": 1798749920000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798749920000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Cartão de crédito 2x de R$ 8,57.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749900000,
+      "visitante": "Visitante 3",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "chave-de-fenda",
+      "gostou": "Gostou de Chave de fenda (★ 4), pelo preço de R$ 10,80, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749900000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749900000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798749880000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Cartão de crédito 2x de R$ 35,25.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749860000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749860000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Cartão de crédito 2x de R$ 9,79.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749840000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Débito. O atendimento ajudou a decidir.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749840000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749820000,
+      "visitante": "Visitante 4",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749820000,
+      "visitante": "Visitante 3",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749820000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749820000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crediário / boleto 2x de R$ 17,28.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749800000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Débito.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749800000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749780000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arruela",
+      "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749760000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Cartão de crédito 2x de R$ 22,03.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749740000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749700000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "martelo-de-madeira",
+      "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+      "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+      "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+     },
+     {
+      "t": 1798749660000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798749660000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Cartão de crédito 2x de R$ 33,10.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749640000,
+      "visitante": "Visitante 3",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749640000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arruela",
+      "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+      "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+     },
+     {
+      "t": 1798749640000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4).",
+      "naoGostou": "Não conseguiu pagar como queria: crédito não aprovado.",
+      "motivo": "Desistiu no caixa: crédito não aprovado."
+     },
+     {
+      "t": 1798749560000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Crediário / boleto 2x de R$ 32,45.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749540000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749540000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "chave-de-fenda",
+      "gostou": "O preço de Chave de fenda e a exposição em Fundos.",
+      "naoGostou": "Olhou Chave de fenda, mas não decidiu levar.",
+      "motivo": "Olhou Chave de fenda, mas não decidiu levar."
+     },
+     {
+      "t": 1798749520000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749500000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": false,
+      "produto": "arame-galvanizado",
+      "gostou": "O preço de Arame galvanizado e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+      "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+     },
+     {
+      "t": 1798749500000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749460000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "martelo-de-madeira",
+      "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+      "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+      "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+     },
+     {
+      "t": 1798749440000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix. O atendimento ajudou a decidir.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749380000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749360000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749320000,
+      "visitante": "Visitante 3",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749320000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749320000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749300000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749280000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749260000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Dinheiro.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749240000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Débito.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749200000,
+      "visitante": "Visitante 5",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749200000,
+      "visitante": "Visitante 4",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Cartão de crédito 2x de R$ 16,55.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749200000,
+      "visitante": "Visitante 3",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749200000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Crédito à vista.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749200000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "chave-de-fenda",
+      "gostou": "O preço de Chave de fenda e a exposição em Fundos.",
+      "naoGostou": "Olhou Chave de fenda, mas não decidiu levar.",
+      "motivo": "Olhou Chave de fenda, mas não decidiu levar."
+     },
+     {
+      "t": 1798749180000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Cartão de crédito 2x de R$ 19,58.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749180000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Débito. O atendimento ajudou a decidir.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749160000,
+      "visitante": "Visitante 4",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Débito. O atendimento ajudou a decidir.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749160000,
+      "visitante": "Visitante 3",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749160000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "alicate-de-bico",
+      "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+      "naoGostou": "Não pôde parcelar: crédito não aprovado."
+     },
+     {
+      "t": 1798749160000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749120000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749120000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "arame-recozido",
+      "gostou": "O preço de Arame recozido e a exposição em Vitrine.",
+      "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+      "motivo": "Olhou Arame recozido, mas não decidiu levar."
+     },
+     {
+      "t": 1798749100000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Crediário / boleto 2x de R$ 32,45.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798749100000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-galvanizado",
+      "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Dinheiro.",
+      "naoGostou": "Não pôde parcelar: teto de 40% de vendas a prazo atingido."
+     },
+     {
+      "t": 1798749020000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Pix.",
+      "naoGostou": "Não pôde parcelar: teto de 40% de vendas a prazo atingido."
+     },
+     {
+      "t": 1798748960000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "arame-recozido",
+      "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Cartão de crédito 2x de R$ 33,10.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798748920000,
+      "visitante": "Visitante 2",
+      "faltou": "Sentiu falta de Arruela (pacote) no mostruário.",
+      "comprou": true,
+      "produto": "parafuso",
+      "gostou": "Gostou de Parafuso (pacote) (★ 4.3), pelo preço de R$ 9,60, e pagou com Cartão de crédito 2x de R$ 9,79.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798748920000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": true,
+      "produto": "martelo-de-madeira",
+      "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+      "naoGostou": "Nada a reclamar."
+     },
+     {
+      "t": 1798748880000,
+      "visitante": "Visitante 1",
+      "faltou": "Sentiu falta de Alicate universal no mostruário.",
+      "comprou": false,
+      "produto": "martelo-de-madeira",
+      "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+      "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+      "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+     }
+    ],
+    "retorno": {
+     "vendedor": {
+      "valor": 1351.59,
+      "ultimo": 420.91,
+      "bons": 0,
+      "ruins": 1
+     },
+     "caixa": {
+      "valor": 3813.2,
+      "ultimo": 1175.5,
+      "bons": 0,
+      "ruins": 0
+     },
+     "repositor": {
+      "valor": 9430.61,
+      "ultimo": 2544.04,
+      "bons": 0,
+      "ruins": 0
+     },
+     "comprador": {
+      "valor": 9183.61,
+      "ultimo": 141.04,
+      "bons": 0,
+      "ruins": 1
+     }
+    },
+    "fluxo": {
+     "1": {
+      "receita": 10688.77,
+      "despesa": 1788.6
+     },
+     "2": {
+      "receita": 38044.25,
+      "despesa": 48793.44
+     }
+    },
+    "lote": {
+     "n": 68,
+     "faltas": {
+      "arruela": 2,
+      "alicate-universal": 65,
+      "arame-recozido": 1
+     },
+     "elogios": {
+      "parafuso": 5,
+      "arame-galvanizado": 10,
+      "arame-recozido": 6,
+      "alicate-de-bico": 6,
+      "arruela": 8,
+      "martelo-de-madeira": 6,
+      "chave-de-fenda": 3
+     },
+     "criticas": {
+      "arame-galvanizado": {
+       "não gostou": 7
+      },
+      "chave-de-fenda": {
+       "não gostou": 2
+      },
+      "arruela": {
+       "não gostou": 2
+      },
+      "martelo-de-madeira": {
+       "não gostou": 3
+      },
+      "arame-recozido": {
+       "não gostou": 5
+      },
+      "parafuso": {
+       "não gostou": 1
+      },
+      "alicate-de-bico": {
+       "não gostou": 1
+      }
+     },
+     "motivos": {
+      "não gostou": 21,
+      "pagamento": 3
+     },
+     "areas": {
+      "vitrine": {
+       "bom": 24,
+       "ruim": 14
+      },
+      "fundos": {
+       "bom": 8,
+       "ruim": 3
+      },
+      "frente": {
+       "bom": 6,
+       "ruim": 3
+      },
+      "centro": {
+       "bom": 6,
+       "ruim": 1
+      }
+     }
+    },
+    "receber": [
+     {
+      "vence": 3,
+      "valor": 15214.32,
+      "itens": [
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 1x Arame galvanizado (cartão): R$ 17,63",
+       "Parcela 1/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 1/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 1/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 1x Martelo de madeira (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 1/2 de 2x Alicate de bico (cartão): R$ 22,03",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 1x Martelo de madeira (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 1/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Alicate de bico (cartão): R$ 22,03",
+       "Parcela 1/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 1x Parafuso (pacote) (cartão): R$ 4,90",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 1/2 de 1x Martelo de madeira (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 1/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 1x Arame recozido (cartão): R$ 16,55",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 2x Alicate de bico (cartão): R$ 22,03",
+       "Parcela 1/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 1/2 de 2x Arruela (pacote) (cartão): R$ 8,57",
+       "Parcela 1/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 1/2 de 1x Chave de fenda (cartão): R$ 5,51",
+       "Parcela 1/2 de 1x Arame galvanizado (cartão): R$ 17,63",
+       "Parcela 1/2 de 1x Arruela (pacote) (cartão): R$ 4,28",
+       "Parcela 1/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 1/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 1/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 1/2 de 2x Arruela (pacote) (cartão): R$ 8,57",
+       "Parcela 1/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 1/2 de 1x Arame recozido (cartão): R$ 16,55",
+       "Parcela 1/2 de 1x Arame galvanizado (cartão): R$ 17,63"
+      ],
+      "boletos": [
+       {
+        "venda": "1798664480000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798665520000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798665520000_Visitante 3",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798665580000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798665640000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798665660000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798665860000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798666120000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798667120000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798667300000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798667560000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798667880000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798668480000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798668520000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798668560000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798668960000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798669140000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798669220000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798670560000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798670560000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798670720000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798670780000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798670980000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798671080000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798671640000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798671900000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798672060000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798672460000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798672980000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798673220000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798673540000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798673720000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798674460000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798674700000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798674780000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798674820000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798675300000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798675520000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798675800000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798675840000_Visitante 3",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798676060000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798676400000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798676480000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798677040000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798677560000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798677740000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798678160000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798678480000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798678940000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798679840000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798679920000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798680180000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798680260000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798680480000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798680980000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798682180000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798682240000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798684640000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798684740000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798685440000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798670560000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.28,
+        "risco": 0.015,
+        "atrasado": true
+       },
+       {
+        "venda": "1798670780000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 22.03,
+        "risco": 0.015,
+        "atrasado": true
+       },
+       {
+        "venda": "1798671900000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.7,
+        "risco": 0.015,
+        "atrasado": true
+       },
+       {
+        "venda": "1798686180000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686460000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686820000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686820000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686920000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798688540000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798689040000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798689440000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798689760000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798690500000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798690560000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798690680000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798691280000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798691720000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798692200000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798692560000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798692760000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798693720000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798694560000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798695200000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798696480000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798697840000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798698500000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798699280000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700280000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700520000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700640000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700840000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700860000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798701240000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798701780000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703000000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703560000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703720000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703800000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798704200000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798704420000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705200000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705660000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705900000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705940000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798706120000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798708080000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798709180000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798710060000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798710500000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798710840000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798711260000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798711760000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798711980000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798712360000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713180000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713280000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713460000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713700000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713920000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798714120000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798714880000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715060000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715060000_Visitante 3",
+        "d": "Parcela 1/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715080000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715480000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715640000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715900000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716260000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716560000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716800000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716960000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798717040000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798717280000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798717960000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798718160000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798718960000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798719620000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798720380000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798720500000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798721360000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798721940000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798722180000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798723280000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798723520000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798723620000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798724460000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798725060000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798725540000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726040000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726120000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726200000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726920000_Visitante 3",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726940000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798727060000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798727740000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798727900000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728080000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728100000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728120000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728300000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728400000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728480000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728500000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728600000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728900000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729180000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729280000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729480000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729860000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729880000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729960000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729960000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798730480000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798730540000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798730660000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731240000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731700000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731720000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731760000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732220000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732360000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732500000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732880000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798733060000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798733440000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798733460000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734080000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Parafuso (pacote) (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734220000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734280000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734500000_Visitante 3",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735100000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735240000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735480000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735540000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735900000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Parafuso (pacote) (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735940000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798736040000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798736180000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798736840000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737040000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737080000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737160000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737280000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737340000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737360000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737520000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737920000_Visitante 3",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737980000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738080000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738300000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738380000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738440000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738700000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738820000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798739520000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798739660000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798739760000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798740080000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798740280000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798740920000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741000000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741100000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741120000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741200000_Visitante 5",
+        "d": "Parcela 1/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741400000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741540000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741880000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798742800000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798742880000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743120000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743780000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743920000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743940000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744040000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744580000_Visitante 3",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744700000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744740000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744800000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745040000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745380000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745580000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745760000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746020000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746100000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746140000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746340000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746420000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746940000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798747100000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798747140000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798747580000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798748080000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798748280000_Visitante 2",
+        "d": "Parcela 1/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798749100000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798749560000_Visitante 1",
+        "d": "Parcela 1/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798749820000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798750000000_Visitante 1",
+        "d": "Parcela 1/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798750120000_Visitante 2",
+        "d": "Parcela 1/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       }
+      ]
+     },
+     {
+      "vence": 4,
+      "valor": 11599.24,
+      "itens": [
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 1x Arame galvanizado (cartão): R$ 17,63",
+       "Parcela 2/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 2/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 2/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 1x Martelo de madeira (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 2/2 de 2x Alicate de bico (cartão): R$ 22,03",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 1x Martelo de madeira (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 2/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Alicate de bico (cartão): R$ 22,03",
+       "Parcela 2/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 1x Parafuso (pacote) (cartão): R$ 4,90",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Alicate universal (cartão): R$ 23,40",
+       "Parcela 2/2 de 1x Martelo de madeira (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 2/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 1x Arame recozido (cartão): R$ 16,55",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 2x Alicate de bico (cartão): R$ 22,03",
+       "Parcela 2/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Arame galvanizado (cartão): R$ 35,25",
+       "Parcela 2/2 de 2x Arruela (pacote) (cartão): R$ 8,57",
+       "Parcela 2/2 de 1x Alicate de bico (cartão): R$ 11,02",
+       "Parcela 2/2 de 1x Chave de fenda (cartão): R$ 5,51",
+       "Parcela 2/2 de 1x Arame galvanizado (cartão): R$ 17,63",
+       "Parcela 2/2 de 1x Arruela (pacote) (cartão): R$ 4,28",
+       "Parcela 2/2 de 2x Martelo de madeira (cartão): R$ 19,58",
+       "Parcela 2/2 de 2x Arame recozido (cartão): R$ 33,10",
+       "Parcela 2/2 de 2x Parafuso (pacote) (cartão): R$ 9,79",
+       "Parcela 2/2 de 2x Arruela (pacote) (cartão): R$ 8,57",
+       "Parcela 2/2 de 2x Chave de fenda (cartão): R$ 11,02",
+       "Parcela 2/2 de 1x Arame recozido (cartão): R$ 16,55",
+       "Parcela 2/2 de 1x Arame galvanizado (cartão): R$ 17,63"
+      ],
+      "boletos": [
+       {
+        "venda": "1798686180000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686460000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686820000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686820000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798686920000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798688540000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798689040000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798689440000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798689760000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798690500000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798690560000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798690680000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798691280000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798691720000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798692200000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798692560000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798692760000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798693720000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798694560000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798695200000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798696480000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798697840000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798698500000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798699280000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700280000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700520000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700640000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700840000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798700860000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798701240000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798701780000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703000000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703560000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703720000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798703800000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798704200000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798704420000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705200000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705660000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705900000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798705940000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798706120000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798708080000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798709180000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798710060000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798710500000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798710840000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798711260000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798711760000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798711980000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798712360000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713180000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713280000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713460000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713700000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798713920000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798714120000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798714880000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715060000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715060000_Visitante 3",
+        "d": "Parcela 2/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715080000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715480000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715640000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798715900000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716260000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716560000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716800000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798716960000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798717040000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798717280000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798717960000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798718160000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798718960000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798719620000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798720380000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798720500000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798721360000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798721940000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798722180000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798723280000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798723520000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798723620000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798724460000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798725060000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798725540000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726040000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726120000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726200000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726920000_Visitante 3",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798726940000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798727060000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798727740000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798727900000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728080000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728100000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728120000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728300000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728400000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728480000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728500000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728600000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798728900000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729180000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729280000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729480000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729860000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729880000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729960000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798729960000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798730480000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798730540000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798730660000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731240000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731700000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731720000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798731760000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732220000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732360000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732500000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798732880000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798733060000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798733440000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798733460000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734080000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Parafuso (pacote) (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734220000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734280000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798734500000_Visitante 3",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735100000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735240000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735480000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735540000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735900000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Parafuso (pacote) (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798735940000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798736040000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798736180000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798736840000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737040000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737080000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737160000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737280000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737340000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737360000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737520000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737920000_Visitante 3",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798737980000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738080000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738300000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738380000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Parafuso (pacote) (boleto)",
+        "v": 4.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738440000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738700000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798738820000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798739520000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798739660000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798739760000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798740080000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798740280000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798740920000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741000000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741100000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Chave de fenda (boleto)",
+        "v": 5.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741120000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741200000_Visitante 5",
+        "d": "Parcela 2/2 de 2x Chave de fenda (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741400000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741540000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798741880000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arruela (pacote) (boleto)",
+        "v": 4.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798742800000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798742880000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arruela (pacote) (boleto)",
+        "v": 8.4,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743120000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743780000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743920000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798743940000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744040000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744580000_Visitante 3",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744700000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744740000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798744800000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745040000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745380000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745580000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798745760000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746020000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate de bico (boleto)",
+        "v": 10.8,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746100000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746140000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746340000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746420000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798746940000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame recozido (boleto)",
+        "v": 16.23,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798747100000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate de bico (boleto)",
+        "v": 21.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798747140000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Alicate universal (boleto)",
+        "v": 22.94,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798747580000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Martelo de madeira (boleto)",
+        "v": 9.6,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798748080000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Martelo de madeira (boleto)",
+        "v": 19.2,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798748280000_Visitante 2",
+        "d": "Parcela 2/2 de 1x Alicate universal (boleto)",
+        "v": 11.47,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798749100000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798749560000_Visitante 1",
+        "d": "Parcela 2/2 de 2x Arame recozido (boleto)",
+        "v": 32.45,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798749820000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798750000000_Visitante 1",
+        "d": "Parcela 2/2 de 1x Arame galvanizado (boleto)",
+        "v": 17.28,
+        "risco": 0.005
+       },
+       {
+        "venda": "1798750120000_Visitante 2",
+        "d": "Parcela 2/2 de 2x Arame galvanizado (boleto)",
+        "v": 34.56,
+        "risco": 0.005
+       }
+      ]
+     }
+    ],
+    "aprendizado": {
+     "comprador": {
+      "produtos": {
+       "arame-galvanizado": 16.472059691473795,
+       "arruela": 31.570905439075283,
+       "martelo-de-madeira": 14.82281214132102,
+       "alicate-universal": 31.320587376998937,
+       "alicate-de-bico": 1.6409461965376912,
+       "arame-recozido": 28.452408262161615,
+       "chave-de-fenda": 1.7732427554918704,
+       "parafuso": 16.379340585915045
+      }
+     },
+     "repositor": {
+      "produtos": {
+       "arame-galvanizado": 16.472059691473795,
+       "arruela": 31.570905439075283,
+       "martelo-de-madeira": 14.82281214132102,
+       "alicate-universal": 31.320587376998937,
+       "alicate-de-bico": 1.6409461965376912,
+       "arame-recozido": 28.452408262161615,
+       "chave-de-fenda": 1.7732427554918704,
+       "parafuso": 16.379340585915045
+      },
+      "areas": {
+       "frente": 0.5502066832673204,
+       "vitrine": 0.4011150848601098,
+       "centro": 0.09088980282461064,
+       "fundos": 0.5227664824704747
+      }
+     }
+    },
+    "resumo": {
+     "t": 1798750800000,
+     "msg": "Enquanto você esteve fora: 2868 visitantes, 3374 unidades vendidas e R$ 75545,20 em vendas.\nRecebido de vendas a prazo: R$ 3539,80.\nAs vendas contam só as últimas 24h fora."
+    }
+   }
+  },
+  "employees": {
+   "c_comprador": {
+    "funcao": "comprador",
+    "nivel": 2,
+    "nome": "comprador",
+    "companyId": "c",
+    "ownerId": "local"
+   },
+   "c_repositor": {
+    "funcao": "repositor",
+    "nivel": 2,
+    "nome": "repositor",
+    "companyId": "c",
+    "ownerId": "local"
+   },
+   "c_vendedor": {
+    "funcao": "vendedor",
+    "nivel": 2,
+    "nome": "vendedor",
+    "companyId": "c",
+    "ownerId": "local"
+   },
+   "c_caixa": {
+    "funcao": "caixa",
+    "nivel": 2,
+    "nome": "caixa",
+    "companyId": "c",
+    "ownerId": "local"
+   }
+  },
+  "inventory": {
+   "c_alicate-universal": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "alicate-universal",
+    "cost": 19.12,
+    "stock": 27,
+    "areas": {
+     "vitrine": {
+      "qtd": 0,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 595,
+    "reposto": 0,
+    "comprado": 27
+   },
+   "c_arame-galvanizado": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "arame-galvanizado",
+    "cost": 28.8,
+    "stock": 22,
+    "areas": {
+     "vitrine": {
+      "qtd": 7,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 555,
+    "reposto": 7,
+    "comprado": 29
+   },
+   "c_arame-recozido": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "arame-recozido",
+    "cost": 27.04,
+    "stock": 35,
+    "areas": {
+     "vitrine": {
+      "qtd": 0,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 475,
+    "reposto": 0,
+    "comprado": 35
+   },
+   "c_parafuso": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "parafuso",
+    "cost": 8,
+    "stock": 7,
+    "areas": {
+     "fundos": {
+      "qtd": 20,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 181,
+    "reposto": 20,
+    "comprado": 27
+   },
+   "c_arruela": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "arruela",
+    "cost": 7,
+    "stock": 21,
+    "areas": {
+     "vitrine": {
+      "qtd": 16,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 383,
+    "reposto": 16,
+    "comprado": 37
+   },
+   "c_martelo-de-madeira": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "martelo-de-madeira",
+    "cost": 16,
+    "stock": 21,
+    "areas": {
+     "frente": {
+      "qtd": 19,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 581,
+    "reposto": 19,
+    "comprado": 40
+   },
+   "c_alicate-de-bico": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "alicate-de-bico",
+    "cost": 18,
+    "stock": 5,
+    "areas": {
+     "centro": {
+      "qtd": 20,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 371,
+    "reposto": 20,
+    "comprado": 25
+   },
+   "c_chave-de-fenda": {
+    "companyId": "c",
+    "ownerId": "local",
+    "productId": "chave-de-fenda",
+    "cost": 9,
+    "stock": 12,
+    "areas": {
+     "fundos": {
+      "qtd": 18,
+      "alvo": 20,
+      "margem": 20
+     }
+    },
+    "vendidos": 233,
+    "reposto": 3,
+    "comprado": 10
+   }
+  }
+ }
+}

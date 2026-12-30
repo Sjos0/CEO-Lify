@@ -1,0 +1,4589 @@
+{
+ "loja": {
+  "name": "Loja",
+  "ownerId": "local",
+  "offerId": "ferragens",
+  "imovelId": "padrao",
+  "companyCash": 61364.09,
+  "nivelEquipe": 2,
+  "contas": [
+   {
+    "id": "energia_2",
+    "desc": "Serviço de energia",
+    "valor": 150,
+    "vence": 2
+   },
+   {
+    "id": "agua_2",
+    "desc": "Serviço de água",
+    "valor": 150,
+    "vence": 2
+   },
+   {
+    "id": "energia_3",
+    "desc": "Serviço de energia",
+    "valor": 150,
+    "vence": 3
+   },
+   {
+    "id": "agua_3",
+    "desc": "Serviço de água",
+    "valor": 150,
+    "vence": 3
+   },
+   {
+    "id": "energia_4",
+    "desc": "Serviço de energia",
+    "valor": 150,
+    "vence": 4
+   },
+   {
+    "id": "agua_4",
+    "desc": "Serviço de água",
+    "valor": 150,
+    "vence": 4
+   }
+  ],
+  "pagas": [],
+  "geradoAte": 4,
+  "rodadaRetorno": 1,
+  "ultimos": {},
+  "doPrazo": {
+   "rodada": 1,
+   "total": 1353.2300000000005,
+   "prazo": 0
+  },
+  "horas": [
+   {
+    "h": 1798642800000,
+    "vendas": 66,
+    "receita": 1364.09,
+    "lucro": 236.37,
+    "visitantes": 69,
+    "compradores": 41
+   }
+  ],
+  "feed": [
+   {
+    "t": 1798644580002,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arruela (pacote) · Pix.",
+     "Visitante 2: Comprou 2x Arruela (pacote) · Pix."
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798644580001,
+    "produto": "arruela",
+    "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644580000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644500000,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644480000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644460003,
+    "msg": "3 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Arruela (pacote) · Pix.",
+     "Visitante 2: Comprou 2x Alicate universal · Crédito à vista.",
+     "Visitante 3: Comprou 2x Arame galvanizado · Crédito à vista."
+    ],
+    "d": 3
+   },
+   {
+    "t": 1798644460002,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 3 comprou 2x Arame galvanizado por R$ 69,12 · Crédito à vista",
+    "detalhes": [
+     "Produto: 2x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (2x): R$ 69,12",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,73",
+     "Recebido agora: R$ 70,85"
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798644460001,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 2 comprou 2x Alicate universal por R$ 45,88 · Crédito à vista",
+    "detalhes": [
+     "Produto: 2x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (2x): R$ 45,88",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,15",
+     "Recebido agora: R$ 47,03"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644460000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+    "detalhes": [
+     "Produto: 1x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (1x): R$ 8,40",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 8,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644360000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644320000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644200001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Martelo de madeira · Dinheiro."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644200000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Dinheiro",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 38,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644180002,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Alicate universal · Pix.",
+     "Visitante 2: Comprou 1x Arruela (pacote) · Pix."
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798644180001,
+    "produto": "arruela",
+    "msg": "✅ Visitante 2 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+    "detalhes": [
+     "Produto: 1x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (1x): R$ 8,40",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 8,40"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644180000,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 1 comprou 1x Alicate universal por R$ 22,94 · Pix",
+    "detalhes": [
+     "Produto: 1x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (1x): R$ 22,94",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 22,94"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644120001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Comprou 2x Martelo de madeira · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644120000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 2 comprou 2x Martelo de madeira por R$ 38,40 · Pix",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 38,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644080001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Martelo de madeira · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644080000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Pix",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 38,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644040001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Comprou 2x Arruela (pacote) · Dinheiro."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644040000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Dinheiro",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798644020001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arruela (pacote) · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798644020000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643980001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Arame galvanizado · Crédito à vista.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643980000,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Crédito à vista",
+    "detalhes": [
+     "Produto: 1x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (1x): R$ 34,56",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,86",
+     "Recebido agora: R$ 35,42"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643960001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Martelo de madeira · Dinheiro."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643960000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Dinheiro",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 38,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643940001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Martelo de madeira · Crédito à vista."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643940000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Crédito à vista",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,96",
+     "Recebido agora: R$ 39,36"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643900001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Alicate de bico · Pix.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643900000,
+    "produto": "alicate-de-bico",
+    "msg": "✅ Visitante 1 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+    "detalhes": [
+     "Produto: 1x Alicate de bico",
+     "Preço unitário: R$ 21,60",
+     "Total (1x): R$ 21,60",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 21,60"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643880000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643840001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Arruela (pacote) · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643840000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+    "detalhes": [
+     "Produto: 1x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (1x): R$ 8,40",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 8,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643800002,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Martelo de madeira · Dinheiro.",
+     "Visitante 2: Comprou 1x Arame recozido · Pix."
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798643800001,
+    "produto": "arame-recozido",
+    "msg": "✅ Visitante 2 comprou 1x Arame recozido por R$ 32,45 · Pix",
+    "detalhes": [
+     "Produto: 1x Arame recozido",
+     "Preço unitário: R$ 32,45",
+     "Total (1x): R$ 32,45",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 32,45"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643800000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+    "detalhes": [
+     "Produto: 1x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (1x): R$ 19,20",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 19,20"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643780000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643760001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arame galvanizado · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643760000,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Pix",
+    "detalhes": [
+     "Produto: 2x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (2x): R$ 69,12",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 69,12"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643740000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643680001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Comprou 2x Martelo de madeira · Dinheiro."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643680000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 2 comprou 2x Martelo de madeira por R$ 38,40 · Dinheiro",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 38,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643660000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643560003,
+    "msg": "3 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Martelo de madeira · Dinheiro.",
+     "Visitante 2: Comprou 2x Arame galvanizado · Dinheiro.",
+     "Visitante 3: Comprou 2x Martelo de madeira · Débito."
+    ],
+    "d": 3
+   },
+   {
+    "t": 1798643560002,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 3 comprou 2x Martelo de madeira por R$ 38,40 · Débito",
+    "detalhes": [
+     "Produto: 2x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (2x): R$ 38,40",
+     "Pagamento: Débito",
+     "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,58",
+     "Recebido agora: R$ 38,98"
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798643560001,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 2 comprou 2x Arame galvanizado por R$ 69,12 · Dinheiro",
+    "detalhes": [
+     "Produto: 2x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (2x): R$ 69,12",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 69,12"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643560000,
+    "produto": "martelo-de-madeira",
+    "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+    "detalhes": [
+     "Produto: 1x Martelo de madeira",
+     "Preço unitário: R$ 19,20",
+     "Total (1x): R$ 19,20",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 19,20"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643540000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643500001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arame galvanizado · Pix.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643500000,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Pix",
+    "detalhes": [
+     "Produto: 2x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (2x): R$ 69,12",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 69,12"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643480001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Alicate universal · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643480000,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 1 comprou 1x Alicate universal por R$ 22,94 · Pix",
+    "detalhes": [
+     "Produto: 1x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (1x): R$ 22,94",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 22,94"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643460001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Alicate universal · Dinheiro."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643460000,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 1 comprou 1x Alicate universal por R$ 22,94 · Dinheiro",
+    "detalhes": [
+     "Produto: 1x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (1x): R$ 22,94",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 22,94"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643380001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Alicate universal · Crédito à vista.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643380000,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 1 comprou 2x Alicate universal por R$ 45,88 · Crédito à vista",
+    "detalhes": [
+     "Produto: 2x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (2x): R$ 45,88",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,15",
+     "Recebido agora: R$ 47,03"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643360002,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arame galvanizado · Crédito à vista.",
+     "Visitante 2: Comprou 1x Alicate de bico · Pix."
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798643360001,
+    "produto": "alicate-de-bico",
+    "msg": "✅ Visitante 2 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+    "detalhes": [
+     "Produto: 1x Alicate de bico",
+     "Preço unitário: R$ 21,60",
+     "Total (1x): R$ 21,60",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 21,60"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643360000,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Crédito à vista",
+    "detalhes": [
+     "Produto: 2x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (2x): R$ 69,12",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,73",
+     "Recebido agora: R$ 70,85"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643340000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643300001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arame recozido · Débito."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643300000,
+    "produto": "arame-recozido",
+    "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Débito",
+    "detalhes": [
+     "Produto: 2x Arame recozido",
+     "Preço unitário: R$ 32,45",
+     "Total (2x): R$ 64,90",
+     "Pagamento: Débito",
+     "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,97",
+     "Recebido agora: R$ 65,87"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643260000,
+    "msg": "3 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Não teve interesse pelos produtos.",
+     "Visitante 3: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643240002,
+    "msg": "3 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Comprou 2x Arame galvanizado · Crédito à vista.",
+     "Visitante 3: Comprou 1x Alicate universal · Pix."
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798643240001,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 3 comprou 1x Alicate universal por R$ 22,94 · Pix",
+    "detalhes": [
+     "Produto: 1x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (1x): R$ 22,94",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 22,94"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643240000,
+    "produto": "arame-galvanizado",
+    "msg": "✅ Visitante 2 comprou 2x Arame galvanizado por R$ 69,12 · Crédito à vista",
+    "detalhes": [
+     "Produto: 2x Arame galvanizado",
+     "Preço unitário: R$ 34,56",
+     "Total (2x): R$ 69,12",
+     "Pagamento: Crédito à vista",
+     "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,73",
+     "Recebido agora: R$ 70,85"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643180000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643160001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Alicate universal · Pix.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643160000,
+    "produto": "alicate-universal",
+    "msg": "✅ Visitante 1 comprou 2x Alicate universal por R$ 45,88 · Pix",
+    "detalhes": [
+     "Produto: 2x Alicate universal",
+     "Preço unitário: R$ 22,94",
+     "Total (2x): R$ 45,88",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 45,88"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643100001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Alicate de bico · Dinheiro."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643100000,
+    "produto": "alicate-de-bico",
+    "msg": "✅ Visitante 1 comprou 2x Alicate de bico por R$ 43,20 · Dinheiro",
+    "detalhes": [
+     "Produto: 2x Alicate de bico",
+     "Preço unitário: R$ 21,60",
+     "Total (2x): R$ 43,20",
+     "Pagamento: Dinheiro",
+     "Recebido agora: R$ 43,20"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643020002,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arruela (pacote) · Pix.",
+     "Visitante 2: Comprou 2x Arruela (pacote) · Pix."
+    ],
+    "d": 2
+   },
+   {
+    "t": 1798643020001,
+    "produto": "arruela",
+    "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643020000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798643000001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 2x Arruela (pacote) · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798643000000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+    "detalhes": [
+     "Produto: 2x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (2x): R$ 16,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 16,80"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642980000,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642900001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Arruela (pacote) · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798642900000,
+    "produto": "arruela",
+    "msg": "✅ Visitante 1 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+    "detalhes": [
+     "Produto: 1x Arruela (pacote)",
+     "Preço unitário: R$ 8,40",
+     "Total (1x): R$ 8,40",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 8,40"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642880001,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Comprou 1x Chave de fenda · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798642880000,
+    "produto": "chave-de-fenda",
+    "msg": "✅ Visitante 1 comprou 1x Chave de fenda por R$ 10,80 · Pix",
+    "detalhes": [
+     "Produto: 1x Chave de fenda",
+     "Preço unitário: R$ 10,80",
+     "Total (1x): R$ 10,80",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 10,80"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642860001,
+    "msg": "2 visitantes entraram.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos.",
+     "Visitante 2: Comprou 1x Alicate de bico · Pix."
+    ],
+    "d": 1
+   },
+   {
+    "t": 1798642860000,
+    "produto": "alicate-de-bico",
+    "msg": "✅ Visitante 2 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+    "detalhes": [
+     "Produto: 1x Alicate de bico",
+     "Preço unitário: R$ 21,60",
+     "Total (1x): R$ 21,60",
+     "Pagamento: Pix",
+     "Recebido agora: R$ 21,60"
+    ],
+    "d": 0
+   },
+   {
+    "t": 1798642820000,
+    "msg": "1 visitante entrou.",
+    "detalhes": [
+     "Visitante 1: Não teve interesse pelos produtos."
+    ],
+    "d": 0
+   }
+  ],
+  "avaliacoes": [
+   {
+    "t": 1798644580000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644580000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644500000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "martelo-de-madeira",
+    "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+    "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+   },
+   {
+    "t": 1798644500000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "martelo-de-madeira",
+    "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+    "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+   },
+   {
+    "t": 1798644480000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-recozido",
+    "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+    "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+    "motivo": "Olhou Arame recozido, mas não decidiu levar."
+   },
+   {
+    "t": 1798644460000,
+    "visitante": "Visitante 3",
+    "faltou": "Sentiu falta de Cadeado no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644460000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644460000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644360000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798644320000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "alicate-universal",
+    "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+    "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+    "motivo": "Olhou Alicate universal, mas não decidiu levar."
+   },
+   {
+    "t": 1798644200000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644180000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644180000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644120000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644120000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "alicate-de-bico",
+    "gostou": "O preço de Alicate de bico e a exposição em Centro da loja.",
+    "naoGostou": "Olhou Alicate de bico, mas não decidiu levar.",
+    "motivo": "Olhou Alicate de bico, mas não decidiu levar."
+   },
+   {
+    "t": 1798644080000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644040000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798644040000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798644020000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643980000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "chave-de-fenda",
+    "gostou": "O preço de Chave de fenda e a exposição em Fundos.",
+    "naoGostou": "Olhou Chave de fenda, mas não decidiu levar.",
+    "motivo": "Olhou Chave de fenda, mas não decidiu levar."
+   },
+   {
+    "t": 1798643980000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643960000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643940000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643900000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "parafuso",
+    "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+    "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798643900000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-de-bico",
+    "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643880000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "alicate-universal",
+    "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+    "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+    "motivo": "Olhou Alicate universal, mas não decidiu levar."
+   },
+   {
+    "t": 1798643840000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643800000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-recozido",
+    "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643800000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643780000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-galvanizado",
+    "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+    "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+   },
+   {
+    "t": 1798643760000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643740000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-galvanizado",
+    "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+    "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+   },
+   {
+    "t": 1798643680000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643680000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798643660000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "parafuso",
+    "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+    "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798643560000,
+    "visitante": "Visitante 3",
+    "faltou": "Sentiu falta de Cadeado no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Débito.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643560000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643560000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "martelo-de-madeira",
+    "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643540000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-recozido",
+    "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+    "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+    "motivo": "Olhou Arame recozido, mas não decidiu levar."
+   },
+   {
+    "t": 1798643500000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798643500000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643480000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643460000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643380000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "parafuso",
+    "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+    "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798643380000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643360000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-de-bico",
+    "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643360000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643340000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "alicate-universal",
+    "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+    "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+    "motivo": "Olhou Alicate universal, mas não decidiu levar."
+   },
+   {
+    "t": 1798643300000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-recozido",
+    "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Débito.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643260000,
+    "visitante": "Visitante 3",
+    "faltou": "Sentiu falta de Cadeado no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798643260000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "alicate-universal",
+    "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+    "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+    "motivo": "Olhou Alicate universal, mas não decidiu levar."
+   },
+   {
+    "t": 1798643260000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-recozido",
+    "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+    "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+    "motivo": "Olhou Arame recozido, mas não decidiu levar."
+   },
+   {
+    "t": 1798643240000,
+    "visitante": "Visitante 3",
+    "faltou": "Sentiu falta de Cadeado no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643240000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arame-galvanizado",
+    "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643240000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-recozido",
+    "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+    "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+    "motivo": "Olhou Arame recozido, mas não decidiu levar."
+   },
+   {
+    "t": 1798643180000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "martelo-de-madeira",
+    "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+    "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+   },
+   {
+    "t": 1798643160000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "alicate-universal",
+    "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+    "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+    "motivo": "Olhou Alicate universal, mas não decidiu levar."
+   },
+   {
+    "t": 1798643160000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-universal",
+    "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643100000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-de-bico",
+    "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Dinheiro.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643020000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643020000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798643000000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798642980000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798642980000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arruela",
+    "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+    "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+    "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+   },
+   {
+    "t": 1798642900000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "arruela",
+    "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798642880000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "chave-de-fenda",
+    "gostou": "Gostou de Chave de fenda (★ 4), pelo preço de R$ 10,80, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798642860000,
+    "visitante": "Visitante 2",
+    "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+    "comprou": true,
+    "produto": "alicate-de-bico",
+    "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+    "naoGostou": "Nada a reclamar."
+   },
+   {
+    "t": 1798642860000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-galvanizado",
+    "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+    "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+   },
+   {
+    "t": 1798642820000,
+    "visitante": "Visitante 1",
+    "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+    "comprou": false,
+    "produto": "arame-galvanizado",
+    "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+    "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+    "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+   }
+  ],
+  "lote": {
+   "n": 69,
+   "faltas": {},
+   "elogios": {
+    "alicate-de-bico": 4,
+    "chave-de-fenda": 1,
+    "arruela": 11,
+    "alicate-universal": 7,
+    "arame-galvanizado": 7,
+    "arame-recozido": 2,
+    "martelo-de-madeira": 9
+   },
+   "criticas": {
+    "arame-galvanizado": {
+     "não gostou": 4
+    },
+    "arruela": {
+     "não gostou": 7
+    },
+    "alicate-universal": {
+     "não gostou": 5
+    },
+    "martelo-de-madeira": {
+     "não gostou": 3
+    },
+    "arame-recozido": {
+     "não gostou": 4
+    },
+    "parafuso": {
+     "não gostou": 3
+    },
+    "chave-de-fenda": {
+     "não gostou": 1
+    },
+    "alicate-de-bico": {
+     "não gostou": 1
+    }
+   },
+   "motivos": {
+    "não gostou": 28
+   },
+   "areas": {
+    "frente": {
+     "bom": 16,
+     "ruim": 7
+    },
+    "centro": {
+     "bom": 6,
+     "ruim": 5
+    },
+    "fundos": {
+     "bom": 1,
+     "ruim": 4
+    },
+    "vitrine": {
+     "bom": 18,
+     "ruim": 12
+    }
+   }
+  },
+  "fluxo": {
+   "1": {
+    "receita": 1364.09,
+    "despesa": 0
+   }
+  }
+ },
+ "itens": [
+  {
+   "id": "c_alicate-universal",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "alicate-universal",
+   "cost": 19.12,
+   "stock": 200,
+   "areas": {
+    "vitrine": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 10
+  },
+  {
+   "id": "c_arame-galvanizado",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "arame-galvanizado",
+   "cost": 28.8,
+   "stock": 200,
+   "areas": {
+    "frente": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 13
+  },
+  {
+   "id": "c_arame-recozido",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "arame-recozido",
+   "cost": 27.04,
+   "stock": 200,
+   "areas": {
+    "centro": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 3
+  },
+  {
+   "id": "c_parafuso",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "parafuso",
+   "cost": 8,
+   "stock": 200,
+   "areas": {
+    "fundos": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   }
+  },
+  {
+   "id": "c_arruela",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "arruela",
+   "cost": 7,
+   "stock": 200,
+   "areas": {
+    "vitrine": {
+     "qtd": 16,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 18
+  },
+  {
+   "id": "c_martelo-de-madeira",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "martelo-de-madeira",
+   "cost": 16,
+   "stock": 200,
+   "areas": {
+    "frente": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 16
+  },
+  {
+   "id": "c_alicate-de-bico",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "alicate-de-bico",
+   "cost": 18,
+   "stock": 200,
+   "areas": {
+    "centro": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 5
+  },
+  {
+   "id": "c_chave-de-fenda",
+   "companyId": "c",
+   "ownerId": "local",
+   "productId": "chave-de-fenda",
+   "cost": 9,
+   "stock": 200,
+   "areas": {
+    "fundos": {
+     "qtd": 20,
+     "alvo": 20,
+     "margem": 20
+    }
+   },
+   "vendidos": 1
+  }
+ ],
+ "equipe": [],
+ "trilha": [
+  {
+   "n": 0,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 1,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642820000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642820000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-galvanizado",
+     "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+     "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 3,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 1,
+    "receita": 21.6,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642860001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Comprou 1x Alicate de bico · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798642860000,
+     "produto": "alicate-de-bico",
+     "msg": "✅ Visitante 2 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+     "detalhes": [
+      "Produto: 1x Alicate de bico",
+      "Preço unitário: R$ 21,60",
+      "Total (1x): R$ 21,60",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 21,60"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642860000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-de-bico",
+     "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798642860000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-galvanizado",
+     "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+     "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 1,
+    "receita": 10.8,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642880001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Chave de fenda · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798642880000,
+     "produto": "chave-de-fenda",
+     "msg": "✅ Visitante 1 comprou 1x Chave de fenda por R$ 10,80 · Pix",
+     "detalhes": [
+      "Produto: 1x Chave de fenda",
+      "Preço unitário: R$ 10,80",
+      "Total (1x): R$ 10,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 10,80"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642880000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "chave-de-fenda",
+     "gostou": "Gostou de Chave de fenda (★ 4), pelo preço de R$ 10,80, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 1,
+    "receita": 8.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642900001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Arruela (pacote) · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798642900000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+     "detalhes": [
+      "Produto: 1x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (1x): R$ 8,40",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 8,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642900000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 7,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 8,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 9,
+   "sorteios": 7,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798642980000,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798642980000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    },
+    {
+     "t": 1798642980000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 16.8,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643000001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arruela (pacote) · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643000000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643000000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "sorteios": 11,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 4,
+    "receita": 33.6,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643020002,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arruela (pacote) · Pix.",
+      "Visitante 2: Comprou 2x Arruela (pacote) · Pix."
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798643020001,
+     "produto": "arruela",
+     "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643020000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643020000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643020000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 13,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 14,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 15,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 43.2,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643100001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Alicate de bico · Dinheiro."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643100000,
+     "produto": "alicate-de-bico",
+     "msg": "✅ Visitante 1 comprou 2x Alicate de bico por R$ 43,20 · Dinheiro",
+     "detalhes": [
+      "Produto: 2x Alicate de bico",
+      "Preço unitário: R$ 21,60",
+      "Total (2x): R$ 43,20",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 43,20"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643100000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-de-bico",
+     "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 17,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 18,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 45.88,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643160001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Alicate universal · Pix.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643160000,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 1 comprou 2x Alicate universal por R$ 45,88 · Pix",
+     "detalhes": [
+      "Produto: 2x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (2x): R$ 45,88",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 45,88"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643160000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "alicate-universal",
+     "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+     "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+     "motivo": "Olhou Alicate universal, mas não decidiu levar."
+    },
+    {
+     "t": 1798643160000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643180000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643180000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "martelo-de-madeira",
+     "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+     "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 21,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 22,
+   "sorteios": 15,
+   "resultado": {
+    "visitantes": 3,
+    "unidades": 3,
+    "receita": 93.79,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643240002,
+     "msg": "3 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Comprou 2x Arame galvanizado · Crédito à vista.",
+      "Visitante 3: Comprou 1x Alicate universal · Pix."
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798643240001,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 3 comprou 1x Alicate universal por R$ 22,94 · Pix",
+     "detalhes": [
+      "Produto: 1x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (1x): R$ 22,94",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 22,94"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643240000,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 2 comprou 2x Arame galvanizado por R$ 69,12 · Crédito à vista",
+     "detalhes": [
+      "Produto: 2x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (2x): R$ 69,12",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,73",
+      "Recebido agora: R$ 70,85"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643240000,
+     "visitante": "Visitante 3",
+     "faltou": "Sentiu falta de Cadeado no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643240000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643240000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-recozido",
+     "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+     "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+     "motivo": "Olhou Arame recozido, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "sorteios": 10,
+   "resultado": {
+    "visitantes": 3,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643260000,
+     "msg": "3 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Não teve interesse pelos produtos.",
+      "Visitante 3: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643260000,
+     "visitante": "Visitante 3",
+     "faltou": "Sentiu falta de Cadeado no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    },
+    {
+     "t": 1798643260000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "alicate-universal",
+     "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+     "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+     "motivo": "Olhou Alicate universal, mas não decidiu levar."
+    },
+    {
+     "t": 1798643260000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-recozido",
+     "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+     "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+     "motivo": "Olhou Arame recozido, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 25,
+   "sorteios": 7,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 65.87,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643300001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arame recozido · Débito."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643300000,
+     "produto": "arame-recozido",
+     "msg": "✅ Visitante 1 comprou 2x Arame recozido por R$ 64,90 · Débito",
+     "detalhes": [
+      "Produto: 2x Arame recozido",
+      "Preço unitário: R$ 32,45",
+      "Total (2x): R$ 64,90",
+      "Pagamento: Débito",
+      "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,97",
+      "Recebido agora: R$ 65,87"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643300000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-recozido",
+     "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Débito.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 27,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643340000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643340000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "alicate-universal",
+     "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+     "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+     "motivo": "Olhou Alicate universal, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "sorteios": 12,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 3,
+    "receita": 92.45000000000002,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643360002,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arame galvanizado · Crédito à vista.",
+      "Visitante 2: Comprou 1x Alicate de bico · Pix."
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798643360001,
+     "produto": "alicate-de-bico",
+     "msg": "✅ Visitante 2 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+     "detalhes": [
+      "Produto: 1x Alicate de bico",
+      "Preço unitário: R$ 21,60",
+      "Total (1x): R$ 21,60",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 21,60"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643360000,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Crédito à vista",
+     "detalhes": [
+      "Produto: 2x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (2x): R$ 69,12",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,73",
+      "Recebido agora: R$ 70,85"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643360000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-de-bico",
+     "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643360000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 29,
+   "sorteios": 10,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 47.03,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643380001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Alicate universal · Crédito à vista.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643380000,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 1 comprou 2x Alicate universal por R$ 45,88 · Crédito à vista",
+     "detalhes": [
+      "Produto: 2x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (2x): R$ 45,88",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,15",
+      "Recebido agora: R$ 47,03"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643380000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "parafuso",
+     "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+     "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+    },
+    {
+     "t": 1798643380000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 30,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 31,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 32,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 33,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 1,
+    "receita": 22.94,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643460001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Alicate universal · Dinheiro."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643460000,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 1 comprou 1x Alicate universal por R$ 22,94 · Dinheiro",
+     "detalhes": [
+      "Produto: 1x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (1x): R$ 22,94",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 22,94"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643460000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 34,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 1,
+    "receita": 22.94,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643480001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Alicate universal · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643480000,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 1 comprou 1x Alicate universal por R$ 22,94 · Pix",
+     "detalhes": [
+      "Produto: 1x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (1x): R$ 22,94",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 22,94"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643480000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 35,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 69.12,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643500001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arame galvanizado · Pix.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643500000,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Pix",
+     "detalhes": [
+      "Produto: 2x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (2x): R$ 69,12",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 69,12"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643500000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    },
+    {
+     "t": 1798643500000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 36,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 37,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643540000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643540000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-recozido",
+     "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+     "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+     "motivo": "Olhou Arame recozido, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 38,
+   "sorteios": 17,
+   "resultado": {
+    "visitantes": 3,
+    "unidades": 5,
+    "receita": 127.3,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643560003,
+     "msg": "3 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Martelo de madeira · Dinheiro.",
+      "Visitante 2: Comprou 2x Arame galvanizado · Dinheiro.",
+      "Visitante 3: Comprou 2x Martelo de madeira · Débito."
+     ],
+     "d": 3
+    },
+    {
+     "t": 1798643560002,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 3 comprou 2x Martelo de madeira por R$ 38,40 · Débito",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Débito",
+      "Taxa da maquininha (1,5%) paga pelo cliente: R$ 0,58",
+      "Recebido agora: R$ 38,98"
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798643560001,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 2 comprou 2x Arame galvanizado por R$ 69,12 · Dinheiro",
+     "detalhes": [
+      "Produto: 2x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (2x): R$ 69,12",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 69,12"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643560000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+     "detalhes": [
+      "Produto: 1x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (1x): R$ 19,20",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 19,20"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643560000,
+     "visitante": "Visitante 3",
+     "faltou": "Sentiu falta de Cadeado no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Débito.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643560000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643560000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 39,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 40,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 41,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 42,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 43,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643660000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643660000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "parafuso",
+     "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+     "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 44,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 38.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643680001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Comprou 2x Martelo de madeira · Dinheiro."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643680000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 2 comprou 2x Martelo de madeira por R$ 38,40 · Dinheiro",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 38,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643680000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643680000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 45,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 46,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 47,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643740000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643740000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-galvanizado",
+     "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+     "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 48,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 69.12,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643760001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arame galvanizado · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643760000,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 1 comprou 2x Arame galvanizado por R$ 69,12 · Pix",
+     "detalhes": [
+      "Produto: 2x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (2x): R$ 69,12",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 69,12"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643760000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 49,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643780000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643780000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-galvanizado",
+     "gostou": "O preço de Arame galvanizado e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Arame galvanizado, mas não decidiu levar.",
+     "motivo": "Olhou Arame galvanizado, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "sorteios": 11,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 51.650000000000006,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643800002,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Martelo de madeira · Dinheiro.",
+      "Visitante 2: Comprou 1x Arame recozido · Pix."
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798643800001,
+     "produto": "arame-recozido",
+     "msg": "✅ Visitante 2 comprou 1x Arame recozido por R$ 32,45 · Pix",
+     "detalhes": [
+      "Produto: 1x Arame recozido",
+      "Preço unitário: R$ 32,45",
+      "Total (1x): R$ 32,45",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 32,45"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643800000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 1 comprou 1x Martelo de madeira por R$ 19,20 · Dinheiro",
+     "detalhes": [
+      "Produto: 1x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (1x): R$ 19,20",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 19,20"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643800000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-recozido",
+     "gostou": "Gostou de Arame recozido (★ 4), pelo preço de R$ 32,45, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798643800000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 51,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 52,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 1,
+    "receita": 8.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643840001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Arruela (pacote) · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643840000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+     "detalhes": [
+      "Produto: 1x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (1x): R$ 8,40",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 8,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643840000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 53,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 54,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643880000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643880000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "alicate-universal",
+     "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+     "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+     "motivo": "Olhou Alicate universal, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 55,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 1,
+    "receita": 21.6,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643900001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Alicate de bico · Pix.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643900000,
+     "produto": "alicate-de-bico",
+     "msg": "✅ Visitante 1 comprou 1x Alicate de bico por R$ 21,60 · Pix",
+     "detalhes": [
+      "Produto: 1x Alicate de bico",
+      "Preço unitário: R$ 21,60",
+      "Total (1x): R$ 21,60",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 21,60"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643900000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "parafuso",
+     "gostou": "O preço de Parafuso (pacote) e a exposição em Fundos.",
+     "naoGostou": "Olhou Parafuso (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Parafuso (pacote), mas não decidiu levar."
+    },
+    {
+     "t": 1798643900000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-de-bico",
+     "gostou": "Gostou de Alicate de bico (★ 4.8), pelo preço de R$ 21,60, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 56,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 57,
+   "sorteios": 7,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 39.36,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643940001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Martelo de madeira · Crédito à vista."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643940000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Crédito à vista",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,96",
+      "Recebido agora: R$ 39,36"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643940000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 58,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 38.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643960001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Martelo de madeira · Dinheiro."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643960000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Dinheiro",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 38,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643960000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 59,
+   "sorteios": 10,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 1,
+    "receita": 35.42,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798643980001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Arame galvanizado · Crédito à vista.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798643980000,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 1 comprou 1x Arame galvanizado por R$ 34,56 · Crédito à vista",
+     "detalhes": [
+      "Produto: 1x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (1x): R$ 34,56",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 0,86",
+      "Recebido agora: R$ 35,42"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798643980000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "chave-de-fenda",
+     "gostou": "O preço de Chave de fenda e a exposição em Fundos.",
+     "naoGostou": "Olhou Chave de fenda, mas não decidiu levar.",
+     "motivo": "Olhou Chave de fenda, mas não decidiu levar."
+    },
+    {
+     "t": 1798643980000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 60,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 61,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 16.8,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644020001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arruela (pacote) · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644020000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644020000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 62,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 16.8,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644040001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Comprou 2x Arruela (pacote) · Dinheiro."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644040000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Dinheiro",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644040000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798644040000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 63,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 64,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 38.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644080001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Martelo de madeira · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644080000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Pix",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 38,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644080000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 65,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 66,
+   "sorteios": 9,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 38.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644120001,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Comprou 2x Martelo de madeira · Pix."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644120000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 2 comprou 2x Martelo de madeira por R$ 38,40 · Pix",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 38,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644120000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798644120000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "alicate-de-bico",
+     "gostou": "O preço de Alicate de bico e a exposição em Centro da loja.",
+     "naoGostou": "Olhou Alicate de bico, mas não decidiu levar.",
+     "motivo": "Olhou Alicate de bico, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 67,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 68,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 69,
+   "sorteios": 11,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 2,
+    "receita": 31.340000000000003,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644180002,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Alicate universal · Pix.",
+      "Visitante 2: Comprou 1x Arruela (pacote) · Pix."
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798644180001,
+     "produto": "arruela",
+     "msg": "✅ Visitante 2 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+     "detalhes": [
+      "Produto: 1x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (1x): R$ 8,40",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 8,40"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644180000,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 1 comprou 1x Alicate universal por R$ 22,94 · Pix",
+     "detalhes": [
+      "Produto: 1x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (1x): R$ 22,94",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 22,94"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644180000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798644180000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 70,
+   "sorteios": 6,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 2,
+    "receita": 38.4,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644200001,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Martelo de madeira · Dinheiro."
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644200000,
+     "produto": "martelo-de-madeira",
+     "msg": "✅ Visitante 1 comprou 2x Martelo de madeira por R$ 38,40 · Dinheiro",
+     "detalhes": [
+      "Produto: 2x Martelo de madeira",
+      "Preço unitário: R$ 19,20",
+      "Total (2x): R$ 38,40",
+      "Pagamento: Dinheiro",
+      "Recebido agora: R$ 38,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644200000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "martelo-de-madeira",
+     "gostou": "Gostou de Martelo de madeira (★ 4.5), pelo preço de R$ 19,20, e pagou com Dinheiro.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 71,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 72,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 73,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 74,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 75,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 76,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644320000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644320000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "alicate-universal",
+     "gostou": "O preço de Alicate universal e a exposição em Vitrine.",
+     "naoGostou": "Olhou Alicate universal, mas não decidiu levar.",
+     "motivo": "Olhou Alicate universal, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 77,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 78,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644360000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644360000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arruela",
+     "gostou": "O preço de Arruela (pacote) e a exposição em Vitrine.",
+     "naoGostou": "Olhou Arruela (pacote), mas não decidiu levar.",
+     "motivo": "Olhou Arruela (pacote), mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 79,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 80,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 81,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 82,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 83,
+   "sorteios": 18,
+   "resultado": {
+    "visitantes": 3,
+    "unidades": 5,
+    "receita": 126.28000000000002,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644460003,
+     "msg": "3 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 1x Arruela (pacote) · Pix.",
+      "Visitante 2: Comprou 2x Alicate universal · Crédito à vista.",
+      "Visitante 3: Comprou 2x Arame galvanizado · Crédito à vista."
+     ],
+     "d": 3
+    },
+    {
+     "t": 1798644460002,
+     "produto": "arame-galvanizado",
+     "msg": "✅ Visitante 3 comprou 2x Arame galvanizado por R$ 69,12 · Crédito à vista",
+     "detalhes": [
+      "Produto: 2x Arame galvanizado",
+      "Preço unitário: R$ 34,56",
+      "Total (2x): R$ 69,12",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,73",
+      "Recebido agora: R$ 70,85"
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798644460001,
+     "produto": "alicate-universal",
+     "msg": "✅ Visitante 2 comprou 2x Alicate universal por R$ 45,88 · Crédito à vista",
+     "detalhes": [
+      "Produto: 2x Alicate universal",
+      "Preço unitário: R$ 22,94",
+      "Total (2x): R$ 45,88",
+      "Pagamento: Crédito à vista",
+      "Taxa da maquininha (2,5%) paga pelo cliente: R$ 1,15",
+      "Recebido agora: R$ 47,03"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644460000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 1x Arruela (pacote) por R$ 8,40 · Pix",
+     "detalhes": [
+      "Produto: 1x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (1x): R$ 8,40",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 8,40"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644460000,
+     "visitante": "Visitante 3",
+     "faltou": "Sentiu falta de Cadeado no mostruário.",
+     "comprou": true,
+     "produto": "arame-galvanizado",
+     "gostou": "Gostou de Arame galvanizado (★ 5), pelo preço de R$ 34,56, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798644460000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "alicate-universal",
+     "gostou": "Gostou de Alicate universal (★ 5), pelo preço de R$ 22,94, e pagou com Crédito à vista.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798644460000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  },
+  {
+   "n": 84,
+   "sorteios": 4,
+   "resultado": {
+    "visitantes": 1,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644480000,
+     "msg": "1 visitante entrou.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644480000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "arame-recozido",
+     "gostou": "O preço de Arame recozido e a exposição em Centro da loja.",
+     "naoGostou": "Olhou Arame recozido, mas não decidiu levar.",
+     "motivo": "Olhou Arame recozido, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 85,
+   "sorteios": 7,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644500000,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Não teve interesse pelos produtos.",
+      "Visitante 2: Não teve interesse pelos produtos."
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644500000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "martelo-de-madeira",
+     "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+     "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+    },
+    {
+     "t": 1798644500000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": false,
+     "produto": "martelo-de-madeira",
+     "gostou": "O preço de Martelo de madeira e a exposição em Frente da loja.",
+     "naoGostou": "Olhou Martelo de madeira, mas não decidiu levar.",
+     "motivo": "Olhou Martelo de madeira, mas não decidiu levar."
+    }
+   ]
+  },
+  {
+   "n": 86,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 87,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 88,
+   "sorteios": 1,
+   "resultado": {
+    "visitantes": 0,
+    "unidades": 0,
+    "receita": 0,
+    "recebido": 0
+   },
+   "eventos": [],
+   "avaliacoes": []
+  },
+  {
+   "n": 89,
+   "sorteios": 11,
+   "resultado": {
+    "visitantes": 2,
+    "unidades": 4,
+    "receita": 33.6,
+    "recebido": 0
+   },
+   "eventos": [
+    {
+     "t": 1798644580002,
+     "msg": "2 visitantes entraram.",
+     "detalhes": [
+      "Visitante 1: Comprou 2x Arruela (pacote) · Pix.",
+      "Visitante 2: Comprou 2x Arruela (pacote) · Pix."
+     ],
+     "d": 2
+    },
+    {
+     "t": 1798644580001,
+     "produto": "arruela",
+     "msg": "✅ Visitante 2 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 1
+    },
+    {
+     "t": 1798644580000,
+     "produto": "arruela",
+     "msg": "✅ Visitante 1 comprou 2x Arruela (pacote) por R$ 16,80 · Pix",
+     "detalhes": [
+      "Produto: 2x Arruela (pacote)",
+      "Preço unitário: R$ 8,40",
+      "Total (2x): R$ 16,80",
+      "Pagamento: Pix",
+      "Recebido agora: R$ 16,80"
+     ],
+     "d": 0
+    }
+   ],
+   "avaliacoes": [
+    {
+     "t": 1798644580000,
+     "visitante": "Visitante 2",
+     "faltou": "Sentiu falta de Bucha (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    },
+    {
+     "t": 1798644580000,
+     "visitante": "Visitante 1",
+     "faltou": "Sentiu falta de Prego (pacote) no mostruário.",
+     "comprou": true,
+     "produto": "arruela",
+     "gostou": "Gostou de Arruela (pacote) (★ 5), pelo preço de R$ 8,40, e pagou com Pix.",
+     "naoGostou": "Nada a reclamar."
+    }
+   ]
+  }
+ ]
+}

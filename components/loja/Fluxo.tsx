@@ -1,7 +1,7 @@
 'use client';
 
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import type { Fluxo } from '@/lib/comercio';
+import type { Fluxo } from '@/lib/dominio/tipos';
 import { formatCompactMoney } from '@/lib/utils';
 
 /** Receitas e despesas das últimas 3 rodadas, somando as lojas recebidas. */

@@ -1,6 +1,8 @@
 'use client';
 
-import { configurarPrazo, configurarRegras, regrasPrazo, type Prazo } from '@/lib/comercio';
+import { configurarPrazo, configurarRegras } from '@/lib/operacao/acoes-loja';
+import { regrasPrazo } from '@/lib/dominio/regras';
+import type { Prazo } from '@/lib/dominio/tipos';
 import { Cartao, Linha, brl } from '@/components/loja/ui';
 
 const campo = 'mt-1 w-full rounded-xl border border-gray-200 bg-white p-3 text-lg font-normal';

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Avaliacao } from '@/lib/comercio';
+import type { Avaliacao } from '@/lib/dominio/tipos';
 import { Cartao } from '@/components/loja/ui';
 
 /** A lista já vem do mais recente para o mais antigo. */

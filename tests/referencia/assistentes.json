@@ -1,0 +1,809 @@
+[
+ {
+  "dias": 0,
+  "acao": "cuidarPublicidade",
+  "banco": {
+   "users": {
+    "local": {
+     "turns": 49,
+     "personalCash": 0,
+     "createdAt": 1798642800000,
+     "lastTurnUpdate": 1798642800000
+    }
+   },
+   "companies": {
+    "c": {
+     "name": "Loja",
+     "ownerId": "local",
+     "offerId": "ferragens",
+     "imovelId": "padrao",
+     "companyCash": 58800,
+     "nivelEquipe": 2,
+     "funcoes": {
+      "marketing": {
+       "campanhas": [
+        "carro",
+        "panfletagem"
+       ],
+       "prazo": 2
+      }
+     },
+     "contas": [
+      {
+       "id": "energia_2",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 2
+      },
+      {
+       "id": "agua_2",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 2
+      },
+      {
+       "id": "sal_financeiro_2",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 2
+      },
+      {
+       "id": "sal_marketing_2",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 2
+      },
+      {
+       "id": "energia_3",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 3
+      },
+      {
+       "id": "agua_3",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 3
+      },
+      {
+       "id": "sal_financeiro_3",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 3
+      },
+      {
+       "id": "sal_marketing_3",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 3
+      },
+      {
+       "id": "energia_4",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "agua_4",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "sal_financeiro_4",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "sal_marketing_4",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "carro1_2",
+       "desc": "Carro de som (parcela 1 de 2)",
+       "valor": 600,
+       "vence": 2
+      },
+      {
+       "id": "carro2_3",
+       "desc": "Carro de som (parcela 2 de 2)",
+       "valor": 600,
+       "vence": 3
+      },
+      {
+       "id": "panfletagem1_2",
+       "desc": "Panfletagem (parcela 1 de 2)",
+       "valor": 300,
+       "vence": 2
+      },
+      {
+       "id": "panfletagem2_3",
+       "desc": "Panfletagem (parcela 2 de 2)",
+       "valor": 300,
+       "vence": 3
+      }
+     ],
+     "pagas": [],
+     "geradoAte": 4,
+     "contratos": [
+      {
+       "id": "carro",
+       "inicio": 1,
+       "prazo": 2
+      },
+      {
+       "id": "panfletagem",
+       "inicio": 1,
+       "prazo": 2
+      }
+     ],
+     "fluxo": {
+      "1": {
+       "receita": 0,
+       "despesa": 1200
+      }
+     }
+    }
+   },
+   "employees": {
+    "c_financeiro": {
+     "funcao": "financeiro",
+     "nivel": 2,
+     "nome": "financeiro",
+     "companyId": "c",
+     "ownerId": "local"
+    },
+    "c_marketing": {
+     "funcao": "marketing",
+     "nivel": 2,
+     "nome": "marketing",
+     "companyId": "c",
+     "ownerId": "local"
+    }
+   }
+  }
+ },
+ {
+  "dias": 0,
+  "acao": "pagarTudo",
+  "banco": {
+   "users": {
+    "local": {
+     "turns": 48,
+     "personalCash": 0,
+     "createdAt": 1798642800000,
+     "lastTurnUpdate": 1798642800000
+    }
+   },
+   "companies": {
+    "c": {
+     "name": "Loja",
+     "ownerId": "local",
+     "offerId": "ferragens",
+     "imovelId": "padrao",
+     "companyCash": 50400,
+     "nivelEquipe": 2,
+     "funcoes": {
+      "marketing": {
+       "campanhas": [
+        "carro",
+        "panfletagem"
+       ],
+       "prazo": 2
+      }
+     },
+     "contas": [
+      {
+       "id": "energia_3",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 3
+      },
+      {
+       "id": "agua_3",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 3
+      },
+      {
+       "id": "sal_financeiro_3",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 3
+      },
+      {
+       "id": "sal_marketing_3",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 3
+      },
+      {
+       "id": "energia_4",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "agua_4",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "sal_financeiro_4",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "sal_marketing_4",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "carro2_3",
+       "desc": "Carro de som (parcela 2 de 2)",
+       "valor": 600,
+       "vence": 3
+      },
+      {
+       "id": "panfletagem2_3",
+       "desc": "Panfletagem (parcela 2 de 2)",
+       "valor": 300,
+       "vence": 3
+      }
+     ],
+     "pagas": [
+      "energia_2",
+      "agua_2",
+      "sal_financeiro_2",
+      "sal_marketing_2",
+      "carro1_2",
+      "panfletagem1_2"
+     ],
+     "geradoAte": 4,
+     "contratos": [
+      {
+       "id": "carro",
+       "inicio": 1,
+       "prazo": 2
+      },
+      {
+       "id": "panfletagem",
+       "inicio": 1,
+       "prazo": 2
+      }
+     ],
+     "fluxo": {
+      "1": {
+       "receita": 0,
+       "despesa": 9600
+      }
+     }
+    }
+   },
+   "employees": {
+    "c_financeiro": {
+     "funcao": "financeiro",
+     "nivel": 2,
+     "nome": "financeiro",
+     "companyId": "c",
+     "ownerId": "local"
+    },
+    "c_marketing": {
+     "funcao": "marketing",
+     "nivel": 2,
+     "nome": "marketing",
+     "companyId": "c",
+     "ownerId": "local"
+    }
+   }
+  }
+ },
+ {
+  "dias": 1,
+  "acao": "cuidarPublicidade",
+  "banco": {
+   "users": {
+    "local": {
+     "turns": 47,
+     "personalCash": 0,
+     "createdAt": 1798642800000,
+     "lastTurnUpdate": 1798642800000
+    }
+   },
+   "companies": {
+    "c": {
+     "name": "Loja",
+     "ownerId": "local",
+     "offerId": "ferragens",
+     "imovelId": "padrao",
+     "companyCash": 49200,
+     "nivelEquipe": 2,
+     "funcoes": {
+      "marketing": {
+       "campanhas": [
+        "carro",
+        "panfletagem"
+       ],
+       "prazo": 2
+      }
+     },
+     "contas": [
+      {
+       "id": "energia_3",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 3
+      },
+      {
+       "id": "agua_3",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 3
+      },
+      {
+       "id": "sal_financeiro_3",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 3
+      },
+      {
+       "id": "sal_marketing_3",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 3
+      },
+      {
+       "id": "energia_4",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "agua_4",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "sal_financeiro_4",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "sal_marketing_4",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "carro2_3",
+       "desc": "Carro de som (parcela 2 de 2)",
+       "valor": 600,
+       "vence": 3
+      },
+      {
+       "id": "panfletagem2_3",
+       "desc": "Panfletagem (parcela 2 de 2)",
+       "valor": 300,
+       "vence": 3
+      },
+      {
+       "id": "energia_5",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 5
+      },
+      {
+       "id": "agua_5",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 5
+      },
+      {
+       "id": "sal_financeiro_5",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 5
+      },
+      {
+       "id": "sal_marketing_5",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 5
+      },
+      {
+       "id": "carror1_4",
+       "desc": "Carro de som (parcela 1 de 2)",
+       "valor": 600,
+       "vence": 4
+      },
+      {
+       "id": "carror2_5",
+       "desc": "Carro de som (parcela 2 de 2)",
+       "valor": 600,
+       "vence": 5
+      },
+      {
+       "id": "panfletagemr1_4",
+       "desc": "Panfletagem (parcela 1 de 2)",
+       "valor": 300,
+       "vence": 4
+      },
+      {
+       "id": "panfletagemr2_5",
+       "desc": "Panfletagem (parcela 2 de 2)",
+       "valor": 300,
+       "vence": 5
+      }
+     ],
+     "pagas": [
+      "energia_2",
+      "agua_2",
+      "sal_financeiro_2",
+      "sal_marketing_2",
+      "carro1_2",
+      "panfletagem1_2"
+     ],
+     "geradoAte": 5,
+     "contratos": [
+      {
+       "id": "carro",
+       "inicio": 1,
+       "prazo": 4
+      },
+      {
+       "id": "panfletagem",
+       "inicio": 1,
+       "prazo": 4
+      }
+     ],
+     "fluxo": {
+      "1": {
+       "receita": 0,
+       "despesa": 9600
+      },
+      "2": {
+       "receita": 0,
+       "despesa": 1200
+      }
+     }
+    }
+   },
+   "employees": {
+    "c_financeiro": {
+     "funcao": "financeiro",
+     "nivel": 2,
+     "nome": "financeiro",
+     "companyId": "c",
+     "ownerId": "local"
+    },
+    "c_marketing": {
+     "funcao": "marketing",
+     "nivel": 2,
+     "nome": "marketing",
+     "companyId": "c",
+     "ownerId": "local"
+    }
+   }
+  }
+ },
+ {
+  "dias": 1,
+  "acao": "pagarTudo",
+  "banco": {
+   "users": {
+    "local": {
+     "turns": 46,
+     "personalCash": 0,
+     "createdAt": 1798642800000,
+     "lastTurnUpdate": 1798642800000
+    }
+   },
+   "companies": {
+    "c": {
+     "name": "Loja",
+     "ownerId": "local",
+     "offerId": "ferragens",
+     "imovelId": "padrao",
+     "companyCash": 40800,
+     "nivelEquipe": 2,
+     "funcoes": {
+      "marketing": {
+       "campanhas": [
+        "carro",
+        "panfletagem"
+       ],
+       "prazo": 2
+      }
+     },
+     "contas": [
+      {
+       "id": "energia_4",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "agua_4",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 4
+      },
+      {
+       "id": "sal_financeiro_4",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "sal_marketing_4",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 4
+      },
+      {
+       "id": "energia_5",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 5
+      },
+      {
+       "id": "agua_5",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 5
+      },
+      {
+       "id": "sal_financeiro_5",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 5
+      },
+      {
+       "id": "sal_marketing_5",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 5
+      },
+      {
+       "id": "carror1_4",
+       "desc": "Carro de som (parcela 1 de 2)",
+       "valor": 600,
+       "vence": 4
+      },
+      {
+       "id": "carror2_5",
+       "desc": "Carro de som (parcela 2 de 2)",
+       "valor": 600,
+       "vence": 5
+      },
+      {
+       "id": "panfletagemr1_4",
+       "desc": "Panfletagem (parcela 1 de 2)",
+       "valor": 300,
+       "vence": 4
+      },
+      {
+       "id": "panfletagemr2_5",
+       "desc": "Panfletagem (parcela 2 de 2)",
+       "valor": 300,
+       "vence": 5
+      }
+     ],
+     "pagas": [
+      "energia_2",
+      "agua_2",
+      "sal_financeiro_2",
+      "sal_marketing_2",
+      "carro1_2",
+      "panfletagem1_2",
+      "energia_3",
+      "agua_3",
+      "sal_financeiro_3",
+      "sal_marketing_3",
+      "carro2_3",
+      "panfletagem2_3"
+     ],
+     "geradoAte": 5,
+     "contratos": [
+      {
+       "id": "carro",
+       "inicio": 1,
+       "prazo": 4
+      },
+      {
+       "id": "panfletagem",
+       "inicio": 1,
+       "prazo": 4
+      }
+     ],
+     "fluxo": {
+      "1": {
+       "receita": 0,
+       "despesa": 9600
+      },
+      "2": {
+       "receita": 0,
+       "despesa": 9600
+      }
+     }
+    }
+   },
+   "employees": {
+    "c_financeiro": {
+     "funcao": "financeiro",
+     "nivel": 2,
+     "nome": "financeiro",
+     "companyId": "c",
+     "ownerId": "local"
+    },
+    "c_marketing": {
+     "funcao": "marketing",
+     "nivel": 2,
+     "nome": "marketing",
+     "companyId": "c",
+     "ownerId": "local"
+    }
+   }
+  }
+ },
+ {
+  "dias": 2,
+  "acao": "pagarTudo",
+  "banco": {
+   "users": {
+    "local": {
+     "turns": 45,
+     "personalCash": 0,
+     "createdAt": 1798642800000,
+     "lastTurnUpdate": 1798642800000
+    }
+   },
+   "companies": {
+    "c": {
+     "name": "Loja",
+     "ownerId": "local",
+     "offerId": "ferragens",
+     "imovelId": "padrao",
+     "companyCash": 32400,
+     "nivelEquipe": 2,
+     "funcoes": {
+      "marketing": {
+       "campanhas": [
+        "carro",
+        "panfletagem"
+       ],
+       "prazo": 2
+      }
+     },
+     "contas": [
+      {
+       "id": "energia_5",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 5
+      },
+      {
+       "id": "agua_5",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 5
+      },
+      {
+       "id": "sal_financeiro_5",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 5
+      },
+      {
+       "id": "sal_marketing_5",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 5
+      },
+      {
+       "id": "carror2_5",
+       "desc": "Carro de som (parcela 2 de 2)",
+       "valor": 600,
+       "vence": 5
+      },
+      {
+       "id": "panfletagemr2_5",
+       "desc": "Panfletagem (parcela 2 de 2)",
+       "valor": 300,
+       "vence": 5
+      },
+      {
+       "id": "energia_6",
+       "desc": "Serviço de energia",
+       "valor": 150,
+       "vence": 6
+      },
+      {
+       "id": "agua_6",
+       "desc": "Serviço de água",
+       "valor": 150,
+       "vence": 6
+      },
+      {
+       "id": "sal_financeiro_6",
+       "desc": "Salário + encargos de financeiro",
+       "valor": 3600,
+       "vence": 6
+      },
+      {
+       "id": "sal_marketing_6",
+       "desc": "Salário + encargos de marketing",
+       "valor": 3600,
+       "vence": 6
+      }
+     ],
+     "pagas": [
+      "energia_3",
+      "agua_3",
+      "sal_financeiro_3",
+      "sal_marketing_3",
+      "carro2_3",
+      "panfletagem2_3",
+      "energia_4",
+      "agua_4",
+      "sal_financeiro_4",
+      "sal_marketing_4",
+      "carror1_4",
+      "panfletagemr1_4"
+     ],
+     "geradoAte": 6,
+     "contratos": [
+      {
+       "id": "carro",
+       "inicio": 1,
+       "prazo": 4
+      },
+      {
+       "id": "panfletagem",
+       "inicio": 1,
+       "prazo": 4
+      }
+     ],
+     "fluxo": {
+      "1": {
+       "receita": 0,
+       "despesa": 9600
+      },
+      "2": {
+       "receita": 0,
+       "despesa": 9600
+      },
+      "3": {
+       "receita": 0,
+       "despesa": 8400
+      }
+     }
+    }
+   },
+   "employees": {
+    "c_financeiro": {
+     "funcao": "financeiro",
+     "nivel": 2,
+     "nome": "financeiro",
+     "companyId": "c",
+     "ownerId": "local"
+    },
+    "c_marketing": {
+     "funcao": "marketing",
+     "nivel": 2,
+     "nome": "marketing",
+     "companyId": "c",
+     "ownerId": "local"
+    }
+   }
+  }
+ }
+]

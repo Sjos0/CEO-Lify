@@ -2,6 +2,10 @@ process.env.TZ = 'America/Sao_Paulo';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+const mem = new Map<string, string>();
+(globalThis as any).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+(globalThis as any).window = {};
+
 const imp = (p: string) => import(p).then((m: any) => m.default ?? m);
 const R: any = await imp('../lib/dominio/regras.ts');
 const { CATALOGO }: any = await imp('../lib/produtos.ts');

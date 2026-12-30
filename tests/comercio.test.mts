@@ -139,7 +139,7 @@ test('correio: relatório, aviso e marco chegam uma vez só', async () => {
   await setDoc(doc(db, 'companies', 'c'), { ownerId: 'u', offerId: 'ferragens', companyCash: 0, fluxo: { 1: { receita: 100, despesa: 40 } }, contas: [{ id: 'x_1', desc: 'x', valor: 50, vence: 1 }] });
   await atualizarCorreio('u');
   const primeiro = await emails();
-  assert.deepEqual(primeiro, ['aviso_c_atraso_2', 'marco_primeiro_lucro', 'rel_c_1', 'versao_1.6.0']);
+  assert.deepEqual(primeiro, ['aviso_c_atraso_2', 'marco_primeiro_lucro', 'rel_c_1', 'versao_1.8.3']);
   await atualizarCorreio('u');
   assert.deepEqual(await emails(), primeiro);
 });
@@ -303,4 +303,42 @@ test('funcionário começa como aprendiz, é alertado, promovido e nunca demitid
   virar(4, 4000);
   assert.equal(virar(5, 4000)[0].tipo, 'promovido');
   assert.equal(R.salarioDe(c, e), 3600);
+});
+
+const { recarregarTurnos }: any = await import("../lib/turnos.ts").then((m: any) => m.default ?? m);
+
+test('turnos recarregam pelo tempo fora, com teto e sem duplicar', () => {
+  const r = recarregarTurnos(10, 0, 17 * 60_000);
+  assert.deepEqual(r, { turns: 13, lastTurnUpdate: 15 * 60_000 });
+  assert.equal(recarregarTurnos(r.turns, r.lastTurnUpdate, 17 * 60_000), null);
+  assert.equal(recarregarTurnos(10, 0, 86_400_000).turns, 50);
+});
+
+test('contas em aberto seguem o salário atual; vencidas ficam no histórico', () => {
+  const sal = (r: number) => ({ id: `sal_vendedor_${r}`, desc: 'Salário', valor: 1430, vence: r });
+  const c: any = { contas: [sal(1), sal(2), sal(3)], geradoAte: 3 };
+  R.gerarContas(c, [{ funcao: 'vendedor', nivel: 0 }], 2);
+  const valores = Object.fromEntries(c.contas.filter((x: any) => x.id.startsWith('sal_')).map((x: any) => [x.vence, x.valor]));
+  assert.equal(valores[1], 1430);
+  assert.equal(valores[2], 715);
+  assert.equal(valores[3], undefined); // com conta vencida não há salário futuro
+});
+
+test('redução automática atualiza as contas e entra na atividade', () => {
+  const c: any = { offerId: 'ferragens', companyCash: 50000, rodadaRetorno: 1, retorno: { vendedor: { promovido: true, ruins: 1, valor: 0 } } };
+  const e = [{ funcao: 'vendedor', nivel: 0, nome: 'Nico' }];
+  R.gerarContas(c, e, 1);
+  R.simularLeva(c, [], e, Date.now(), 2, () => 0.99);
+  assert.ok(c.contas.filter((x: any) => x.id.startsWith('sal_') && x.vence >= 2).every((x: any) => x.valor === 715));
+  assert.ok(c.feed.some((x: any) => x.msg.includes('R$ 1430,00 → R$ 715,00')));
+});
+
+test('ausência longa processa até o limite, avisa e não duplica', async () => {
+  const antes = Date.now() - 48 * 3_600_000;
+  await setDoc(doc(db, 'companies', 'c'), { ...(await loja()), lastSaleAt: antes });
+  await R.processarVendas('u');
+  const c = await loja();
+  assert.match(c.resumo.msg, /últimas 24h/);
+  await R.processarVendas('u');
+  assert.deepEqual(await loja(), c);
 });

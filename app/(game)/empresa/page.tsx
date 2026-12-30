@@ -9,8 +9,7 @@ import {
   AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS, ajustes, ampliar, cuidarPublicidade, margemDe, maxEquipe, ajustarMargem, expostos, pagarConta, pagarTudo, ativos, atrasadas,
   cancelarServico, capArea, capEstoque, comprar, contratar, contratarServico, custoAmpliar, demitir, expor, custoRenomear, fecharLoja, renomear, naArea, naLoja,
   nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda, transferir,
-  type AreaId, type Conta, type Funcao, type Hora, type Item,
-} from '@/lib/comercio';
+  type AreaId, type Conta, type Funcao, type Hora, type Item, fecharResumo } from '@/lib/comercio';
 import Avaliacoes from '@/components/loja/Avaliacoes';
 import Pagamento from '@/components/loja/Pagamento';
 import Equipe from '@/components/loja/Equipe';
@@ -206,7 +205,12 @@ export default function EmpresaPage() {
           <span className="text-gray-500">Placar do ciclo: {empresa.lote?.n ?? 0}/100</span>
         </Cartao>
         {atraso.length > 0 && <p className="rounded-xl bg-red-100 p-3 text-red-800">Há contas vencidas. A equipe parou até você pagar em Financeiro.</p>}
-        {empresa.resumo && Date.now() - empresa.resumo.t < 10 * 60_000 && <p className="entra rounded-xl bg-white p-3 shadow-sm">{empresa.resumo.msg}</p>}
+        {empresa.resumo && (
+          <div className="entra rounded-xl bg-white p-3 shadow-sm">
+            <p className="whitespace-pre-line">{empresa.resumo.msg}</p>
+            <button onClick={() => fecharResumo(empresa.id)} className="mt-2 font-bold text-[#9C27B0]">Entendi</button>
+          </div>
+        )}
         <Botao onClick={() => { aberto.current = Date.now(); ir({ t: 'atividade' }); }}>Ver atividade em tempo real</Botao>
         <Painel titulo="Mostruário" caixa={`${tudo.qtd}/${AREAS.reduce((a, x) => a + capArea(empresa, x.id), 0)}`} legenda="Produtos" estrelas={tudo.estrelas} onClick={() => ir({ t: 'areas' })}>
           <Valores custo={tudo.custo} venda={tudo.venda} />

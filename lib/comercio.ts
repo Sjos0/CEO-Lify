@@ -9,7 +9,9 @@ export const CAPACIDADE = 150;
 export const maxEquipe = (c: any) => 3 * (c.nivelEquipe ?? 1);
 export const INTERVALO_VISITA = 20 * 1000;
 const POR_DOIS_MIN = (2 * 60 * 1000) / INTERVALO_VISITA;
-const MAX_VISITAS = 4320; // até 24h com o app fechado
+/** Limite de vendas processadas com o jogo fechado. O resumo avisa quando é atingido. */
+export const LIMITE_OFFLINE_H = 24;
+const MAX_VISITAS = (LIMITE_OFFLINE_H * 3_600_000) / INTERVALO_VISITA;
 const DIA = 24 * 60 * 60 * 1000;
 /** Média de visitantes a cada 2 minutos sem publicidade: lojas de item barato precisam de mais gente. */
 export const BASE_VISITAS: Record<Loja, number> = { bijuterias: 8, ferragens: 4, roupas: 1.5 };
@@ -157,6 +159,18 @@ function anotar(c: any, rodada: number, campo: 'receita' | 'despesa', valor: num
   for (const k of Object.keys(fluxo)) if (Number(k) < rodada - 9) delete fluxo[k];
 }
 
+/** O salário vigente vale para toda conta em aberto que ainda não venceu; vencidas e pagas não mudam. */
+export function sincronizarSalarios(c: any, equipe: any[], rodada: number) {
+  let mudou = false;
+  for (const e of equipe)
+    for (const x of (c.contas ?? []) as Conta[])
+      if (x.id.startsWith(`sal_${e.funcao}_`) && x.vence >= rodada && x.valor !== salarioDe(c, e)) {
+        x.valor = salarioDe(c, e);
+        mudou = true;
+      }
+  return mudou;
+}
+
 /** Cria as contas até 3 rodadas à frente. Com conta vencida, a equipe para e não gera salário novo. */
 export function gerarContas(c: any, equipe: any[], rodada: number) {
   c.contas ??= [];
@@ -173,6 +187,7 @@ export function gerarContas(c: any, equipe: any[], rodada: number) {
     for (const s of ESSENCIAIS) criar(`${s.id}_${r}`, `Serviço de ${s.nome.toLowerCase()}`, s.valor, r);
     if (!parada) for (const e of equipe) criar(`sal_${e.funcao}_${r}`, `Salário + encargos de ${e.nome ?? FUNCOES[e.funcao as Funcao].nome}`, salarioDe(c, e), r);
   }
+  sincronizarSalarios(c, equipe, rodada);
   c.geradoAte = rodada + 3;
   c.pagas = c.pagas.filter((id: string) => id === 'divida' ? false : Number(id.split('_').pop()) >= rodada);
 }
@@ -516,13 +531,21 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   gerarContas(c, equipe, rodada);
   const ativa = new Map<string, any>(atrasadas(c, rodada).length ? [] : equipe.map((e) => [e.funcao, e]));
   const eventos: Evento[] = [];
-  for (const a of avaliarRetorno(c, rodada, equipe, (e) => nivelDe(e).custo)) {
+  const salarios = new Map(equipe.map((e) => [e.funcao, salarioDe(c, e)]));
+  const avisos = avaliarRetorno(c, rodada, equipe, (e) => nivelDe(e).custo);
+  sincronizarSalarios(c, equipe, rodada);
+  for (const a of avisos.filter((x) => x.tipo === 'alerta')) {
     const nome = FUNCOES[a.funcao as Funcao].nome;
-    // As próximas contas de salário passam a usar a nova faixa.
-    const e = equipe.find((x) => x.funcao === a.funcao);
-    for (const x of c.contas as Conta[]) if (x.id.startsWith(`sal_${a.funcao}_`) && x.vence > rodada) x.valor = salarioDe(c, e);
-    eventos.push({ t, msg: a.tipo === 'promovido' ? `⬆️ ${nome} provou retorno e subiu para ${reais(a.salario)} por rodada` : `⚠️ ${nome} rendeu menos que o salário: manter, trocar ou demitir?`,
-      detalhes: [`Gerou na rodada: ${reais(a.valor)}`, `Salário comparado: ${reais(a.salario)}`, a.tipo === 'alerta' ? 'Nada muda sem você mandar. Decida em Funcionários.' : 'Retorno consistente.'] });
+    eventos.push({ t, msg: `⚠️ ${nome} rendeu menos que o salário: manter, trocar ou demitir?`,
+      detalhes: [`Gerou na rodada: ${reais(a.valor)}`, `Salário comparado: ${reais(a.salario)}`, 'Decida em Funcionários.'] });
+  }
+  for (const e of equipe) {
+    const antes = salarios.get(e.funcao)!;
+    const depois = salarioDe(c, e);
+    if (antes === depois) continue;
+    const msg = `💰 Salário de ${e.nome ?? FUNCOES[e.funcao as Funcao].nome} (${FUNCOES[e.funcao as Funcao].nome}): ${reais(antes)} → ${reais(depois)}`;
+    eventos.push({ t, msg, detalhes: [depois < antes ? 'Reduzido automaticamente: o retorno ficou abaixo do salário.' : 'Aumento: retorno consistente.', 'Vale para as contas que ainda não venceram.'] });
+    (c.mudancasSalario ??= []).push(msg);
   }
   const quem = (e: any) => e.nome ?? FUNCOES[e.funcao as Funcao].nome;
 
@@ -822,7 +845,7 @@ export function simularLeva(c: any, itens: Item[], equipe: any[], t: number, rod
   }
   c.feed = [...eventos.reverse(), ...(c.feed ?? [])].slice(0, 150);
   c.avaliacoes = [...avaliacoes.reverse(), ...(c.avaliacoes ?? [])].slice(0, 100);
-  return { visitantes: total, unidades, receita };
+  return { visitantes: total, unidades, receita, recebido };
 }
 
 /** Processa tudo que aconteceu desde a última vez. */
@@ -831,26 +854,41 @@ export async function processarVendas(userId: string) {
     const c = { ...d.data() };
     const agora = Date.now();
     const visitas = Math.floor((agora - (c.lastSaleAt ?? agora)) / INTERVALO_VISITA);
-    if (c.lastSaleAt && visitas < 1 && c.contas) continue;
-
     const itens = (await lista('inventory', 'companyId', d.id)).map((x) => normalizar(x.data(), x.id));
     const equipe = (await lista('employees', 'companyId', d.id)).map((x) => x.data());
     c.companyCash ??= 0;
     const rodada = getCurrentRound();
+    // Sem leva nova, só grava se havia salário desatualizado (saves antigos).
+    if (c.lastSaleAt && visitas < 1 && c.contas) {
+      if (sincronizarSalarios(c, equipe, rodada)) await setDoc(d.ref, c);
+      continue;
+    }
+    const caloteAntes = c.calotes ?? 0;
+    delete c.mudancasSalario;
     const diasAtras = (t: number) => Math.round((new Date(agora).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DIA);
     const inicio = c.lastSaleAt ?? agora;
-    const soma = { visitantes: 0, unidades: 0, receita: 0 };
+    const soma = { visitantes: 0, unidades: 0, receita: 0, recebido: 0 };
     const primeira = Math.max(1, visitas - MAX_VISITAS + 1); // fora por mais de 24h: vale o período recente
     for (let v = primeira; v <= visitas; v++) {
       const t = inicio + v * INTERVALO_VISITA;
       const r = simularLeva(c, itens, equipe, t, Math.max(1, rodada - diasAtras(t)));
-      soma.visitantes += r.visitantes; soma.unidades += r.unidades; soma.receita += r.receita;
-    }
-    // Ausência de 5 minutos ou mais vira um resumo.
-    if (visitas * INTERVALO_VISITA >= 5 * 60_000 && soma.visitantes) {
-      c.resumo = { t: agora, msg: `Enquanto você esteve fora: ${soma.visitantes} visitantes, ${soma.unidades} unidades vendidas e R$ ${soma.receita.toFixed(2).replace('.', ',')} em vendas.` };
+      soma.visitantes += r.visitantes; soma.unidades += r.unidades; soma.receita += r.receita; soma.recebido += r.recebido;
     }
     gerarContas(c, equipe, rodada);
+    // Ausência de 5 minutos ou mais vira um resumo, mesmo sem nenhuma venda.
+    if (visitas * INTERVALO_VISITA >= 5 * 60_000) {
+      const vencido = atrasadas(c, rodada).reduce((a, x) => a + x.valor, 0);
+      const calote = (c.calotes ?? 0) - caloteAntes;
+      c.resumo = { t: agora, msg: [
+        `Enquanto você esteve fora: ${soma.visitantes} visitantes, ${soma.unidades} unidades vendidas e ${reais(soma.receita)} em vendas.`,
+        soma.recebido ? `Recebido de vendas a prazo: ${reais(soma.recebido)}.` : '',
+        calote > 0 ? `Calotes: ${reais(calote)}.` : '',
+        ...(c.mudancasSalario ?? []),
+        vencido ? `Contas atrasadas: ${reais(vencido)}.${equipe.length ? ' A equipe está parada até o pagamento.' : ''}` : '',
+        visitas > MAX_VISITAS ? `As vendas contam só as últimas ${LIMITE_OFFLINE_H}h fora.` : '',
+      ].filter(Boolean).join('\n') };
+    }
+    delete c.mudancasSalario;
     c.lastSaleAt = inicio + visitas * INTERVALO_VISITA;
     delete c.paidAt;
 
@@ -915,4 +953,10 @@ export async function sacarCaixa(userId: string, companyId: string) {
   batch.update(doc(db, 'users', userId), { personalCash: increment(c.companyCash) });
   batch.set(doc(db, 'companies', companyId), { ...c, companyCash: 0 });
   await batch.commit();
+}
+
+export async function fecharResumo(companyId: string) {
+  const c = await ler('companies', companyId);
+  delete c.resumo;
+  await setDoc(doc(db, 'companies', companyId), c);
 }

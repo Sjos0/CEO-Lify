@@ -2,10 +2,8 @@ import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { db } from '@/lib/localdb';
 import { doc, updateDoc, onSnapshot } from '@/lib/localdb';
+import { MAX_TURNS, TURN_REGEN_MS, recarregarTurnos } from '@/lib/turnos';
 
-const MAX_TURNS = 50;
-const TURN_REGEN_MINUTES = 5;
-const TURN_REGEN_MS = TURN_REGEN_MINUTES * 60 * 1000;
 
 export function useTurns() {
   const { user } = useAuth();
@@ -37,18 +35,10 @@ export function useTurns() {
         if (currentTurns < MAX_TURNS) {
           const now = Date.now();
           const timePassed = now - lastUpdate;
-          const turnsToAdd = Math.floor(timePassed / TURN_REGEN_MS);
+          const recarga = recarregarTurnos(currentTurns, lastUpdate, now);
 
-          if (turnsToAdd > 0) {
-            // Apply all overdue turns immediately
-            const newTurns = Math.min(MAX_TURNS, currentTurns + turnsToAdd);
-            // Advance lastTurnUpdate keeping the unspent millisecond remainder
-            const newLastUpdate = lastUpdate + (turnsToAdd * TURN_REGEN_MS);
-
-            updateDoc(userRef, {
-              turns: newTurns,
-              lastTurnUpdate: newLastUpdate
-            });
+          if (recarga) {
+            updateDoc(userRef, recarga);
           } else {
             // No turns earned yet. 
             // Calculate EXACTLY how many milliseconds are left for the next single turn

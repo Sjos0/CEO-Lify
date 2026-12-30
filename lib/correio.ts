@@ -3,8 +3,8 @@ import { db, collection, doc, getDoc, getDocs, query, where, writeBatch } from '
 import { atrasadas, noEstoque, naLoja, normalizar, type Conta } from '@/lib/comercio';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.6.0';
-const NOVIDADES = 'Os e-mails agora trazem relatórios por rodada e avisos importantes da loja.\n\nComprador e repositor continuam com o intervalo de 4 minutos, mas agora, se não houver trabalho, agem assim que ele aparecer.\n\nO ícone de E-mails foi centralizado.';
+export const VERSAO = '1.8.3';
+const NOVIDADES = 'Os salários das contas em aberto agora seguem o valor atual do funcionário.\n\nToda mudança de salário aparece na atividade.\n\nAo voltar, um resumo mostra vendas, recebimentos, calotes e contas atrasadas. As vendas com o jogo fechado contam até 24h.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

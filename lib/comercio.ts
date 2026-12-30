@@ -2,74 +2,17 @@
 import { db, collection, doc, getDoc, getDocs, query, where, writeBatch, increment, setDoc } from '@/lib/localdb';
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { getCurrentRound } from '@/lib/gameLoop';
-import { comercioOffers, propertiesList } from '@/lib/gameData';
-import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, aprender, avaliarRetorno, gerou, promovido, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
+import { aprender, avaliarRetorno, gerou, registrar, resumir, type Aprendizado, type Lote, type Motivo, type Sinal } from '@/lib/aprendizado';
 import type { Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Item, Avaliacao, Funcao, Prazo } from '@/lib/dominio/tipos';
 export type { Reposicao, Funcoes, Boleto, Conta, Contrato, Evento, Hora, Fluxo, AreaId, Vaga, Item, Avaliacao, Funcao, Estrategia, Prazo } from '@/lib/dominio/tipos';
-import { CAPACIDADE, INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
+import { INTERVALO_VISITA, POR_DOIS_MIN, LIMITE_OFFLINE_H, MAX_VISITAS, DIA, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, CANDIDATOS, FUNCOES, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
 export { CAPACIDADE, INTERVALO_VISITA, LIMITE_OFFLINE_H, BASE_VISITAS, ESSENCIAIS, CAMPANHAS, NIVEIS, ATRIBUTOS, CANDIDATOS, FUNCOES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO, INTERVALO_FUNCIONARIO, AREAS, FOLGA_TETO } from '@/lib/dominio/constantes';
-export const maxEquipe = (c: any) => 3 * (c.nivelEquipe ?? 1);
-/** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
-export function ajustes(c: any, equipe: any[] = []): Funcoes {
-  const antigo = equipe.find((e) => e.funcao === 'comprador'); // v1.4 guardava no funcionário
-  return {
-    comprador: { estrategia: antigo?.estrategia ?? 'vendidos', caixaMinimo: antigo?.caixaMinimo ?? 1000, produtos: [], ...c.funcoes?.comprador },
-    repositor: c.funcoes?.repositor ?? {},
-    marketing: { campanhas: [], prazo: 1, ...c.funcoes?.marketing },
-  };
-}
-
-/** Produtos de uma área na ordem definida pelo jogador; os novos vão para o fim. */
-export function ordenados(itens: Item[], area: AreaId, ordem: string[] = []) {
-  const pos = (i: Item) => (ordem.indexOf(i.productId) + 1) || ordem.length + 1;
-  return itens.filter((i) => i.areas[area]).sort((a, b) => pos(a) - pos(b));
-}
-
-const centavos = (v: number) => Math.round(v * 100) / 100;
-const reais = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
-export const precoVenda = (custo: number, margem: number) => centavos((custo * (100 + margem)) / 100);
-export const naLoja = (i: Item) => Object.values(i.areas ?? {}).reduce((a, v) => a + (v?.qtd ?? 0), 0);
-export const naArea = (itens: Item[], area: AreaId) => itens.reduce((a, i) => a + (i.areas?.[area]?.qtd ?? 0), 0);
-export const noEstoque = (itens: Item[]) => itens.reduce((a, i) => a + i.stock, 0);
-
-export const margemDe = (areas: Item['areas']): number | undefined => AREAS.map((a) => areas[a.id]?.margem).find((m) => m !== undefined);
-const comMargem = (areas: Item['areas'], margem = 0): Item['areas'] =>
-  Object.fromEntries(Object.entries(areas).map(([id, v]) => [id, { ...v!, margem }]));
-
-/** Só o que tem unidades expostas aparece nas listagens do mostruário. */
-export const expostos = (itens: Item[], area: AreaId, ordem?: string[]) => ordenados(itens, area, ordem).filter((i) => i.areas[area]!.qtd > 0);
-
-/** Converte o mostruário único da v1.1 para a área "centro". */
-export function normalizar(d: any, id: string): Item {
-  const { shelf, margin, ...resto } = d;
-  const areas = d.areas ?? (shelf > 0 ? { centro: { qtd: shelf, alvo: shelf, margem: margin ?? 0 } } : {});
-  // A margem é do produto: lojas antigas com margens diferentes adotam a do primeiro cômodo.
-  return { ...resto, id, areas: comMargem(areas, margemDe(areas)) };
-}
-
-export function chanceDeCompra(loja: Loja, margem: number, estrelas: number) {
-  const [min, max] = MARGEM_SUGERIDA[loja];
-  const preco = Math.max(0, 1 - Math.max(0, margem - min) / (2 * max - min));
-  return 0.6 * preco * (0.5 + estrelas / 10);
-}
+import { maxEquipe, ajustes, ordenados, centavos, reais, precoVenda, naLoja, naArea, noEstoque, comMargem, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, doCatalogo, nota, custoRenomear } from '@/lib/dominio/regras';
+export { maxEquipe, ajustes, ordenados, precoVenda, naLoja, naArea, noEstoque, margemDe, expostos, normalizar, chanceDeCompra, nivelDe, salarioDe, capEstoque, capArea, custoAmpliar, atrasadas, ativos, patrimonioDe, regrasPrazo, taxaCartao, custoRenomear } from '@/lib/dominio/regras';
 
 const ler = async (col: string, id: string): Promise<any> => (await getDoc(doc(db, col, id))).data();
 const lista = async (col: string, campo: string, valor: string) =>
   (await getDocs(query(collection(db, col), where(campo, '==', valor)))).docs;
-
-export const nivelDe = (e: any) => NIVEIS[e.nivel ?? 0];
-export const salarioDe = (c: any, e: any): number => (FUNCOES_MEDIDAS.includes(e.funcao) && !promovido(c, e.funcao) ? SALARIO_APRENDIZ : nivelDe(e).custo);
-export const capEstoque = (c: any) => CAPACIDADE * (c.nivelEstoque ?? 1);
-export const capArea = (c: any, area: AreaId) => AREAS.find((a) => a.id === area)!.cap * (c.nivelMostruario ?? 1);
-export const custoAmpliar = (c: any, nivel: number) => (comercioOffers.find((o) => o.id === c.offerId)?.basePrice ?? 0) * nivel;
-export const atrasadas = (c: any, rodada: number): Conta[] => (c.contas ?? []).filter((x: Conta) => x.vence < rodada);
-export const ativos = (c: any, rodada: number): Contrato[] => (c.contratos ?? []).filter((k: Contrato) => rodada < k.inicio + k.prazo);
-/** Valor do negócio: fundação + imóvel + ampliações. */
-export function patrimonioDe(c: any) {
-  let v = (comercioOffers.find((o) => o.id === c.offerId)?.basePrice ?? 0) + (propertiesList.find((p) => p.id === c.imovelId)?.priceValue ?? 0);
-  for (const nivel of [c.nivelEstoque ?? 1, c.nivelMostruario ?? 1, c.nivelEquipe ?? 1]) for (let n = 1; n < nivel; n++) v += custoAmpliar(c, n);
-  return v;
-}
 
 function anotar(c: any, rodada: number, campo: 'receita' | 'despesa', valor: number) {
   const fluxo: Fluxo = (c.fluxo ??= {});
@@ -209,20 +152,6 @@ export async function configurarPrazo(companyId: string, aPrazo: boolean) {
   const c = await ler('companies', companyId);
   await setDoc(doc(db, 'companies', companyId), { ...c, aPrazo });
 }
-export const regrasPrazo = (c: any): Prazo => {
-  // Antes da v1.8: `meio`, `cartaoVista` e `credito` guardava a análise de crédito.
-  const { meio = 'ambos', cartaoVista = true, credito, ...salvo } = c.prazo ?? {};
-  const antigo = typeof credito === 'string';
-  return {
-    dinheiro: true, pix: true, debito: cartaoVista, credito: antigo || credito === undefined ? cartaoVista : credito,
-    parcCartao: meio !== 'crediario', boleto: meio !== 'cartao',
-    taxaDebito: 1.5, taxaCredito: 2.5, taxaParcelado: 2, taxaAntecipa: 1, taxaPorParcela: 0.5,
-    juros: 0, parcelas: 1, minima: 0, entrada: 0, limite: 40, analise: antigo ? credito : 'rigorosa',
-    antecipar: false, descontoPix: 0, ...salvo,
-  };
-};
-/** Taxa (%) da maquininha numa venda parcelada no cartão. */
-export const taxaCartao = (r: Prazo, parcelas = r.parcelas) => r.taxaParcelado + (r.antecipar ? r.taxaAntecipa + r.taxaPorParcela * (parcelas - 1) : 0);
 export async function configurarRegras(companyId: string, regras: Partial<Prazo>) {
   const c = await ler('companies', companyId);
   await setDoc(doc(db, 'companies', companyId), { ...c, prazo: { ...regrasPrazo(c), ...regras } });
@@ -323,17 +252,6 @@ export async function transferir(userId: string, companyId: string, valor: numbe
   });
   batch.update(doc(db, 'users', userId), { personalCash: increment(-valor) });
   await batch.commit();
-}
-
-const doCatalogo = (c: any, i: Item) => CATALOGO[c.offerId as Loja].find((p) => p.id === i.productId)!;
-
-/** Quanto maior, maior a prioridade. Estratégia antiga ou desconhecida não muda a ordem. */
-function nota(estrategia: string, p: Produto, vendidos = 0) {
-  if (estrategia === 'vendidos') return vendidos;
-  if (estrategia === 'qualidade') return p.estrelas;
-  if (estrategia === 'equilibrado') return p.estrelas / p.custo;
-  if (estrategia === 'menor') return -p.custo;
-  return estrategia === 'maior' ? p.custo : 0;
 }
 
 /** A margem fixada no Repositor prevalece sobre a do mostruário. */
@@ -808,9 +726,6 @@ export async function processarVendas(userId: string) {
     await batch.commit();
   }
 }
-
-/** Cada troca de nome custa mais: R$ 500, R$ 750, R$ 1.000... */
-export const custoRenomear = (c: any) => 500 + 250 * (c.renomeacoes ?? 0);
 
 export async function renomear(userId: string, companyId: string, nome: string) {
   const u = await ler('users', userId);

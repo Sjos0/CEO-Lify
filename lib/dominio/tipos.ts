@@ -4,9 +4,8 @@ import type { Aprendizado, Lote } from '@/lib/aprendizado';
 import type { AREAS, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO } from './constantes';
 
 export type Reposicao = keyof typeof ESTRATEGIAS_REPOSICAO;
-export type Fornecedor = 'economico' | 'padrao' | 'premium';
 export interface Funcoes {
-  comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[]; fornecedor?: Fornecedor | 'misto' };
+  comprador: { estrategia: Estrategia; caixaMinimo: number; produtos: string[] };
   repositor: Partial<Record<AreaId, { estrategia: Reposicao; ordem: string[] }>> & { margens?: Record<string, number> };
   marketing: { campanhas: string[]; prazo: number };
 }
@@ -54,7 +53,8 @@ export interface FuncoesSalvas {
 /** Documento de `companies`. Opcional = pode faltar em save antigo ou loja recém-criada. */
 export interface Empresa {
   name: string; ownerId: string; offerId: Loja; imovelId?: string;
-  fornecedorPadrao?: Fornecedor;
+  /** Níveis de qualidade desbloqueados, por id de produto. */
+  melhorias?: Record<string, number>;
   companyCash?: number;
   nivelEstoque?: number; nivelMostruario?: number; nivelEquipe?: number;
   funcoes?: FuncoesSalvas;

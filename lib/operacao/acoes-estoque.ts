@@ -1,22 +1,23 @@
 // Ações de compra, mostruário e margem.
 import { type Produto } from '@/lib/produtos';
-import type { AreaId, Fornecedor, Item } from '@/lib/dominio/tipos';
+import type { AreaId, Item } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
-import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra } from '@/lib/dominio/regras';
-import { lerLoja, salvarLoja } from '@/lib/infra/repositorio';
+import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra, nivelQualidade, maxNiveis, custoMelhoria } from '@/lib/dominio/regras';
 import { operar } from '@/lib/operacao/operar';
 
-export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[], fornecedor: Fornecedor = 'padrao') {
+export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[]) {
   if (!Number.isInteger(qtd) || qtd < 1) throw new Error('Quantidade inválida.');
+  const atual = itens.find((i) => i.productId === produto.id);
+  let nivel = 0;
   const batch = await operar(userId, companyId, (c) => {
+    nivel = nivelQualidade(c, produto, atual);
     const livre = livreNoEstoque(c, itens);
     if (qtd > livre) throw new Error(`Só cabem mais ${livre} no estoque.`);
-    return centavos(custoCompra(produto, fornecedor) * qtd);
+    return centavos(custoCompra(produto, nivel) * qtd);
   });
-  const atual = itens.find((i) => i.productId === produto.id);
   const { id: _id, ...anterior } = atual ?? ({} as Item);
   batch.salvarItem(`${companyId}_${produto.id}`, {
-    ...anterior, companyId, ownerId: userId, productId: produto.id, ...misturarCompra(atual, produto, qtd, fornecedor),
+    ...anterior, companyId, ownerId: userId, productId: produto.id, ...misturarCompra(atual, produto, qtd, nivel),
     stock: (atual?.stock ?? 0) + qtd, areas: atual?.areas ?? {},
   });
   await batch.confirmar();
@@ -46,7 +47,13 @@ export async function ajustarMargem(userId: string, item: Item, margem: number) 
   await batch.confirmar();
 }
 
-/** Fornecedor já marcado na tela de compra. Não gasta turno. */
-export async function definirFornecedor(companyId: string, fornecedorPadrao: Fornecedor) {
-  await salvarLoja(companyId, { ...(await lerLoja(companyId)), fornecedorPadrao });
+/** Desbloqueia o próximo nível de qualidade do produto. Permanente; não mexe no estoque atual. */
+export async function melhorarQualidade(userId: string, companyId: string, produto: Produto, itens: Item[]) {
+  const batch = await operar(userId, companyId, (c) => {
+    const atual = nivelQualidade(c, produto, itens.find((i) => i.productId === produto.id));
+    if (atual >= maxNiveis(produto)) throw new Error('A qualidade já está no máximo.');
+    c.melhorias = { ...c.melhorias, [produto.id]: atual + 1 };
+    return custoMelhoria(produto, atual + 1);
+  });
+  await batch.confirmar();
 }

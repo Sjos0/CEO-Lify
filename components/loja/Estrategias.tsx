@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CATALOGO, MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
-import { AREAS, FORNECEDORES, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO } from '@/lib/dominio/constantes';
+import { AREAS, ESTRATEGIAS_COMPRA, ESTRATEGIAS_REPOSICAO } from '@/lib/dominio/constantes';
 import { ajustar } from '@/lib/operacao/acoes-equipe';
 import { ajustes, ordenados } from '@/lib/dominio/regras';
 import type { AreaId, Estrategia, Funcoes, Item, Reposicao } from '@/lib/dominio/tipos';
@@ -44,10 +44,6 @@ export function ComprarMercadorias({ empresa, equipe, salvo }: { empresa: any; e
           })}
         </div>
       )}
-      <p className="text-lg font-bold">Fornecedor:</p>
-      <select aria-label="Fornecedor do comprador" className={campo} value={cfg.fornecedor ?? 'padrao'} onChange={(e) => setCfg({ ...cfg, fornecedor: e.target.value as Funcoes['comprador']['fornecedor'] })}>
-        {opcoes({ ...Object.fromEntries(Object.entries(FORNECEDORES).map(([id, f]) => [id, f.nome])), misto: 'Misto' })}
-      </select>
       <p className="text-lg font-bold">R$ Caixa Mínimo:</p>
       <div className="grid grid-cols-2 items-center gap-3 border-b border-gray-200 pb-5">
         <input aria-label="Caixa mínimo" className={campo} inputMode="numeric" value={cfg.caixaMinimo} onChange={(e) => setCfg({ ...cfg, caixaMinimo: Number(e.target.value.replace(/\D/g, '')) })} />

@@ -3,7 +3,7 @@ import { CATALOGO, type Loja } from '@/lib/produtos';
 import { avaliarRetorno, type Aprendizado } from '@/lib/aprendizado';
 import type { Funcoes, Evento, Item, Funcao, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { FUNCOES, INTERVALO_FUNCIONARIO, AREAS } from '@/lib/dominio/constantes';
-import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, nivelDe, salarioDe, livreNoEstoque, capArea, doCatalogo, custoCompra, misturarCompra, nota } from '@/lib/dominio/regras';
+import { ajustes, ordenados, centavos, reais, naLoja, naArea, noEstoque, nivelDe, salarioDe, livreNoEstoque, capArea, doCatalogo, custoCompra, nivelQualidade, qualidadeNivel, misturarCompra, nota } from '@/lib/dominio/regras';
 import { anotar, sincronizarSalarios } from '@/lib/operacao/contas';
 
 /** A margem fixada no Repositor prevalece sobre a do mostruário. */
@@ -39,7 +39,11 @@ function repor(itens: Item[], c: Empresa, max: number) {
 function abastecer(c: Empresa, itens: Item[], caixa: number, cfg: Funcoes['comprador'], max: number, dono: { companyId: string; ownerId: string }) {
   const catalogo = CATALOGO[c.offerId as Loja];
   const vendidos = (id: string) => itens.find((i) => i.productId === id)?.vendidos ?? 0;
-  const peso = (id: string) => nota(cfg.estrategia, catalogo.find((p) => p.id === id)!, vendidos(id));
+  const peso = (id: string) => {
+    const p = catalogo.find((x) => x.id === id)!;
+    const estrelas = qualidadeNivel(p, nivelQualidade(c, p, itens.find((i) => i.productId === id)));
+    return nota(cfg.estrategia, { ...p, estrelas }, vendidos(id));
+  };
   const melhores = cfg.estrategia === 'escolhidos'
     ? cfg.produtos
     : catalogo.map((p) => p.id).filter((id) => cfg.estrategia !== 'vendidos' || vendidos(id)).sort((a, b) => peso(b) - peso(a)).slice(0, 3);
@@ -57,12 +61,12 @@ function abastecer(c: Empresa, itens: Item[], caixa: number, cfg: Funcoes['compr
     const p = catalogo.find((x) => x.id === id)!;
     let i = itens.find((x) => x.productId === id);
     if ((i?.stock ?? 0) >= 15) continue;
-    const fornecedor = cfg.fornecedor === 'misto' ? (c.aprendizado?.comprador?.fornecedor?.[id] ?? 'padrao') : (cfg.fornecedor ?? 'padrao');
-    const unitario = custoCompra(p, fornecedor);
+    const nivel = nivelQualidade(c, p, i);
+    const unitario = custoCompra(p, nivel);
     const n = Math.min(30, max, livreNoEstoque(c, itens), Math.floor((caixa - gasto) / unitario));
     if (n <= 0) continue;
     if (!i) itens.push((i = { companyId: dono.companyId, ownerId: dono.ownerId, id: `${dono.companyId}_${id}`, productId: id, cost: p.custo, stock: 0, areas: {} }));
-    Object.assign(i, misturarCompra(i, p, n, fornecedor));
+    Object.assign(i, misturarCompra(i, p, n, nivel));
     i.stock += n;
     i.comprado = (i.comprado ?? 0) + n;
     max -= n;

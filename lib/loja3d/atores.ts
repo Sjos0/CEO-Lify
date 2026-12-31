@@ -9,12 +9,11 @@ export interface Cena { atores: Ator[]; pausaAgua: number }
 export const ENTRADA: P = [6, -10.4];
 export const BALCAO: P = [7.8, 1.9];
 export const BEBEDOURO: P = [5.6, 3.8];
-export const BASE: Record<string, P> = { repositor: [7.95, 8.25], comprador: [7.05, 8.25], vendedor: [8.85, 8.25], caixa: [7.7, 3.8] };
+export const BASE: Record<string, P> = { repositor: [7.95, 8.25], comprador: [7.05, 8.25], vendedor: [6.2, 0.4], caixa: [7.7, 3.8] };
 const SPRITE: Record<string, number> = { repositor: 3, comprador: 4, vendedor: 5, caixa: 6 };
 const VITRINES: P[] = [[3.4, -8.6], [3.4, -5.8], [6.6, -5.8], [3.4, -2], [6.6, -2], [3.4, 1.2]];
 // Caminhos da cadeira de cada um (sala da equipe) até o salão, e do salão ao estoque.
 const SAIDA: Record<string, P[]> = {
-  vendedor: [[8.85, 7], [8.8, 5.5], [7.2, 5.5], [7.2, 4.4]],
   comprador: [[6.2, 8.25], [6.2, 5.5], [7.2, 5.5], [7.2, 4.4]],
   repositor: [[7.95, 8.85], [6.2, 8.85], [6.2, 5.5], [7.2, 5.5], [7.2, 4.4]],
 };
@@ -36,7 +35,7 @@ export function equipe(c: Cena, funcoes: string[]) {
 }
 
 /** Sentado: descansando na própria cadeira da sala da equipe. */
-export const sentado = (a: Ator) => !!a.funcao && a.funcao !== 'caixa' && !a.rota.length && a.pos === BASE[a.funcao];
+export const sentado = (a: Ator) => !!a.funcao && (a.funcao === 'repositor' || a.funcao === 'comprador') && !a.rota.length && a.pos === BASE[a.funcao];
 
 function cliente(compra: boolean, atraso: number, r: Sorte): Ator {
   const v = sorteio(VITRINES, r);
@@ -46,16 +45,16 @@ function cliente(compra: boolean, atraso: number, r: Sorte): Ator {
   return { s: Math.floor(r() * 3), pos: ENTRADA, espera: atraso, carga: false, compra, rota };
 }
 
-/** Vendedor sai da sala da equipe, aborda um cliente na vitrine e volta. */
+/** Vendedor fica na área dos clientes: aborda um deles na vitrine e volta ao posto. */
 function abordar(c: Cena, alvo: Ator) {
   const vendedor = c.atores.find((a) => a.funcao === 'vendedor');
   const parada = alvo.rota.find((p) => VITRINES.includes(p.p));
   if (!vendedor || !parada || vendedor.rota.length > 8) return;
   const v = parada.p;
   parada.espera = 16; // o cliente espera o vendedor chegar
-  vendedor.rota = [...vendedor.rota, ...ir(...SAIDA.vendedor, [5.8, 1.5], [5, v[1]]),
+  vendedor.rota = [...vendedor.rota, ...ir([5, v[1]]),
     { p: [v[0] + (v[0] < 5 ? 0.7 : -0.7), v[1]], espera: 3 },
-    ...ir([5, v[1]], [5.8, 1.5], ...[...SAIDA.vendedor].reverse(), BASE.vendedor)];
+    ...ir([5, v[1]], BASE.vendedor)];
 }
 
 export function eventos(c: Cena, novos: Evento[], r: Sorte = Math.random) {
@@ -103,6 +102,7 @@ function talvezBeber(c: Cena, r: Sorte) {
   const a = sorteio(candidatos, r);
   const beber: Passo = { p: BEBEDOURO, espera: 4, agua: true };
   if (a.funcao === 'caixa') a.rota = [beber, ...ir(BASE.caixa)];
+  else if (a.funcao === 'vendedor') a.rota = [...ir([5.8, 1.5]), beber, ...ir([5.8, 1.5], BASE.vendedor)];
   else if (a.funcao) a.rota = [...ir(...SAIDA[a.funcao]), beber, ...ir(...[...SAIDA[a.funcao]].reverse(), BASE[a.funcao])];
   else { a.semAgua = true; a.rota = [...ir([5, a.pos[1]]), beber, ...ir([5, 0]), ...a.rota.slice(-1)]; }
   c.pausaAgua = 20 + r() * 30;

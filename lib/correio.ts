@@ -4,8 +4,8 @@ import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
 import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.11.2';
-const NOVIDADES = 'Na loja em 3D: o Operador de Caixa aparece no balcão, equipe com uniforme azul e branco e crachá, repositor, comprador e vendedor descansam sentados na sala da equipe, e móveis e paredes agora cobrem quem passa atrás.';
+export const VERSAO = '1.11.3';
+const NOVIDADES = 'Na loja em 3D o Vendedor agora fica na área dos clientes em vez de sentar na sala da equipe. Cada funcionário só aparece se estiver contratado.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

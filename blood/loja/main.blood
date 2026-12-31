@@ -193,9 +193,6 @@ priv fn cena() -> Vec<Caixa> {
         cx(mut c, x, 0.0, 8.05, 0.5, 0.45, 0.5, roxo, 0)
         cx(mut c, x, 0.45, 8.47, 0.5, 0.5, 0.08, roxo, 0)
     }
-    // cadeira do vendedor
-    cx(mut c, 8.6, 0.0, 8.05, 0.5, 0.45, 0.5, roxo, 0)
-    cx(mut c, 8.6, 0.45, 8.47, 0.5, 0.5, 0.08, roxo, 0)
     for i in 0..4 {
         cx(mut c, 5.35 + i.to_f64() * 0.6, 0.0, 9.45, 0.55, 2.0, 0.55, v(0.45, 0.65, 0.80), 0)
     }
@@ -428,7 +425,7 @@ pub fn main() fails { std.sys.IoError } {
             for passo in 0..3 {
                 for carga in 0..2 {
                     // o operador de caixa não senta
-                    if passo == 2 && (i < 3 || i > 5 || carga == 1) { continue }
+                    if passo == 2 && (i < 3 || i > 4 || carga == 1) { continue }
                     let bt: Vec<Tri> = []
                     let bm: Vec<Malha> = []
                     let bc: Vec<Caixa> = []

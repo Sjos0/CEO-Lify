@@ -27,7 +27,7 @@ test('operador de caixa fica no balcão enquanto atende', () => {
   assert.ok(atendeu);
 });
 
-test('venda do vendedor: sai da sala, vai à vitrine e volta a sentar', () => {
+test('venda do vendedor: fica na área, vai à vitrine e volta em pé', () => {
   const c = L.novaCena();
   c.pausaAgua = 1e9;
   L.equipe(c, ['vendedor']);
@@ -35,7 +35,8 @@ test('venda do vendedor: sai da sala, vai à vitrine e volta a sentar', () => {
   let menorZ = 99;
   rodar(c, 60, () => { menorZ = Math.min(menorZ, vend(c).pos[1]); });
   assert.ok(menorZ < 1.3);
-  assert.ok(L.sentado(vend(c)));
+  assert.ok(!L.sentado(vend(c)));
+  assert.deepEqual(vend(c).pos, L.BASE.vendedor);
 });
 
 test('bebedouro: um por vez, todos voltam', () => {

@@ -1,0 +1,418 @@
+namespace loja
+
+// Ray tracer cartoon de um loja de bijuterias em corte: sem parede da frente e sem parede esquerda.
+
+@derive(Copy)
+pub struct V { pub x: f64, pub y: f64, pub z: f64 }
+
+// Caixa alinhada aos eixos. mat: 0 cor lisa, 1 piso, 2 parede
+@derive(Copy)
+pub struct Caixa { pub a: V, pub b: V, pub cor: V, pub mat: u64 }
+
+@derive(Copy)
+pub struct Hit { pub t: f64, pub n: V, pub id: u64, pub cor: V, pub fio: bool }
+
+// malha: faixa de triângulos com uma caixa envolvente para acelerar
+@derive(Copy)
+pub struct Tri { pub a: V, pub e1: V, pub e2: V }
+
+@derive(Copy)
+pub struct Malha { pub ini: u64, pub fim: u64, pub mn: V, pub mx: V, pub cor: V }
+
+priv fn v(x: f64, y: f64, z: f64) -> V { V { x: x, y: y, z: z } }
+priv fn add(a: V, b: V) -> V { v(a.x + b.x, a.y + b.y, a.z + b.z) }
+priv fn sub(a: V, b: V) -> V { v(a.x - b.x, a.y - b.y, a.z - b.z) }
+priv fn mul(a: V, k: f64) -> V { v(a.x * k, a.y * k, a.z * k) }
+priv fn dot(a: V, b: V) -> f64 { a.x * b.x + a.y * b.y + a.z * b.z }
+priv fn norm(a: V) -> V { mul(a, 1.0 / dot(a, a).sqrt()) }
+priv fn cross(a: V, b: V) -> V {
+    v(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
+}
+
+priv fn cx(mut c: Vec<Caixa>, x: f64, y: f64, z: f64, w: f64, h: f64, d: f64, cor: V, mat: u64) {
+    c.push(Caixa { a: v(x, y, z), b: v(x + w, y + h, z + d), cor: cor, mat: mat })
+}
+
+// gira um perfil (raio, altura) em torno do eixo Y e gera os triângulos
+priv fn revolucao(mut t: Vec<Tri>, mut m: Vec<Malha>, c: V, raios: Vec<f64>, alturas: Vec<f64>, lados: u64, cor: V) {
+    let ini = t.len()
+    let rmax: f64 = 0.0
+    let y0 = c.y + alturas[0]
+    let y1 = c.y + alturas[0]
+    for i in 0..raios.len() {
+        if raios[i] > rmax { rmax = raios[i] }
+        if c.y + alturas[i] < y0 { y0 = c.y + alturas[i] }
+        if c.y + alturas[i] > y1 { y1 = c.y + alturas[i] }
+    }
+    for i in 0..raios.len() - 1 {
+        for k in 0..lados {
+            let a0 = k.to_f64() * 6.283185307 / lados.to_f64()
+            let a1 = (k + 1).to_f64() * 6.283185307 / lados.to_f64()
+            let p00 = add(c, v(raios[i] * a0.cos(), alturas[i], raios[i] * a0.sin()))
+            let p01 = add(c, v(raios[i] * a1.cos(), alturas[i], raios[i] * a1.sin()))
+            let p10 = add(c, v(raios[i + 1] * a0.cos(), alturas[i + 1], raios[i + 1] * a0.sin()))
+            let p11 = add(c, v(raios[i + 1] * a1.cos(), alturas[i + 1], raios[i + 1] * a1.sin()))
+            t.push(Tri { a: p00, e1: sub(p10, p00), e2: sub(p11, p00) })
+            t.push(Tri { a: p00, e1: sub(p11, p00), e2: sub(p01, p00) })
+        }
+    }
+    m.push(Malha { ini: ini, fim: t.len(), mn: v(c.x - rmax, y0 - 0.001, c.z - rmax), mx: v(c.x + rmax, y1 + 0.001, c.z + rmax), cor: cor })
+}
+
+priv fn cilindro(mut t: Vec<Tri>, mut m: Vec<Malha>, c: V, r: f64, h: f64, cor: V) {
+    revolucao(mut t, mut m, c, [0.0, r, r, 0.0], [0.0, 0.0, h, h], 16, cor)
+}
+
+priv fn esfera(mut t: Vec<Tri>, mut m: Vec<Malha>, c: V, r: f64, cor: V) {
+    let rs: Vec<f64> = []
+    let ys: Vec<f64> = []
+    for i in 0..9 {
+        let a = i.to_f64() * 3.14159265 / 8.0
+        rs.push(r * a.sin())
+        ys.push(0.0 - r * a.cos())
+    }
+    revolucao(mut t, mut m, c, rs, ys, 14, cor)
+}
+
+priv fn pessoa(mut t: Vec<Tri>, mut m: Vec<Malha>, x: f64, z: f64, roupa: V) {
+    let calca = v(0.2, 0.22, 0.35)
+    cilindro(mut t, mut m, v(x + 0.08, 0.0, z + 0.1), 0.09, 0.7, calca)
+    cilindro(mut t, mut m, v(x + 0.32, 0.0, z + 0.1), 0.09, 0.7, calca)
+    revolucao(mut t, mut m, v(x + 0.2, 0.68, z + 0.1), [0.0, 0.24, 0.2, 0.0], [0.0, 0.0, 0.66, 0.72], 16, roupa)
+    esfera(mut t, mut m, v(x + 0.2, 1.6, z + 0.1), 0.23, v(0.96, 0.74, 0.56))
+    esfera(mut t, mut m, v(x + 0.23, 1.72, z + 0.14), 0.19, v(0.25, 0.14, 0.08))
+}
+
+priv fn malhas(mut t: Vec<Tri>, mut m: Vec<Malha>) {
+    // bebedouro: galão azul sobre o gabinete
+    let azul = v(0.40, 0.72, 1.0)
+    cilindro(mut t, mut m, v(5.6, 1.0, 4.55), 0.1, 0.12, azul)
+    revolucao(mut t, mut m, v(5.6, 1.12, 4.55), [0.1, 0.25, 0.25, 0.18, 0.0], [0.0, 0.1, 0.52, 0.64, 0.66], 16, azul)
+}
+
+// expositor com vidro e peças em cima
+priv fn expositor(mut c: Vec<Caixa>, x: f64, z: f64, w: f64, d: f64, peca: V) {
+    cx(mut c, x, 0.0, z, w, 0.75, d, v(0.96, 0.93, 0.90), 0)
+    cx(mut c, x + 0.05, 0.75, z + 0.05, w - 0.1, 0.06, d - 0.1, v(0.30, 0.10, 0.28), 0)
+    for i in 0..5 {
+        let px = x + 0.14 + i.to_f64() * (w - 0.3) / 4.0
+        cx(mut c, px - 0.05, 0.81, z + d * 0.25, 0.1, 0.06, 0.1, peca, 0)
+        cx(mut c, px - 0.03, 0.81, z + d * 0.62, 0.06, 0.2, 0.06, peca, 0)
+    }
+}
+
+priv fn cena() -> Vec<Caixa> {
+    let c: Vec<Caixa> = []
+    let branco = v(0.95, 0.93, 0.90)
+    let madeira = v(0.55, 0.32, 0.18)
+    let escura = v(0.36, 0.20, 0.12)
+    let ouro = v(1.0, 0.80, 0.22)
+    let prata = v(0.80, 0.86, 0.95)
+    let rosa = v(0.95, 0.42, 0.60)
+    let roxo = v(0.52, 0.22, 0.60)
+    let caixa = v(0.82, 0.62, 0.38)
+    let parede = v(0.90, 0.72, 0.86)
+    // salão: vitrine, frente, centro, fundos e atendimento (150 m²)
+    cx(mut c, 0.0, -0.3, -10.0, 10.0, 0.3, 2.5, v(1.0, 0.72, 0.80), 3)
+    cx(mut c, 0.0, -0.3, -7.5, 10.0, 0.3, 3.5, v(0.99, 0.87, 0.62), 3)
+    cx(mut c, 0.0, -0.3, -4.0, 10.0, 0.3, 4.0, v(0.70, 0.90, 0.80), 3)
+    cx(mut c, 0.0, -0.3, 0.0, 5.0, 0.3, 5.0, v(0.70, 0.80, 0.98), 3)
+    cx(mut c, 5.0, -0.3, 0.0, 5.0, 0.3, 5.0, madeira, 1)
+    // estoque e equipe: 25 m² cada
+    cx(mut c, 0.0, -0.3, 5.0, 5.0, 0.3, 5.0, v(0.66, 0.66, 0.70), 3)
+    cx(mut c, 5.0, -0.3, 5.0, 5.0, 0.3, 5.0, v(0.62, 0.45, 0.28), 1)
+    // paredes externas descem até a base do piso
+    cx(mut c, 0.0, -0.3, 10.0, 10.2, 3.3, 0.2, parede, 2)
+    cx(mut c, 10.0, -0.3, -10.0, 0.2, 3.3, 20.0, parede, 2)
+    // divisórias baixas com portas
+    cx(mut c, 0.0, 0.0, 5.0, 1.8, 1.2, 0.12, parede, 2)
+    cx(mut c, 3.0, 0.0, 5.0, 3.6, 1.2, 0.12, parede, 2)
+    cx(mut c, 7.8, 0.0, 5.0, 2.2, 1.2, 0.12, parede, 2)
+    cx(mut c, 4.94, 0.0, 5.12, 0.12, 1.2, 4.88, parede, 2)
+    // fachada de vidro com a entrada livre no meio
+    let postes: Vec<f64> = [0.02, 2.4, 4.9, 7.3, 9.9]
+    for i in 0..postes.len() {
+        cx(mut c, postes[i], 0.0, -10.0, 0.08, 1.7, 0.08, roxo, 0)
+    }
+    cx(mut c, 0.02, 1.7, -10.0, 4.96, 0.1, 0.08, roxo, 0)
+    cx(mut c, 7.3, 1.7, -10.0, 2.68, 0.1, 0.08, roxo, 0)
+    // vitrine
+    expositor(mut c, 0.6, -9.5, 1.3, 0.6, ouro)
+    expositor(mut c, 3.0, -9.5, 1.3, 0.6, prata)
+    expositor(mut c, 8.0, -9.5, 1.3, 0.6, ouro)
+    // frente e centro: corredor central de 4 m
+    expositor(mut c, 1.2, -6.2, 1.6, 0.7, prata)
+    expositor(mut c, 7.2, -6.2, 1.6, 0.7, ouro)
+    expositor(mut c, 1.2, -2.4, 1.6, 0.7, ouro)
+    expositor(mut c, 7.2, -2.4, 1.6, 0.7, rosa)
+    // fundos
+    expositor(mut c, 1.2, 0.9, 1.6, 0.7, roxo)
+    expositor(mut c, 1.2, 3.4, 1.6, 0.7, prata)
+    // balcão de atendimento em L, caixa registradora e maquininha
+    cx(mut c, 6.6, 0.0, 2.6, 2.6, 1.0, 0.6, roxo, 0)
+    cx(mut c, 6.55, 1.0, 2.55, 2.7, 0.08, 0.7, branco, 0)
+    cx(mut c, 8.6, 0.0, 3.2, 0.6, 1.0, 1.0, roxo, 0)
+    cx(mut c, 8.55, 1.0, 3.2, 0.7, 0.08, 1.05, branco, 0)
+    cx(mut c, 8.3, 1.08, 2.7, 0.5, 0.22, 0.4, v(0.15, 0.16, 0.2), 0)
+    cx(mut c, 8.36, 1.3, 2.95, 0.38, 0.28, 0.07, v(0.35, 0.75, 0.95), 0)
+    cx(mut c, 7.0, 1.08, 2.75, 0.18, 0.08, 0.24, escura, 0)
+    // espelho, banco, sacolas e planta
+    cx(mut c, 9.94, 0.5, 1.0, 0.06, 1.8, 0.9, ouro, 0)
+    cx(mut c, 9.92, 0.6, 1.1, 0.02, 1.6, 0.7, prata, 0)
+    cx(mut c, 9.3, 0.0, 0.5, 0.55, 0.45, 1.6, rosa, 0)
+    cx(mut c, 8.9, 1.08, 3.7, 0.22, 0.32, 0.22, rosa, 0)
+    // gabinete do bebedouro com torneiras
+    cx(mut c, 5.35, 0.0, 4.3, 0.5, 1.0, 0.5, branco, 0)
+    cx(mut c, 5.45, 0.72, 4.25, 0.08, 0.1, 0.05, v(0.9, 0.2, 0.2), 0)
+    cx(mut c, 5.66, 0.72, 4.25, 0.08, 0.1, 0.05, v(0.2, 0.4, 0.9), 0)
+    // ar-condicionado split na parede direita
+    cx(mut c, 9.7, 2.3, 2.2, 0.3, 0.45, 1.5, v(0.97, 0.98, 1.0), 0)
+    cx(mut c, 9.68, 2.34, 2.3, 0.02, 0.07, 1.3, v(0.25, 0.28, 0.34), 0)
+    cx(mut c, 9.68, 2.62, 3.4, 0.02, 0.05, 0.12, v(0.2, 0.9, 0.4), 0)
+    // estoque: estantes e caixas
+    for n in 0..3 {
+        let y = 0.35 + n.to_f64() * 0.7
+        cx(mut c, 0.3, y, 9.2, 4.3, 0.08, 0.7, escura, 0)
+        for i in 0..6 {
+            cx(mut c, 0.45 + i.to_f64() * 0.7, y + 0.08, 9.3, 0.5, 0.4, 0.5, caixa, 0)
+        }
+    }
+    for i in 0..4 {
+        cx(mut c, 0.3 + i.to_f64() * 1.45, 0.0, 9.2, 0.08, 2.2, 0.7, escura, 0)
+    }
+    cx(mut c, 0.4, 0.0, 6.0, 0.8, 0.6, 0.8, caixa, 0)
+    cx(mut c, 0.55, 0.6, 6.15, 0.55, 0.45, 0.55, caixa, 0)
+    cx(mut c, 1.4, 0.0, 6.2, 0.7, 0.5, 0.7, caixa, 0)
+    // equipe: mesa, cadeiras, armários e copa
+    cx(mut c, 6.6, 0.7, 6.8, 1.8, 0.1, 1.1, branco, 0)
+    cx(mut c, 7.4, 0.0, 7.25, 0.2, 0.7, 0.2, escura, 0)
+    for i in 0..2 {
+        let x = 6.8 + i.to_f64() * 0.9
+        cx(mut c, x, 0.0, 6.15, 0.5, 0.45, 0.5, roxo, 0)
+        cx(mut c, x, 0.45, 6.15, 0.5, 0.5, 0.08, roxo, 0)
+        cx(mut c, x, 0.0, 8.05, 0.5, 0.45, 0.5, roxo, 0)
+        cx(mut c, x, 0.45, 8.47, 0.5, 0.5, 0.08, roxo, 0)
+    }
+    for i in 0..4 {
+        cx(mut c, 5.35 + i.to_f64() * 0.6, 0.0, 9.45, 0.55, 2.0, 0.55, v(0.45, 0.65, 0.80), 0)
+    }
+    cx(mut c, 9.2, 0.0, 7.6, 0.8, 0.9, 2.0, madeira, 0)
+    cx(mut c, 9.3, 0.9, 8.9, 0.5, 0.4, 0.45, v(0.2, 0.2, 0.24), 0)
+    cx(mut c, 9.25, 0.0, 6.6, 0.75, 1.8, 0.75, prata, 0)
+    c
+}
+
+priv fn hit(c: Vec<Caixa>, tr: Vec<Tri>, ms: Vec<Malha>, o: V, d: V) -> Hit {
+    let best: f64 = 1000000.0
+    let n = v(0.0, 0.0, 0.0)
+    let id: u64 = 999999
+    let cor = v(0.0, 0.0, 0.0)
+    let fio = false
+    let ix = 1.0 / d.x
+    let iy = 1.0 / d.y
+    let iz = 1.0 / d.z
+    for i in 0..c.len() {
+        let b = c[i]
+        let x1 = (b.a.x - o.x) * ix
+        let x2 = (b.b.x - o.x) * ix
+        let y1 = (b.a.y - o.y) * iy
+        let y2 = (b.b.y - o.y) * iy
+        let z1 = (b.a.z - o.z) * iz
+        let z2 = (b.b.z - o.z) * iz
+        let nx = if x1 < x2 { x1 } else { x2 }
+        let fx = if x1 < x2 { x2 } else { x1 }
+        let ny = if y1 < y2 { y1 } else { y2 }
+        let fy = if y1 < y2 { y2 } else { y1 }
+        let nz = if z1 < z2 { z1 } else { z2 }
+        let fz = if z1 < z2 { z2 } else { z1 }
+        let t0 = if nx > ny { nx } else { ny }
+        let t = if t0 > nz { t0 } else { nz }
+        let f0 = if fx < fy { fx } else { fy }
+        let f = if f0 < fz { f0 } else { fz }
+        if t <= f && t > 0.001 && t < best {
+            best = t
+            id = i
+            if t == nx {
+                n = v(if d.x > 0.0 { -1.0 } else { 1.0 }, 0.0, 0.0)
+            } else if t == ny {
+                n = v(0.0, if d.y > 0.0 { -1.0 } else { 1.0 }, 0.0)
+            } else {
+                n = v(0.0, 0.0, if d.z > 0.0 { -1.0 } else { 1.0 })
+            }
+        }
+    }
+    for k in 0..ms.len() {
+        let m = ms[k]
+        let x1 = (m.mn.x - o.x) * ix
+        let x2 = (m.mx.x - o.x) * ix
+        let y1 = (m.mn.y - o.y) * iy
+        let y2 = (m.mx.y - o.y) * iy
+        let z1 = (m.mn.z - o.z) * iz
+        let z2 = (m.mx.z - o.z) * iz
+        let ent = x1.min(x2).max(y1.min(y2)).max(z1.min(z2))
+        let sai = x1.max(x2).min(y1.max(y2)).min(z1.max(z2))
+        if ent <= sai && sai > 0.0 && ent < best {
+            // Möller-Trumbore
+            for j in m.ini..m.fim {
+                let f = tr[j]
+                let p = cross(d, f.e2)
+                let det = dot(f.e1, p)
+                if det.abs() > 0.0000001 {
+                    let q = sub(o, f.a)
+                    let bu = dot(q, p) / det
+                    let r = cross(q, f.e1)
+                    let bv = dot(d, r) / det
+                    let t = dot(f.e2, r) / det
+                    if bu >= 0.0 && bv >= 0.0 && bu + bv <= 1.0 && t > 0.001 && t < best {
+                        best = t
+                        id = 100000 + k
+                        cor = m.cor
+                        let nn = norm(cross(f.e1, f.e2))
+                        n = if dot(nn, d) > 0.0 { mul(nn, -1.0) } else { nn }
+                        fio = bu < 0.05 || bv < 0.05 || bu + bv > 0.95
+                    }
+                }
+            }
+        }
+    }
+    Hit { t: best, n: n, id: id, cor: cor, fio: fio }
+}
+
+// ruído determinístico em [0, 1)
+priv fn ruido(x: f64, y: f64) -> f64 {
+    let s = (x * 12.9898 + y * 78.233).sin() * 43758.5453
+    s - s.floor()
+}
+
+priv fn textura(b: Caixa, p: V, n: V) -> V {
+    if b.mat == 1 {
+        // tábuas com emendas e veios
+        let tabua = (p.x / 0.34).floor()
+        let desl = ruido(tabua, 3.0) * 1.3
+        let comp = (p.z + desl) / 1.3
+        let tom = 0.82 + 0.36 * ruido(tabua, comp.floor())
+        let fx = p.x / 0.34 - tabua
+        let fz = comp - comp.floor()
+        let veio = (p.x * 95.0 + (p.z * 4.0 + tabua).sin() * 3.0).sin()
+        let k = if fx < 0.035 || fz < 0.012 { 0.5 } else if veio > 0.78 { tom * 0.84 } else { tom }
+        mul(b.cor, k * 1.15)
+    } else if b.mat == 2 {
+        // listras de papel de parede + grão de reboco + rodapé
+        let u = if n.x != 0.0 { p.z } else { p.x }
+        if p.y < 0.14 { return v(0.95, 0.93, 0.88) }
+        let listra = (u / 0.22).floor()
+        let par = listra * 0.5 - (listra * 0.5).floor()
+        let grao = ruido((u * 70.0).floor(), (p.y * 70.0).floor())
+        let k = (if par > 0.25 { 0.90 } else { 1.0 }) + (grao - 0.5) * 0.14
+        mul(b.cor, k)
+    } else if b.mat == 3 {
+        // piso frio quadriculado de 0,5 m
+        let ax = p.x * 2.0
+        let az = p.z * 2.0
+        let par = ((ax.floor() + az.floor()) * 0.5) - ((ax.floor() + az.floor()) * 0.5).floor()
+        let k = if ax - ax.floor() < 0.03 || az - az.floor() < 0.03 { 0.72 } else if par > 0.25 { 0.92 } else { 1.02 }
+        mul(b.cor, k + (ruido((p.x * 40.0).floor(), (p.z * 40.0).floor()) - 0.5) * 0.08)
+    } else {
+        b.cor
+    }
+}
+
+priv fn canal(x: f64) -> u8 {
+    let y = if x > 1.0 { 1.0 } else if x < 0.0 { 0.0 } else { x }
+    (y * 255.0).floor().to_u8()
+}
+
+priv fn render(c: Vec<Caixa>, tr: Vec<Tri>, ms: Vec<Malha>, aramado: bool, alvo: V, meia: f64, w: u64, h: u64) -> Vec<u8> {
+    let frente = norm(v(1.0, -1.0, 1.0))
+    let dir = norm(cross(v(0.0, 1.0, 0.0), frente))
+    let cima = cross(frente, dir)
+    let luz = v(-12.0, 30.0, -20.0)
+    let cores: Vec<V> = []
+    let ids: Vec<u64> = []
+    let prof: Vec<f64> = []
+    let wf = w.to_f64()
+    let hf = h.to_f64()
+    for y in 0..h {
+        for x in 0..w {
+            let px = (2.0 * (x.to_f64() + 0.5) / wf - 1.0) * meia
+            let py = (1.0 - 2.0 * (y.to_f64() + 0.5) / hf) * meia * hf / wf
+            // ortográfica: raios paralelos
+            let d = frente
+            let olho = add(sub(alvo, mul(frente, 40.0)), add(mul(dir, px), mul(cima, py)))
+            let r = hit(c, tr, ms, olho, d)
+            if r.id == 999999 {
+                let g = y.to_f64() / hf
+                cores.push(v(0.9549, 0.9588, 0.9666))
+                ids.push(999999)
+                prof.push(0.0)
+            } else {
+                let p = add(olho, mul(d, r.t))
+                let l = sub(luz, p)
+                let dist = dot(l, l).sqrt()
+                let ld = mul(l, 1.0 / dist)
+                let s = hit(c, tr, ms, add(p, mul(r.n, 0.002)), ld)
+                let lamb = dot(r.n, ld)
+                // degraus de luz = visual cartoon
+                let k = if s.t < dist || lamb < 0.15 { 0.66 } else if lamb < 0.55 { 0.86 } else { 1.04 }
+                let base = if r.id >= 100000 { r.cor } else { textura(c[r.id], p, r.n) }
+                let linha = aramado && r.fio
+                cores.push(if linha { v(0.05, 0.05, 0.12) } else { mul(base, k) })
+                // id + face, para contornar também as quinas
+                let face: u64 = if r.n.x != 0.0 { 0 } else if r.n.y != 0.0 { 1 } else { 2 }
+                ids.push(if r.id >= 100000 { r.id * 3 } else { r.id * 3 + face })
+                prof.push(r.t)
+            }
+        }
+    }
+    let out = Vec.new<u8>()
+    for y in 0..h {
+        for x in 0..w {
+            let i = y * w + x
+            let borda = false
+            if x + 2 < w && y + 2 < h {
+                if ids[i] != ids[i + 2] || ids[i] != ids[i + 2 * w] { borda = true }
+                if (prof[i] - prof[i + 2]).abs() > 0.25 { borda = true }
+            }
+            let col = if borda { v(0.09, 0.06, 0.10) } else { cores[i] }
+            out.push(canal(col.x))
+            out.push(canal(col.y))
+            out.push(canal(col.z))
+        }
+    }
+    out
+}
+
+priv fn boneco(mut t: Vec<Tri>, mut m: Vec<Malha>, roupa: V, passo: u64, carga: bool) {
+    let calca = v(0.2, 0.22, 0.35)
+    let a: f64 = if passo == 0 { 0.0 } else { 0.05 }
+    cilindro(mut t, mut m, v(5.08 - a, a * 0.6, 0.1 + a), 0.09, 0.7, calca)
+    cilindro(mut t, mut m, v(5.32 + a, 0.0, 0.1 - a), 0.09, 0.7, calca)
+    revolucao(mut t, mut m, v(5.2, 0.68, 0.1), [0.0, 0.24, 0.2, 0.0], [0.0, 0.0, 0.66, 0.72], 16, roupa)
+    esfera(mut t, mut m, v(5.2, 1.6, 0.1), 0.23, v(0.96, 0.74, 0.56))
+    esfera(mut t, mut m, v(5.23, 1.72, 0.14), 0.19, v(0.25, 0.14, 0.08))
+    if carga {
+        cilindro(mut t, mut m, v(4.85, 0.85, -0.2), 0.25, 0.35, v(0.82, 0.62, 0.38))
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let t: Vec<Tri> = []
+        let m: Vec<Malha> = []
+        malhas(mut t, mut m)
+        std.sys.Fs.write("cena.rgb", render(cena(), t, m, false, v(3.8, 2.65, -1.15), 11.6, 2400, 1920))?
+        let vazio: Vec<Caixa> = []
+        // cliente a, b, c, repositor, comprador, vendedor
+        let cores: Vec<V> = [v(0.95, 0.42, 0.60), v(0.3, 0.7, 0.45), v(1.0, 0.7, 0.2), v(0.9, 0.35, 0.2), v(0.25, 0.3, 0.7), v(0.25, 0.55, 0.85)]
+        for i in 0..cores.len() {
+            for passo in 0..2 {
+                for carga in 0..2 {
+                    let bt: Vec<Tri> = []
+                    let bm: Vec<Malha> = []
+                    boneco(mut bt, mut bm, cores[i], passo, carga == 1)
+                    std.sys.Fs.write("s${i}_${passo}_${carga}.rgb", render(vazio, bt, bm, false, v(3.8, 2.65, -1.15), 11.6, 2400, 1920))?
+                }
+            }
+        }
+    }
+}

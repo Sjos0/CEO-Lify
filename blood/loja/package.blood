@@ -1,0 +1,5 @@
+Package {
+    name: "loja"
+    version: "0.1.0"
+    entry: "loja.main"
+}

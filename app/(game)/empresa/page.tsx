@@ -29,6 +29,7 @@ import Declaracao from '@/components/loja/Declaracao';
 import Abertura from '@/components/Abertura';
 import Dinheiro from '@/components/loja/Dinheiro';
 import GraficoFluxo from '@/components/loja/Fluxo';
+import Loja3D from '@/components/loja/Loja3D';
 import { getCurrentRound } from '@/lib/gameLoop';
 import { Barra, Botao, Cartao, Icone, Linha, Tela, brl } from '@/components/loja/ui';
 
@@ -276,6 +277,9 @@ export default function EmpresaPage() {
           <Linha rotulo="Patrimônio" valor={brl(patrimonioDe(empresa))} />
           <GraficoFluxo lojas={[empresa]} rodada={rodada} />
         </>)}
+        {empresa.offerId === 'bijuterias' && (empresa.imovelId ?? 'padrao') === 'padrao' && (
+          <Loja3D key={empresa.id} feed={empresa.feed ?? []} funcoes={equipe.map((e) => e.funcao)} />
+        )}
       </>
     );
   } else if (rota.t === 'redes') {

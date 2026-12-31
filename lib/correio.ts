@@ -4,8 +4,8 @@ import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
 import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.10.2';
-const NOVIDADES = 'Estoque por qualidade: unidades antigas e novas não se misturam mais. Um produto pode mostrar ★ 3/4, a qualidade menor vende primeiro e, quando acaba, os clientes passam a avaliar a melhor. Também chegaram a devolução ao fornecedor (ele paga 60% do custo) e a Rede de Negócios, no topo da tela Negócios.';
+export const VERSAO = '1.11.0';
+const NOVIDADES = 'Sua loja de bijuterias agora aparece em 3D, abaixo do Financeiro, no imóvel Padrão. Veja clientes entrando e a equipe trabalhando. Toque na imagem para ampliar.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

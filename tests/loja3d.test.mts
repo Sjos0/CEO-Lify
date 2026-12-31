@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const L: any = await import('../lib/loja3d/atores.ts').then((m: any) => m.default ?? m);
+const rodar = (c: any, s: number, ver?: () => void) => { for (let i = 0; i < s * 20; i++) { L.passo(c, 0.05, () => 0.5); ver?.(); } };
+const vend = (c: any) => c.atores.find((a: any) => a.funcao === 'vendedor');
+const venda = (convenceu: boolean) => [{ t: 1, msg: '✅ Ana comprou anel', detalhes: convenceu ? ['Bia convenceu o cliente.'] : [] }, { t: 1, msg: '1 visitante entrou.' }];
+
+test('vendedor só aparece contratado', () => {
+  const c = L.novaCena();
+  L.equipe(c, ['vendedor']);
+  assert.ok(vend(c));
+  L.equipe(c, []);
+  assert.equal(vend(c), undefined);
+});
+
+test('vendedor atende no balcão e volta', () => {
+  const c = L.novaCena();
+  c.pausaAgua = 1e9;
+  L.equipe(c, ['vendedor']);
+  L.eventos(c, venda(false), () => 0.5);
+  let atendeu = false;
+  rodar(c, 40, () => { if (vend(c).pos === L.ATENDE && c.atores.some((a: any) => a.noBalcao)) atendeu = true; });
+  assert.ok(atendeu);
+  assert.deepEqual(vend(c).pos, L.BASE.vendedor);
+});
+
+test('venda do vendedor: vai à vitrine e volta', () => {
+  const c = L.novaCena();
+  c.pausaAgua = 1e9;
+  L.equipe(c, ['vendedor']);
+  L.eventos(c, venda(true), () => 0.5);
+  let menorZ = 99;
+  rodar(c, 50, () => { menorZ = Math.min(menorZ, vend(c).pos[1]); });
+  assert.ok(menorZ < 1.3);
+  assert.deepEqual(vend(c).pos, L.BASE.vendedor);
+});
+
+test('bebedouro: um por vez, todos voltam', () => {
+  const c = L.novaCena();
+  L.equipe(c, ['vendedor', 'repositor', 'comprador']);
+  L.eventos(c, [{ t: 1, msg: '3 visitantes entraram.' }], () => 0.5);
+  let goles = 0;
+  rodar(c, 300, () => {
+    const n = c.atores.filter((a: any) => a.bebendo).length;
+    assert.ok(n <= 1);
+    goles += n;
+  });
+  assert.ok(goles > 0);
+  assert.equal(c.atores.filter((a: any) => !a.funcao).length, 0);
+});

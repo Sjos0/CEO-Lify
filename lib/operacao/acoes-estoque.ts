@@ -2,9 +2,10 @@
 import { type Produto } from '@/lib/produtos';
 import type { AreaId, Item } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
-import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra, nivelQualidade, maxNiveis, custoMelhoria, devolucao, reais } from '@/lib/dominio/regras';
+import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra, nivelQualidade, maxNiveis, custoMelhoria, devolucao, reais, lotesDe, comLotes } from '@/lib/dominio/regras';
 import { anotar } from '@/lib/operacao/contas';
 import type { Aprendizado } from '@/lib/aprendizado';
+import { deleteField } from '@/lib/localdb';
 import { operar } from '@/lib/operacao/operar';
 
 export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[]) {
@@ -68,7 +69,10 @@ export async function devolver(userId: string, companyId: string, produto: Produ
   if (!Number.isInteger(qtd) || qtd < 1) throw new Error('Quantidade inválida.');
   const item = itens.find((i) => i.productId === produto.id);
   if (!item || qtd > item.stock) throw new Error(`Só há ${item?.stock ?? 0} no estoque.`);
-  const { volta } = devolucao(item, qtd);
+  const { volta, tiradas } = devolucao(item, qtd);
+  const sobra = lotesDe(item, produto.estrelas);
+  for (const t of tiradas) sobra.find((l) => l.q === (item.lotes ? t.q : sobra[0].q))!.n -= t.n;
+  const novo = comLotes(sobra.filter((l) => l.n > 0), item, produto.estrelas);
   const batch = await operar(userId, companyId, (c, rodada) => {
     c.companyCash = centavos((c.companyCash ?? 0) + volta);
     anotar(c, rodada, 'receita', volta);
@@ -80,6 +84,6 @@ export async function devolver(userId: string, companyId: string, produto: Produ
     c.feed = [{ t: Date.now(), produto: produto.id, msg: `↩️ Devolveu ${qtd}x ${produto.nome} ao fornecedor por ${reais(volta)}` }, ...(c.feed ?? [])].slice(0, 150);
     return 0;
   });
-  batch.atualizarItem(item.id, { stock: item.stock - qtd, ...(item.comprado ? { comprado: Math.max(0, item.comprado - qtd) } : {}) });
+  batch.atualizarItem(item.id, { ...novo, lotes: novo.lotes ?? deleteField(), stock: item.stock - qtd, ...(item.comprado ? { comprado: Math.max(0, item.comprado - qtd) } : {}) });
   await batch.confirmar();
 }

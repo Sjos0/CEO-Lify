@@ -17,12 +17,18 @@ export interface Hora { h: number; vendas: number; receita: number; lucro: numbe
 export type Fluxo = Record<string, { receita: number; despesa: number }>;
 export type AreaId = (typeof AREAS)[number]['id'];
 export interface Vaga { qtd: number; alvo: number; margem: number }
+/** Unidades de mesma qualidade `q`, com custo unitário `c`. */
+export interface LoteEstoque { q: number; c: number; n: number }
 export interface Item {
+  /** Só existe com 2+ qualidades. Cobre estoque e mostruário; as `naLoja` unidades de menor qualidade são as expostas. */
+  lotes?: LoteEstoque[];
+  /** Nível de qualidade já comprado, preservado na conversão de save com média. */
+  desbloqueado?: number;
   id: string; companyId: string; ownerId: string; productId: string; cost: number;
   stock: number; areas: Partial<Record<AreaId, Vaga>>;
   /** Margem do produto, guardada mesmo fora do mostruário. */
   margem?: number;
-  /** Qualidade média do que está no estoque e exposto; sem o campo vale a do catálogo. */
+  /** Com `cost`, descreve o lote à venda (o de menor qualidade); sem o campo vale a do catálogo. */
   qualidade?: number;
   /** Contadores de venda e do que cada funcionário viabilizou; saves antigos não têm. */
   vendidos?: number; comprado?: number; reposto?: number;

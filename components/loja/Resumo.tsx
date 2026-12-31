@@ -2,7 +2,7 @@
 
 import { qualidadeDe } from '@/lib/dominio/regras';
 import { CATALOGO, type Loja } from '@/lib/produtos';
-import { precoVenda } from '@/lib/dominio/regras';
+import { precoVenda, separarLotes, somaCusto, naLoja } from '@/lib/dominio/regras';
 import type { AreaId, Item } from '@/lib/dominio/tipos';
 import { Cartao, Linha, brl } from '@/components/loja/ui';
 
@@ -35,8 +35,10 @@ export function exposto(loja: Loja, itens: Item[], area?: AreaId) {
     for (const [a, v] of Object.entries(i.areas)) {
       if (area && a !== area) continue;
       qtd += v!.qtd;
-      custo += v!.qtd * i.cost;
-      venda += v!.qtd * precoVenda(i.cost, v!.margem);
+      // Na loja toda soma o custo real dos lotes expostos; por área usa o do lote à venda.
+      const unit = !area && i.lotes ? somaCusto(separarLotes(i).loja) / naLoja(i) : i.cost;
+      custo += v!.qtd * unit;
+      venda += v!.qtd * precoVenda(unit, v!.margem);
       estrelas += v!.qtd * estrelasDe(loja, i);
     }
   return { qtd, custo, venda, estrelas: qtd ? estrelas / qtd : 0 };
@@ -59,11 +61,13 @@ export function Estoque({ loja, itens, total, onClick }: { loja: Loja; itens: It
   const faixas = [0, 0, 0, 0, 0];
   let qtd = 0, custo = 0, estrelas = 0;
   for (const i of itens) {
-    const e = estrelasDe(loja, i);
-    qtd += i.stock;
-    custo += i.stock * i.cost;
-    estrelas += i.stock * e;
-    faixas[Math.min(5, Math.max(1, Math.floor(e))) - 1] += i.stock;
+    const padrao = CATALOGO[loja].find((p) => p.id === i.productId)!.estrelas;
+    for (const l of separarLotes(i, padrao).estoque) {
+      qtd += l.n;
+      custo += l.n * l.c;
+      estrelas += l.n * l.q;
+      faixas[Math.min(5, Math.max(1, Math.floor(l.q))) - 1] += l.n;
+    }
   }
   return (
     <Painel titulo="Estoque" caixa={`${qtd}/${total}`} legenda="Produtos" estrelas={qtd ? estrelas / qtd : 0} onClick={onClick}>

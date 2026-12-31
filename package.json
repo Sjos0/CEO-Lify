@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "clean": "next clean",
-    "test": "tsx --test tests/comercio.test.mts tests/simulacao.test.mts tests/qualidade.test.mts tests/quantidade.test.mts tests/rede.test.mts tests/devolucao.test.mts"
+    "test": "tsx --test tests/comercio.test.mts tests/simulacao.test.mts tests/qualidade.test.mts tests/quantidade.test.mts tests/rede.test.mts tests/devolucao.test.mts tests/lotes.test.mts"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",

@@ -145,7 +145,7 @@ test('correio: relatório, aviso e marco chegam uma vez só', async () => {
   await setDoc(doc(db, 'companies', 'c'), { ownerId: 'u', offerId: 'ferragens', companyCash: 0, fluxo: { 1: { receita: 100, despesa: 40 } }, contas: [{ id: 'x_1', desc: 'x', valor: 50, vence: 1 }] });
   await atualizarCorreio('u');
   const primeiro = await emails();
-  assert.deepEqual(primeiro, ['aviso_c_atraso_2', 'marco_primeiro_lucro', 'rel_c_1', 'versao_1.10.1']);
+  assert.deepEqual(primeiro, ['aviso_c_atraso_2', 'marco_primeiro_lucro', 'rel_c_1', 'versao_1.10.2']);
   await atualizarCorreio('u');
   assert.deepEqual(await emails(), primeiro);
 });

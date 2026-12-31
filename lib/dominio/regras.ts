@@ -2,7 +2,7 @@
 import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
 import { comercioOffers, propertiesList } from '@/lib/gameData';
 import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, promovido } from '@/lib/aprendizado';
-import type { Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo } from '@/lib/dominio/tipos';
+import type { Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo, LoteEstoque } from '@/lib/dominio/tipos';
 import { CAPACIDADE, NIVEIS, AREAS, CUSTO_POR_ESTRELA, MELHORIA, VALOR_ESTRELA, RECOMPRA } from '@/lib/dominio/constantes';
 
 export const maxEquipe = (c: Empresa) => 3 * (c.nivelEquipe ?? 1);
@@ -36,7 +36,17 @@ export function normalizar(d: ItemSalvo, id: string): Item {
   const { shelf, margin, ...resto } = d;
   const areas = d.areas ?? (shelf! > 0 ? { centro: { qtd: shelf!, alvo: shelf!, margem: margin ?? 0 } } : {});
   // A margem é do produto: lojas antigas com margens diferentes adotam a do primeiro cômodo.
-  return { ...resto, id, areas: comMargem(areas, margemDe(areas)) };
+  const item: Item = { ...resto, id, areas: comMargem(areas, margemDe(areas)) };
+  // Antes da v1.10.2 a qualidade era uma média: vira o nível válido mais próximo, com o mesmo custo.
+  const p = item.lotes || item.qualidade === undefined ? undefined : Object.values(CATALOGO).flat().find((x) => x.id === item.productId);
+  if (p) {
+    const q = Math.min(5, p.estrelas + Math.max(0, Math.round(item.qualidade! - p.estrelas)));
+    if (Math.abs(q - item.qualidade!) > 1e-6) {
+      item.desbloqueado = Math.ceil(item.qualidade! - p.estrelas - 1e-9);
+      item.qualidade = q;
+    }
+  }
+  return item;
 }
 export function chanceDeCompra(loja: Loja, margem: number, estrelas: number) {
   const [min, max] = MARGEM_SUGERIDA[loja];
@@ -100,7 +110,7 @@ export const maxNiveis = (p: Produto) => Math.max(0, Math.ceil(5 - p.estrelas - 
  */
 export function nivelQualidade(c: Empresa, p: Produto, i?: Item) {
   const salvo = c.melhorias?.[p.id];
-  const nivel = salvo ?? Math.ceil((i?.qualidade ?? p.estrelas) - p.estrelas - 1e-9);
+  const nivel = salvo ?? i?.desbloqueado ?? Math.ceil((i?.qualidade ?? p.estrelas) - p.estrelas - 1e-9);
   return Number.isFinite(nivel) ? Math.max(0, Math.min(maxNiveis(p), nivel)) : 0;
 }
 export const qualidadeNivel = (p: Produto, nivel: number) => Math.min(5, p.estrelas + nivel);
@@ -108,14 +118,63 @@ export const custoCompra = (p: Produto, nivel: number) => centavos(p.custo * (1 
 /** Preço para desbloquear `nivel`, proporcional às estrelas que ele de fato soma. */
 export const custoMelhoria = (p: Produto, nivel: number) =>
   Math.round(p.custo * MELHORIA.base * MELHORIA.fator ** (nivel - 1) * (qualidadeNivel(p, nivel) - qualidadeNivel(p, nivel - 1)));
-/** Custo e qualidade médios depois de somar `qtd` unidades ao que a loja já tem. */
-export function misturarCompra(i: Item | undefined, p: Produto, qtd: number, nivel: number): { cost: number; qualidade?: number } {
-  const tinha = i ? i.stock + naLoja(i) : 0;
-  const media = (antes: number, novo: number) => (!tinha || antes === novo ? novo : Math.round(((antes * tinha + novo * qtd) / (tinha + qtd)) * 10000) / 10000);
-  const cost = media(i?.cost ?? p.custo, custoCompra(p, nivel));
-  const qualidade = media(qualidadeDe(i, p), qualidadeNivel(p, nivel));
-  return i?.qualidade !== undefined || qualidade !== p.estrelas ? { cost, qualidade } : { cost };
+type ComCusto = Pick<Item, 'cost' | 'stock' | 'areas' | 'qualidade' | 'lotes'>;
+/** Lotes do item, do de menor qualidade (vende primeiro) ao de maior. `padrao` é a qualidade do catálogo. */
+export function lotesDe(i: ComCusto, padrao = 0): LoteEstoque[] {
+  if (i.lotes) return i.lotes.map((l) => ({ ...l }));
+  const n = i.stock + naLoja(i as Item);
+  return n ? [{ q: i.qualidade ?? padrao, c: i.cost, n }] : [];
 }
+/** Parte os lotes entre o que está exposto (menor qualidade) e o que está no estoque. */
+export function separarLotes(i: ComCusto, padrao = 0) {
+  let falta = naLoja(i as Item);
+  const loja: LoteEstoque[] = [], estoque: LoteEstoque[] = [];
+  for (const l of lotesDe(i, padrao)) {
+    const n = Math.min(l.n, falta);
+    falta -= n;
+    if (n) loja.push({ ...l, n });
+    if (l.n > n) estoque.push({ ...l, n: l.n - n });
+  }
+  return { loja, estoque };
+}
+export const somaCusto = (lotes: LoteEstoque[]) => centavos(lotes.reduce((a, l) => a + l.n * l.c, 0));
+/** Tira `qtd` unidades de uma lista, a começar pela menor qualidade. */
+export function tirarDe(lotes: LoteEstoque[], qtd: number) {
+  const tiradas: LoteEstoque[] = [], resto: LoteEstoque[] = [];
+  for (const l of lotes) {
+    const n = Math.min(l.n, qtd);
+    qtd -= n;
+    if (n) tiradas.push({ ...l, n });
+    if (l.n > n) resto.push({ ...l, n: l.n - n });
+  }
+  return { tiradas, resto };
+}
+/** Regrava custo, qualidade e lotes do item a partir dos lotes que sobraram. */
+export function comLotes(lotes: LoteEstoque[], i: Pick<Item, 'cost' | 'qualidade'> | undefined, padrao: number) {
+  const juntos: LoteEstoque[] = [];
+  for (const l of [...lotes].sort((a, b) => a.q - b.q)) {
+    const mesmo = juntos.find((x) => x.q === l.q);
+    if (!mesmo) juntos.push({ ...l });
+    else {
+      if (mesmo.c !== l.c) mesmo.c = Math.round(((mesmo.c * mesmo.n + l.c * l.n) / (mesmo.n + l.n)) * 10000) / 10000;
+      mesmo.n += l.n;
+    }
+  }
+  const atual = juntos[0];
+  const cost = atual?.c ?? i!.cost;
+  const qualidade = atual?.q ?? i?.qualidade ?? padrao;
+  return {
+    cost, lotes: juntos.length > 1 ? juntos : undefined,
+    ...(i?.qualidade !== undefined || qualidade !== padrao ? { qualidade } : {}),
+  };
+}
+/** A compra entra como lote da sua qualidade; qualidades diferentes nunca se misturam. */
+export function misturarCompra(i: Item | undefined, p: Produto, qtd: number, nivel: number) {
+  const antes = i ? lotesDe(i, p.estrelas) : [];
+  return comLotes([...antes, { q: qualidadeNivel(p, nivel), c: custoCompra(p, nivel), n: qtd }], antes.length ? i : i && { cost: i.cost }, p.estrelas);
+}
+/** "3/4" quando há mais de uma qualidade. */
+export const rotuloQualidade = (lotes: LoteEstoque[]) => lotes.map((l) => String(Math.round(l.q * 10) / 10).replace('.', ',')).join('/');
 /** Como o cliente enxerga o preço: comparado ao que aquela qualidade costuma valer. */
 export function margemPercebida(i: Item, p: Produto, margem: number) {
   const dif = qualidadeDe(i, p) - p.estrelas;
@@ -124,8 +183,10 @@ export function margemPercebida(i: Item, p: Produto, margem: number) {
   return Math.round((precoVenda(i.cost, margem) / justo - 1) * 100);
 }
 
-/** Valor que volta ao caixa e prejuízo de devolver `qtd` unidades. */
-export function devolucao(i: Pick<Item, 'cost'>, qtd: number) {
-  const volta = centavos(i.cost * qtd * RECOMPRA);
-  return { volta, prejuizo: centavos(i.cost * qtd - volta) };
+/** Devolução sai do estoque, do lote mais antigo, pelo custo dele. */
+export function devolucao(i: ComCusto, qtd: number) {
+  const { tiradas } = tirarDe(separarLotes(i).estoque, qtd);
+  const custo = somaCusto(tiradas);
+  const volta = centavos(custo * RECOMPRA);
+  return { volta, prejuizo: centavos(custo - volta), tiradas };
 }

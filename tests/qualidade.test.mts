@@ -24,9 +24,11 @@ test('níveis sobem qualidade e custo até 5 estrelas, cada vez mais caros', () 
   assert.equal(R.custoMelhoria(p, 2), 1200);
 });
 
-test('desbloquear não reescreve o estoque; a compra seguinte mistura', () => {
-  assert.deepEqual(R.misturarCompra(item(), p, 10, 1), { cost: 2.4, qualidade: 3.5 });
-  assert.deepEqual(R.misturarCompra(item(), p, 10, 0), { cost: 2 });
+test('desbloquear não reescreve o estoque; a compra seguinte vira outro lote', () => {
+  const novo = R.misturarCompra(item(), p, 10, 1);
+  assert.deepEqual(novo.lotes.map((l: any) => [l.q, l.c, l.n]), [[p.estrelas, 2, 10], [p.estrelas + 1, R.custoCompra(p, 1), 10]]);
+  assert.equal(novo.cost, 2);
+  assert.deepEqual(R.misturarCompra(item(), p, 10, 0), { cost: 2, lotes: undefined });
 });
 
 test('migração: premium antigo vira nível, o resto começa na base', () => {

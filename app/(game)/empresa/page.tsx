@@ -11,7 +11,7 @@ import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoe
 import { cuidarPublicidade, cancelarServico, contratarServico } from '@/lib/operacao/acoes-servicos';
 import { ajustarMargem, comprar, devolver, expor } from '@/lib/operacao/acoes-estoque';
 import { melhorarQualidade } from '@/lib/operacao/acoes-estoque';
-import { custoCompra, nivelQualidade, qualidadeNivel, maxNiveis, custoMelhoria, qualidadeDe, devolucao } from '@/lib/dominio/regras';
+import { custoCompra, nivelQualidade, qualidadeNivel, maxNiveis, custoMelhoria, qualidadeDe, devolucao, separarLotes, lotesDe, rotuloQualidade } from '@/lib/dominio/regras';
 import { pagarConta, pagarTudo, transferir } from '@/lib/operacao/acoes-contas';
 import { contratar, demitir } from '@/lib/operacao/acoes-equipe';
 import { CriarRede, GerenciarRede, Gerentes, Gaveta, Selos, IconeRede, type RedeDoc } from '@/components/rede/Rede';
@@ -146,13 +146,19 @@ export default function EmpresaPage() {
   };
 
   const estrelas = (v: number) => Math.round(v * 10) / 10;
+  // Qualidades presentes no produto (estoque e mostruário), ex.: "3/4".
+  const qualidades = (p: Produto) => {
+    const i = item(p.id);
+    const l = i ? lotesDe(i, p.estrelas) : [];
+    return l.length ? rotuloQualidade(l) : estrelas(qualidadeDe(i, p));
+  };
   const linhaProduto = (p: Produto, detalhe: React.ReactNode, onClick: () => void) => (
     <Cartao key={p.id} onClick={onClick}>
       <span className="flex items-center gap-3">
         <Icone loja={loja} id={p.id} />
         <span className="flex-1">
           <span className="block text-lg font-bold">{p.nome}</span>
-          <span className="text-[#FFB400]">★ {estrelas(qualidadeDe(item(p.id), p))}</span>
+          <span className="text-[#FFB400]">★ {qualidades(p)}</span>
         </span>
         <span className="text-right">{detalhe}</span>
       </span>
@@ -328,6 +334,8 @@ export default function EmpresaPage() {
           <Linha rotulo="Custo (un.)" valor={brl(unitario)} />
           <Linha rotulo="Qualidade da compra" valor={`★ ${estrelas(qualidadeNivel(p, nivel))}`} />
           <Linha rotulo="No estoque" valor={item(p.id)?.stock ?? 0} />
+          {item(p.id) && separarLotes(item(p.id)!, p.estrelas).estoque.map((l) => <Linha key={l.q} rotulo={`· ★${estrelas(l.q)} no estoque`} valor={`${l.n} un. a ${brl(l.c)}`} />)}
+          {item(p.id) && separarLotes(item(p.id)!, p.estrelas).loja.map((l) => <Linha key={l.q} rotulo={`· ★${estrelas(l.q)} no mostruário`} valor={`${l.n} un.`} />)}
           <Linha rotulo="Total" valor={brl(unitario * n)} />
         </Cartao>
         {!livre && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">Estoque cheio: {noEstoque(itens)}/{capEstoque(empresa)}. Venda, exponha no mostruário ou amplie o estoque em Estrutura.</p>}
@@ -352,7 +360,7 @@ export default function EmpresaPage() {
     const i = item(rota.id);
     const tem = i?.stock ?? 0;
     const n = limitarQtd(qtd, tem);
-    const { volta, prejuizo } = devolucao(i ?? { cost: 0 }, n);
+    const { volta, prejuizo } = devolucao(i ?? { cost: 0, stock: 0, areas: {} }, n);
     titulo = 'Devolver ao fornecedor';
     corpo = (
       <>
@@ -418,6 +426,7 @@ export default function EmpresaPage() {
           <Linha rotulo="Venda" valor={brl(precoVenda(i.cost, margem))} />
           <Linha rotulo="Lucro (un.)" valor={brl(precoVenda(i.cost, margem) - i.cost)} />
           <Linha rotulo="No estoque" valor={i.stock} />
+          {lotesDe(i, p.estrelas).map((l) => <Linha key={l.q} rotulo={`· ★${estrelas(l.q)} (estoque e mostruário)`} valor={`${l.n} un.`} />)}
         </Cartao>
         <label className="block font-bold">Margem {margem}% <span className="font-normal text-gray-500">(sugerida {min}–{max}%)</span>
           <span className="block text-sm font-normal text-gray-500">Vale para este produto em todos os cômodos.</span>

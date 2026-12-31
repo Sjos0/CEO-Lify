@@ -3,7 +3,7 @@ import { lerUsuario, lerLoja, listarItens, listarFuncionarios, salvarLoja, novaT
 import { getCurrentRound } from '@/lib/gameLoop';
 import type { Conta, Item, Prazo, Empresa, Funcionario } from '@/lib/dominio/tipos';
 import { CAMPANHAS } from '@/lib/dominio/constantes';
-import { centavos, naLoja, normalizar, custoAmpliar, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
+import { centavos, somaCusto, lotesDe, normalizar, custoAmpliar, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 import { gerarContas } from '@/lib/operacao/contas';
 import { sairDaRede } from '@/lib/operacao/acoes-rede';
 import { operar } from '@/lib/operacao/operar';
@@ -47,7 +47,7 @@ export function declaracao(loja: Empresa, itens: Item[], equipe: Funcionario[], 
   const soma = (l: { valor: number }[]) => centavos(l.reduce((a, x) => a + x.valor, 0));
   const investido = patrimonioDe(c);
   const imovel = centavos(investido * 0.7);
-  const estoque = centavos(itens.reduce((a, i) => a + (i.stock + naLoja(i)) * i.cost, 0) * 0.5);
+  const estoque = centavos(itens.reduce((a, i) => a + somaCusto(lotesDe(i)), 0) * 0.5);
   const caixa = centavos(c.companyCash ?? 0);
   const receber = soma(c.receber ?? []);
   const contas = soma((c.contas ?? []).filter((x: Conta) => x.vence <= rodada));

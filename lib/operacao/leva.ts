@@ -3,7 +3,7 @@ import { MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
 import { gerou } from '@/lib/aprendizado';
 import type { Evento, Hora, Item, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
-import { centavos, reais, precoVenda, atrasadas, qualidadeDe, margemPercebida } from '@/lib/dominio/regras';
+import { centavos, reais, precoVenda, atrasadas, qualidadeDe, margemPercebida, comLotes, tirarDe } from '@/lib/dominio/regras';
 import { anotar, gerarContas } from '@/lib/operacao/contas';
 import { quem, revisarSalarios, trabalharEquipe } from '@/lib/operacao/funcionarios';
 import type { Bonus } from '@/lib/dominio/rede';
@@ -55,7 +55,8 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
       atendimento.semInteresse({ produto, vaga, percebida, preco, maxima, minima, caro, onde, area: alvo.a.id });
       continue;
     }
-    const n = Math.min(vaga.qtd, sorte() < 0.6 ? 2 : 1);
+    // Uma venda sai de um lote só: o que está à venda.
+    const n = Math.min(vaga.qtd, alvo.i.lotes?.[0].n ?? vaga.qtd, sorte() < 0.6 ? 2 : 1);
     const cheio = precoVenda(alvo.i.cost, vaga.margem) * n;
     const item = `${n}x ${produto.nome}`;
     const desistir = (motivo: string) => {
@@ -89,6 +90,12 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
     }
     if (convencido) gerou(c, 'vendedor', ganho * n);
     if (depois) gerou(c, 'caixa', ganho * n);
+    if (alvo.i.lotes) {
+      const antes = alvo.i.qualidade;
+      Object.assign(alvo.i, comLotes(tirarDe(alvo.i.lotes, n).resto, alvo.i, escolha.produto.estrelas));
+      // Acabou o lote antigo: as queixas de qualidade sobre ele não valem para o novo.
+      if (alvo.i.qualidade !== antes) delete c.lote?.criticas?.[alvo.i.productId]?.qualidade;
+    }
     eventos.push({ t, produto: alvo.i.productId, msg: `✅ ${visitante} comprou ${item} por ${reais(valor)} · ${forma}`, detalhes });
   }
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });

@@ -5,6 +5,7 @@ import type { Conta, Item, Prazo, Empresa, Funcionario } from '@/lib/dominio/tip
 import { CAMPANHAS } from '@/lib/dominio/constantes';
 import { centavos, naLoja, normalizar, custoAmpliar, ativos, patrimonioDe, regrasPrazo, custoRenomear } from '@/lib/dominio/regras';
 import { gerarContas } from '@/lib/operacao/contas';
+import { sairDaRede } from '@/lib/operacao/acoes-rede';
 import { operar } from '@/lib/operacao/operar';
 
 export async function configurarPrazo(companyId: string, aPrazo: boolean) {
@@ -56,6 +57,8 @@ export function declaracao(loja: Empresa, itens: Item[], equipe: Funcionario[], 
 
 /** Fecha a loja: quita as dívidas e credita (ou debita) o saldo na conta pessoal. */
 export async function fecharLoja(userId: string, companyId: string) {
+  if (!(await lerLoja(companyId))) return;
+  await sairDaRede(companyId);
   const c = await lerLoja(companyId);
   if (!c) return;
   const inventario = await listarItens(companyId);

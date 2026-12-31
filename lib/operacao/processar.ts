@@ -4,6 +4,9 @@ import { getCurrentRound } from '@/lib/gameLoop';
 import { INTERVALO_VISITA, LIMITE_OFFLINE_H, MAX_VISITAS, DIA } from '@/lib/dominio/constantes';
 import { reais, normalizar, atrasadas } from '@/lib/dominio/regras';
 import { gerarContas, sincronizarSalarios } from '@/lib/operacao/contas';
+import { bonusDaRede } from '@/lib/dominio/rede';
+import { gerou } from '@/lib/aprendizado';
+import { lerRede, lerLoja } from '@/lib/infra/repositorio';
 import { simularLeva } from '@/lib/operacao/leva';
 
 /** Processa tudo que aconteceu desde a última vez. */
@@ -21,6 +24,13 @@ export async function processarVendas(userId: string) {
       if (sincronizarSalarios(c, equipe, rodada)) await salvarLoja(d.id, c);
       continue;
     }
+    // Os gerentes trabalham para toda a rede, a menos que a matriz tenha conta atrasada.
+    const rede = c.redeId ? await lerRede(c.redeId) : undefined;
+    let bonus = { mkt: 0, fin: 0 };
+    if (rede) {
+      const matriz = rede.matrizId === d.id ? c : await lerLoja(rede.matrizId);
+      if (matriz && !atrasadas(matriz, rodada).length) bonus = bonusDaRede((await listarFuncionarios(rede.matrizId)).map((x) => x.dados));
+    }
     const caloteAntes = c.calotes ?? 0;
     delete c.mudancasSalario;
     const diasAtras = (t: number) => Math.round((new Date(agora).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / DIA);
@@ -29,7 +39,7 @@ export async function processarVendas(userId: string) {
     const primeira = Math.max(1, visitas - MAX_VISITAS + 1); // fora por mais de 24h: vale o período recente
     for (let v = primeira; v <= visitas; v++) {
       const t = inicio + v * INTERVALO_VISITA;
-      const r = simularLeva(c, itens, equipe, t, Math.max(1, rodada - diasAtras(t)));
+      const r = simularLeva(c, itens, equipe, t, Math.max(1, rodada - diasAtras(t)), Math.random, bonus);
       soma.visitantes += r.visitantes; soma.unidades += r.unidades; soma.receita += r.receita; soma.recebido += r.recebido;
     }
     gerarContas(c, equipe, rodada);
@@ -54,6 +64,20 @@ export async function processarVendas(userId: string) {
     for (const { id, ...dados } of itens) batch.salvarItem(id, dados);
     batch.salvarLoja(d.id, c);
     await batch.confirmar();
+    if (rede) await creditarGerentes(d.id, rede.matrizId);
   }
 }
 
+
+/** Leva para a matriz o que os gerentes geraram numa loja da rede. */
+export async function creditarGerentes(lojaId: string, matrizId: string) {
+  const loja = await lerLoja(lojaId);
+  const ganho = loja.ganhoRede;
+  if (!ganho) return;
+  delete loja.ganhoRede;
+  await salvarLoja(lojaId, loja);
+  const matriz = await lerLoja(matrizId);
+  if (ganho.mkt) gerou(matriz, 'gerenteMarketing', ganho.mkt);
+  if (ganho.fin) gerou(matriz, 'gerenteFinanceiro', ganho.fin);
+  await salvarLoja(matrizId, matriz);
+}

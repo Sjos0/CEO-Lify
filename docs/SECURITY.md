@@ -1,6 +1,6 @@
 # Counter — segurança como está
 
-Documento descritivo da superfície de segurança real do projeto (versão 1.9.2): onde os dados ficam, o que entra e sai do aparelho e quais limites existem hoje. Não é lista de desejos nem de regras futuras.
+Documento descritivo da superfície de segurança real do projeto (versão 1.10.0): onde os dados ficam, o que entra e sai do aparelho e quais limites existem hoje. Não é lista de desejos nem de regras futuras.
 
 ## Onde os dados ficam
 

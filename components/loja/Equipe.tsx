@@ -3,10 +3,11 @@
 import { ATRIBUTOS, CAMPANHAS, FUNCOES } from '@/lib/dominio/constantes';
 import { ajustar } from '@/lib/operacao/acoes-equipe';
 import { ajustes, maxEquipe, nivelDe, salarioDe } from '@/lib/dominio/regras';
+import { daLoja } from '@/lib/dominio/rede';
 import type { Funcao } from '@/lib/dominio/tipos';
 import { Botao, Cartao, Linha, brl } from '@/components/loja/ui';
 
-const CORES: Record<Funcao, string> = { comprador: '#2980B9', repositor: '#E67E22', vendedor: '#D35400', financeiro: '#16A085', marketing: '#8E44AD', caixa: '#2C3E50' };
+const CORES: Record<Funcao, string> = { comprador: '#2980B9', repositor: '#E67E22', vendedor: '#D35400', financeiro: '#16A085', marketing: '#8E44AD', caixa: '#2C3E50', gerenteFinanceiro: '#1F6FB2', gerenteMarketing: '#B0306A' };
 const campo = 'w-full rounded-xl border border-gray-200 bg-white p-3 text-lg';
 
 interface Props {
@@ -73,7 +74,7 @@ export default function Equipe({ empresa, equipe, contratar, demitir, abrir, aba
         </>
       ) : (
         <>
-          {(Object.keys(FUNCOES) as Funcao[]).map((f) => (
+          {daLoja((Object.keys(FUNCOES) as Funcao[]).map((funcao) => ({ funcao }))).map(({ funcao }) => funcao).map((f) => (
             <Cartao key={f} onClick={telas[f] && (() => abrir(telas[f]!))}>
               <p className="flex justify-between text-xl font-bold">{FUNCOES[f].nome}{telas[f] && <span>›</span>}</p>
               <p className="text-gray-500">{FUNCOES[f].faz}</p>
@@ -81,7 +82,7 @@ export default function Equipe({ empresa, equipe, contratar, demitir, abrir, aba
               {ajuste(f)}
             </Cartao>
           ))}
-          <Cartao><p className="text-xl font-bold">Gerentes de Rede</p><p className="text-gray-500">Em breve, junto com a Rede de Negócios.</p></Cartao>
+          <Cartao><p className="text-xl font-bold">Gerentes de Rede</p><p className="text-gray-500">Ficam na tela Gerenciar Rede, em Negócios.</p></Cartao>
         </>
       )}
     </>

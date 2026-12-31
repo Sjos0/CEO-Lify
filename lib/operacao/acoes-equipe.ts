@@ -4,6 +4,8 @@ import { getCurrentRound } from '@/lib/gameLoop';
 import type { Funcoes, Conta, Funcao } from '@/lib/dominio/tipos';
 import { CANDIDATOS } from '@/lib/dominio/constantes';
 import { maxEquipe, ajustes, salarioDe } from '@/lib/dominio/regras';
+import { ehGerente, daLoja } from '@/lib/dominio/rede';
+import { lerRede } from '@/lib/infra/repositorio';
 import { gerarContas } from '@/lib/operacao/contas';
 import { operar } from '@/lib/operacao/operar';
 
@@ -11,9 +13,13 @@ import { operar } from '@/lib/operacao/operar';
 export async function contratar(userId: string, companyId: string, funcao: Funcao, nivel: number) {
   const nome = CANDIDATOS[funcao][nivel];
   const novo = { companyId, ownerId: userId, funcao, nivel, nome };
+  if (ehGerente(funcao)) {
+    const redeId = (await lerLoja(companyId)).redeId;
+    if (!redeId || (await lerRede(redeId))?.matrizId !== companyId) throw new Error('Gerente de rede só pode ser contratado pela matriz.');
+  }
   const batch = await operar(userId, companyId, (c, rodada, equipe) => {
     if (equipe.some((e) => e.funcao === funcao)) throw new Error('Essa função já está ocupada.');
-    if (equipe.length >= maxEquipe(c)) throw new Error('Sem vaga. Amplie Funcionários em Estrutura.');
+    if (!ehGerente(funcao) && daLoja(equipe).length >= maxEquipe(c)) throw new Error('Sem vaga. Amplie Funcionários em Estrutura.');
     c.pagas = c.pagas!.filter((id: string) => !id.startsWith(`sal_${funcao}_`));
     gerarContas(c, [...equipe, novo], rodada);
     if (c.retorno) delete c.retorno[funcao];

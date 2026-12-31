@@ -31,7 +31,7 @@ export interface Avaliacao {
   t: number; visitante: string; comprou: boolean; produto?: string;
   gostou: string; naoGostou: string; faltou: string; motivo?: string;
 }
-export type Funcao = 'comprador' | 'repositor' | 'vendedor' | 'financeiro' | 'marketing' | 'caixa';
+export type Funcao = 'comprador' | 'repositor' | 'vendedor' | 'financeiro' | 'marketing' | 'caixa' | 'gerenteFinanceiro' | 'gerenteMarketing';
 export type Estrategia = keyof typeof ESTRATEGIAS_COMPRA;
 /** Regras das vendas a prazo. Não gasta turno. */
 export interface Prazo {
@@ -55,6 +55,9 @@ export interface Empresa {
   name: string; ownerId: string; offerId: Loja; imovelId?: string;
   /** Níveis de qualidade desbloqueados, por id de produto. */
   melhorias?: Record<string, number>;
+  redeId?: string;
+  /** Gerado pelos gerentes nesta loja, ainda não creditado à matriz. */
+  ganhoRede?: { mkt: number; fin: number };
   companyCash?: number;
   nivelEstoque?: number; nivelMostruario?: number; nivelEquipe?: number;
   funcoes?: FuncoesSalvas;
@@ -69,6 +72,8 @@ export interface Empresa {
   retorno?: Record<string, Retorno>; rodadaRetorno?: number;
   aprendizado?: Aprendizado; lote?: Lote;
 }
+/** Documento de `redes`. Os gerentes são `employees` da matriz. */
+export interface Rede { ownerId: string; nome: string; ramo: string; matrizId: string; filiaisIds: string[] }
 /** Documento de `employees`. `estrategia` e `caixaMinimo` são da v1.4. */
 export interface Funcionario {
   companyId: string; ownerId: string; funcao: Funcao; nivel?: number; nome?: string;

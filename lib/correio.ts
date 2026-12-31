@@ -4,8 +4,8 @@ import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
 import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.9.2';
-const NOVIDADES = 'A escolha de fornecedor saiu. Agora a qualidade é conquistada: na tela do produto, invista para melhorar a qualidade dele. É permanente, e repor passa a custar mais.';
+export const VERSAO = '1.10.0';
+const NOVIDADES = 'Chegou a Rede de Negócios! Junte lojas do mesmo ramo numa matriz com até 3 filiais, veja o dinheiro de todas num só lugar e contrate gerentes para a rede. O botão fica no topo da tela Negócios.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

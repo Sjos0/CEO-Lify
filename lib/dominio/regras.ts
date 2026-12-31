@@ -3,7 +3,7 @@ import { CATALOGO, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produt
 import { comercioOffers, propertiesList } from '@/lib/gameData';
 import { FUNCOES_MEDIDAS, SALARIO_APRENDIZ, promovido } from '@/lib/aprendizado';
 import type { Funcoes, Conta, Contrato, AreaId, Item, Prazo, Empresa, Funcionario, ItemSalvo } from '@/lib/dominio/tipos';
-import { CAPACIDADE, NIVEIS, AREAS, CUSTO_POR_ESTRELA, MELHORIA, VALOR_ESTRELA } from '@/lib/dominio/constantes';
+import { CAPACIDADE, NIVEIS, AREAS, CUSTO_POR_ESTRELA, MELHORIA, VALOR_ESTRELA, RECOMPRA } from '@/lib/dominio/constantes';
 
 export const maxEquipe = (c: Empresa) => 3 * (c.nivelEquipe ?? 1);
 /** Ajustes de cada função. Ficam na loja, então sobrevivem à demissão. */
@@ -122,4 +122,10 @@ export function margemPercebida(i: Item, p: Produto, margem: number) {
   if (!dif && i.cost === p.custo) return margem;
   const justo = p.custo * (1 + dif * (dif > 0 ? VALOR_ESTRELA.acima : VALOR_ESTRELA.abaixo));
   return Math.round((precoVenda(i.cost, margem) / justo - 1) * 100);
+}
+
+/** Valor que volta ao caixa e prejuízo de devolver `qtd` unidades. */
+export function devolucao(i: Pick<Item, 'cost'>, qtd: number) {
+  const volta = centavos(i.cost * qtd * RECOMPRA);
+  return { volta, prejuizo: centavos(i.cost * qtd - volta) };
 }

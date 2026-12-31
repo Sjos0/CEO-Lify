@@ -1,6 +1,6 @@
 # Counter — design e arquitetura como estão
 
-Documento descritivo da arquitetura presente no repositório (versão 1.10.0), para quem chega saber onde cada coisa mora, o que os testes garantem e como build/release funcionam hoje.
+Documento descritivo da arquitetura presente no repositório (versão 1.10.1), para quem chega saber onde cada coisa mora, o que os testes garantem e como build/release funcionam hoje.
 
 ## Estrutura
 
@@ -23,12 +23,13 @@ Documento descritivo da arquitetura presente no repositório (versão 1.10.0), p
 
 ## Testes e o que eles garantem
 
-`npm test` roda 5 arquivos com o test runner do Node via `tsx` :
+`npm test` roda 6 arquivos com o test runner do Node via `tsx` :
 
 - **`tests/comercio.test.mts`** — comportamento dos sistemas: contratação e salários, contas vencidas, serviços, assistentes, margem, pagamentos a prazo, calote/atraso, avaliações, lote de 100, aprendizado, salário por retorno, recarga de turnos, ausência longa, save antigo.
 - **`tests/simulacao.test.mts`** — caracterização: 10 testes com relógio e sorteio fixos comparando o estado final completo com resultados gravados em `tests/referencia/*.json` (leva comum, loja vazia, à vista, crediário, análise/teto, equipe, conta vencida, publicidade + lote, assistentes, ausência). Qualquer mudança de valor, ordem de sorteio ou evento quebra o teste.
 - **`tests/qualidade.test.mts`** — qualidade desbloqueada: níveis, custo, caixa, teto, migração de save e Comprador.
 - **`tests/rede.test.mts`** — criação e recusas, dissolução, save sem rede, financeiro consolidado, gerentes e teto.
+- **`tests/devolucao.test.mts`** — caixa, limite do estoque, mostruário, qualidade, Comprador e save antigo.
 - **`tests/quantidade.test.mts`** — limites de quantidade na compra e no mostruário (estoque cheio, espaço parcial, folga no estoque).
 
 Não verificado: não há testes de UI/tela nem teste automatizado no aparelho; o comportamento visual só é conferido manualmente no celular.

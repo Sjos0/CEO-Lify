@@ -2,7 +2,9 @@
 import { type Produto } from '@/lib/produtos';
 import type { AreaId, Item } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
-import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra, nivelQualidade, maxNiveis, custoMelhoria } from '@/lib/dominio/regras';
+import { centavos, naArea, noEstoque, comMargem, capEstoque, capArea, livreNoEstoque, custoCompra, misturarCompra, nivelQualidade, maxNiveis, custoMelhoria, devolucao, reais } from '@/lib/dominio/regras';
+import { anotar } from '@/lib/operacao/contas';
+import type { Aprendizado } from '@/lib/aprendizado';
 import { operar } from '@/lib/operacao/operar';
 
 export async function comprar(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[]) {
@@ -10,6 +12,9 @@ export async function comprar(userId: string, companyId: string, produto: Produt
   const atual = itens.find((i) => i.productId === produto.id);
   let nivel = 0;
   const batch = await operar(userId, companyId, (c) => {
+    // Recompra feita pelo jogador libera o produto que o Comprador evitava por causa de devolução.
+    const pontos = (c.aprendizado as Aprendizado | undefined)?.comprador?.produtos;
+    if (pontos && pontos[produto.id] < 0) delete pontos[produto.id];
     nivel = nivelQualidade(c, produto, atual);
     const livre = livreNoEstoque(c, itens);
     if (qtd > livre) throw new Error(`Só cabem mais ${livre} no estoque.`);
@@ -55,5 +60,26 @@ export async function melhorarQualidade(userId: string, companyId: string, produ
     c.melhorias = { ...c.melhorias, [produto.id]: atual + 1 };
     return custoMelhoria(produto, atual + 1);
   });
+  await batch.confirmar();
+}
+
+/** Devolve unidades do estoque ao fornecedor, com desconto. Mostruário, custo médio e qualidade não mudam. */
+export async function devolver(userId: string, companyId: string, produto: Produto, qtd: number, itens: Item[]) {
+  if (!Number.isInteger(qtd) || qtd < 1) throw new Error('Quantidade inválida.');
+  const item = itens.find((i) => i.productId === produto.id);
+  if (!item || qtd > item.stock) throw new Error(`Só há ${item?.stock ?? 0} no estoque.`);
+  const { volta } = devolucao(item, qtd);
+  const batch = await operar(userId, companyId, (c, rodada) => {
+    c.companyCash = centavos((c.companyCash ?? 0) + volta);
+    anotar(c, rodada, 'receita', volta);
+    // Sinal negativo de demanda: o Comprador para de repor o que o jogador devolveu.
+    const a = (c.aprendizado ?? {}) as Aprendizado;
+    const produtos = { ...a.comprador?.produtos };
+    produtos[produto.id] = Math.min(produtos[produto.id] ?? 0, 0) - 1;
+    c.aprendizado = { ...a, comprador: { produtos } };
+    c.feed = [{ t: Date.now(), produto: produto.id, msg: `↩️ Devolveu ${qtd}x ${produto.nome} ao fornecedor por ${reais(volta)}` }, ...(c.feed ?? [])].slice(0, 150);
+    return 0;
+  });
+  batch.atualizarItem(item.id, { stock: item.stock - qtd, ...(item.comprado ? { comprado: Math.max(0, item.comprado - qtd) } : {}) });
   await batch.confirmar();
 }

@@ -3,6 +3,8 @@ import type { Loja } from '@/lib/produtos';
 import type { Funcao } from './tipos';
 
 export const CAPACIDADE = 150;
+/** Fração do custo médio que o fornecedor paga numa devolução. */
+export const RECOMPRA = 0.6;
 export const INTERVALO_VISITA = 20 * 1000;
 export const POR_DOIS_MIN = (2 * 60 * 1000) / INTERVALO_VISITA;
 /** Limite de vendas processadas com o jogo fechado. O resumo avisa quando é atingido. */

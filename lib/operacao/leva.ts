@@ -1,5 +1,5 @@
 // Uma leva de visitantes: só coordena os outros módulos.
-import { MARGEM_SUGERIDA, type Loja } from '@/lib/produtos';
+import { type Loja } from '@/lib/produtos';
 import { gerou } from '@/lib/aprendizado';
 import type { Evento, Hora, Item, Empresa, Funcionario, EquipeAtiva } from '@/lib/dominio/tipos';
 import { AREAS } from '@/lib/dominio/constantes';
@@ -11,6 +11,7 @@ import { coletor, processarSinais } from '@/lib/operacao/feedbacks';
 import { condicoesPrazo, escolherPagamento, fecharPagamento, agendarParcelas, type AReceber } from '@/lib/operacao/pagamentos';
 import { receberVencidos } from '@/lib/operacao/recebimentos';
 import { sortearChegadas, escolherProduto, avaliarInteresse } from '@/lib/operacao/visitantes';
+import { sortearCliente, fatorPreco, quantidade, chanceDoCliente, MAX_UNIDADES } from '@/lib/operacao/clientes';
 
 /** Uma leva de visitantes no instante `t`. Altera a loja e os itens recebidos. */
 export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t: number, rodada: number, sorte: () => number = Math.random, bonus: Bonus = { mkt: 0, fin: 0 }) {
@@ -21,7 +22,7 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
   revisarSalarios(c, equipe, rodada, t, eventos);
   trabalharEquipe(c, itens, equipe, ativa, t, rodada, eventos);
 
-  const { total, vindos } = sortearChegadas(c, t, rodada, sorte, bonus.mkt);
+  const { total, vindos } = sortearChegadas(c, t, rodada, sorte, bonus.mkt, itens);
 
   const vendedor = ativa.get('vendedor');
   // Vendas a prazo só existem com Operador de Caixa ativo; ele recebe o que venceu.
@@ -34,6 +35,8 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
   let fiado = 0, avista = 0, bruto = 0;
   const { feedbacks, avaliacoes, sinais, visitante: atender } = coletor(loja, itens, t);
   let compradores = 0, receita = 0, lucro = 0, unidades = 0;
+  const precos = itens.flatMap((i) => Object.values(i.areas).filter((x) => x!.qtd > 0).map((x) => precoVenda(i.cost, x!.margem)));
+  const precoMedio = precos.reduce((x, y) => x + y, 0) / (precos.length || 1);
   for (let v = 0; v < total; v++) {
     const escolha = escolherProduto(loja, itens, sorte);
     const atendimento = atender(v);
@@ -42,61 +45,91 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
       atendimento.vazio();
       continue;
     }
-    const { alvo, vaga } = escolha;
+    const cli = sortearCliente(precoMedio, sorte);
     // O cliente avalia a qualidade do que está na loja, não a do catálogo.
-    const produto = { ...escolha.produto, estrelas: Math.round(qualidadeDe(alvo.i, escolha.produto) * 10) / 10 };
-    const percebida = margemPercebida(alvo.i, escolha.produto, vaga.margem);
-    const [minima, maxima] = MARGEM_SUGERIDA[loja];
-    const preco = precoVenda(alvo.i.cost, vaga.margem);
-    const caro = percebida > maxima;
-    const onde = AREAS.find((a) => a.id === alvo.a.id)!.nome;
-    const { interessado, convencido } = avaliarInteresse(loja, percebida, produto, vendedor, condicoes, sorte);
-    if (!interessado) {
-      atendimento.semInteresse({ produto, vaga, percebida, preco, maxima, minima, caro, onde, area: alvo.a.id });
+    const olhar = ({ alvo, vaga, produto: base }: NonNullable<typeof escolha>) => {
+      const produto = { ...base, estrelas: Math.round(qualidadeDe(alvo.i, base) * 10) / 10 };
+      const percebida = margemPercebida(alvo.i, base, vaga.margem);
+      return { alvo, vaga, base, produto, percebida, preco: precoVenda(alvo.i.cost, vaga.margem), caro: fatorPreco(loja, cli, percebida, produto.estrelas) < 0.6 };
+    };
+    const primeiro = olhar(escolha);
+    const onde = AREAS.find((a) => a.id === primeiro.alvo.a.id)!.nome;
+    const { interessado, convencido } = avaliarInteresse(loja, cli, primeiro.percebida, primeiro.produto, vendedor, condicoes, sorte);
+    if (!interessado || primeiro.preco > cli.orcamento) {
+      atendimento.semInteresse({ produto: primeiro.produto, preco: primeiro.preco, caro: primeiro.caro, semDinheiro: interessado, onde, area: primeiro.alvo.a.id });
       continue;
     }
-    // Uma venda sai de um lote só: o que está à venda.
-    const n = Math.min(vaga.qtd, alvo.i.lotes?.[0].n ?? vaga.qtd, sorte() < 0.6 ? 2 : 1);
-    const cheio = precoVenda(alvo.i.cost, vaga.margem) * n;
-    const item = `${n}x ${produto.nome}`;
+
+    // Monta a cesta: outros produtos só entram se também agradarem e couberem no bolso.
+    const cesta: (ReturnType<typeof olhar> & { n: number })[] = [];
+    let cheio = 0, unidadesCesta = 0;
+    const levar = (x: ReturnType<typeof olhar>) => {
+      // Uma linha sai de um lote só: o que está à venda.
+      const cabe = Math.floor((cli.orcamento - cheio) / x.preco);
+      const n = Math.min(quantidade(sorte), x.vaga.qtd, x.alvo.i.lotes?.[0].n ?? x.vaga.qtd, MAX_UNIDADES - unidadesCesta, cabe);
+      if (n < 1) return;
+      cesta.push({ ...x, n });
+      cheio = centavos(cheio + x.preco * n);
+      unidadesCesta += n;
+    };
+    levar(primeiro);
+    const vistos = new Set([primeiro.alvo.i.productId]);
+    for (let k = 1; k < cli.variedade; k++) {
+      const outro = escolherProduto(loja, itens.filter((i) => !vistos.has(i.productId)), sorte);
+      if (!outro) break;
+      vistos.add(outro.alvo.i.productId);
+      const x = olhar(outro);
+      // Já está comprando: decide o extra com mais facilidade, mas não ignora o preço.
+      if (sorte() < Math.min(0.95, 1.8 * chanceDoCliente(loja, cli, x.percebida, x.produto.estrelas))) levar(x);
+    }
+    const item = cesta.map((x) => `${x.n}x ${x.produto.nome}`).join(' + ');
+    const n = unidadesCesta;
     const desistir = (motivo: string) => {
-      atendimento.desistiu(produto, item, cheio, motivo);
-      eventos.push({ t, produto: alvo.i.productId, msg: `❌ ${visitante} cancelou ${item} (${reais(cheio)})`, detalhes: [`Motivo: ${motivo}.`, 'O produto continua na loja.'] });
+      atendimento.desistiu(primeiro.produto, item, cheio, motivo);
+      eventos.push({ t, produto: primeiro.alvo.i.productId, msg: `❌ ${visitante} cancelou ${item} (${reais(cheio)})`, detalhes: [`Motivo: ${motivo}.`, 'Os produtos continuam na loja.'] });
     };
 
     const pagamento = escolherPagamento(c, condicoes, cheio, sorte);
     if (pagamento.desistiu !== undefined) { desistir(pagamento.desistiu); continue; }
     const { depois, recusa, valor } = pagamento;
 
-    const faltouUnidade = n === 1 && vaga.qtd === 1;
-    vaga.qtd -= n;
-    alvo.i.vendidos = (alvo.i.vendidos ?? 0) + n;
-    compradores++; unidades += n; receita += valor; bruto += valor; lucro += valor - alvo.i.cost * n;
+    const faltouUnidade = primeiro.vaga.qtd === 1;
+    const custo = cesta.reduce((s, x) => s + x.alvo.i.cost * x.n, 0);
+    compradores++; unidades += n; receita += valor; bruto += valor; lucro += valor - custo;
     c.doPrazo.total += cheio;
-    const detalhes = [`Produto: ${item}`, `Preço unitário: ${reais(cheio / n)}`, `Total (${n}x): ${reais(cheio)}`];
+    const detalhes = [
+      ...cesta.map((x) => `Produto: ${x.n}x ${x.produto.nome} · ${reais(x.preco)} cada`),
+      `Total (${n} un.): ${reais(cheio)}`,
+    ];
+    const posPagamento = detalhes.length;
     const fechado = fecharPagamento(c, pagamento, regras, { cheio, item, t, visitante, rodada, detalhes, aReceber });
     const { forma } = fechado;
     fiado += fechado.fiado;
     for (const v of fechado.entradas) avista += v;
     receita += fechado.extra; lucro += fechado.extra;
     if (convencido) detalhes.push(`${quem(vendedor!)} convenceu o cliente.`);
-    detalhes.splice(3, 0, `Pagamento: ${forma}`);
-    atendimento.comprou({ produto, vaga, item, forma, preco, caro, convencido, recusa, faltouUnidade, area: alvo.a.id });
-    // Quanto cada funcionário viabilizou nesta venda (margem do que passou pela mão dele).
-    const ganho = preco - alvo.i.cost;
-    for (const [funcao, campo] of [['comprador', 'comprado'], ['repositor', 'reposto']] as const) {
-      const usadas = Math.min(n, alvo.i[campo] ?? 0);
-      if (usadas && ativa.get(funcao)) { gerou(c, funcao, ganho * usadas); alvo.i[campo]! -= usadas; }
+    detalhes.splice(posPagamento, 0, `Pagamento: ${forma}`);
+    atendimento.comprou({ produto: primeiro.produto, outros: cesta.slice(1).map((x) => x.alvo.i.productId), item, forma, preco: cheio, caro: cesta.some((x) => x.caro), convencido, recusa, faltouUnidade, area: primeiro.alvo.a.id });
+    for (const x of cesta) {
+      const { alvo, vaga } = x;
+      vaga.qtd -= x.n;
+      alvo.i.vendidos = (alvo.i.vendidos ?? 0) + x.n;
+      // Quanto cada funcionário viabilizou nesta venda (margem do que passou pela mão dele).
+      const ganho = x.preco - alvo.i.cost;
+      for (const [funcao, campo] of [['comprador', 'comprado'], ['repositor', 'reposto']] as const) {
+        const usadas = Math.min(x.n, alvo.i[campo] ?? 0);
+        if (usadas && ativa.get(funcao)) { gerou(c, funcao, ganho * usadas); alvo.i[campo]! -= usadas; }
+      }
+      if (convencido) gerou(c, 'vendedor', ganho * x.n);
+      if (depois) gerou(c, 'caixa', ganho * x.n);
+      if (alvo.i.lotes) {
+        const antes = alvo.i.qualidade;
+        Object.assign(alvo.i, comLotes(tirarDe(alvo.i.lotes, x.n).resto, alvo.i, x.base.estrelas));
+        // Acabou o lote antigo: as queixas de qualidade sobre ele não valem para o novo.
+        if (alvo.i.qualidade !== antes) delete c.lote?.criticas?.[alvo.i.productId]?.qualidade;
+      }
     }
-    if (convencido) gerou(c, 'vendedor', ganho * n);
-    if (depois) gerou(c, 'caixa', ganho * n);
-    if (alvo.i.lotes) {
-      const antes = alvo.i.qualidade;
-      Object.assign(alvo.i, comLotes(tirarDe(alvo.i.lotes, n).resto, alvo.i, escolha.produto.estrelas));
-      // Acabou o lote antigo: as queixas de qualidade sobre ele não valem para o novo.
-      if (alvo.i.qualidade !== antes) delete c.lote?.criticas?.[alvo.i.productId]?.qualidade;
-    }
-    eventos.push({ t, produto: alvo.i.productId, msg: `✅ ${visitante} comprou ${item} por ${reais(valor)} · ${forma}`, detalhes });
+    eventos.push({ t, produto: primeiro.alvo.i.productId, msg: `✅ ${visitante} comprou ${item} por ${reais(valor)} · ${forma}`, detalhes });
   }
   if (total) eventos.push({ t, msg: `${total === 1 ? '1 visitante entrou' : `${total} visitantes entraram`}${vindos.length ? ` (${vindos.join(', ')})` : ''}.`, detalhes: feedbacks.map((f, n) => `Visitante ${n + 1}: ${f}`) });
 

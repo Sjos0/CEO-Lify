@@ -63,7 +63,7 @@ export function eventos(c: Cena, novos: Evento[], r: Sorte = Math.random) {
   for (const e of novos) {
     const entrou = e.msg.match(/^(\d+) visitantes? entr/);
     if (entrou) {
-      const vendas = novos.filter((x) => x.t === e.t && x.msg.startsWith('✅')).length;
+      const vendas = novos.filter((x) => Math.abs(x.t - e.t) < 1000 && x.msg.startsWith('✅')).length;
       for (let i = 0; i < Math.min(Number(entrou[1]), 8); i++) {
         if (c.atores.filter((a) => !a.funcao).length >= MAX_CLIENTES) break;
         const a = cliente(i < vendas, (atraso += 1.4), r);

@@ -8,7 +8,7 @@ export const RODADAS_PROVA = 2;
 
 type Mapa = Record<string, number>;
 export type Motivo = 'preço' | 'falta' | 'não gostou' | 'qualidade' | 'pagamento';
-export interface Sinal { comprou: boolean; produto?: string; faltou?: string; motivo?: Motivo; critica?: Motivo; area?: string }
+export interface Sinal { comprou: boolean; produto?: string; faltou?: string; motivo?: Motivo; critica?: Motivo; area?: string; outros?: string[] }
 export interface Lote { n: number; faltas: Mapa; elogios: Mapa; criticas: Record<string, Mapa>; motivos: Mapa; areas: Record<string, { bom: number; ruim: number }> }
 export interface Aprendizado { comprador?: { produtos: Mapa }; repositor?: { produtos: Mapa; areas: Mapa } }
 
@@ -70,6 +70,7 @@ export function registrar(c: any, s: Sinal): Lote | undefined {
   l.n++;
   if (s.faltou) somar(l.faltas, s.faltou);
   if (s.comprou && s.produto) somar(l.elogios, s.produto);
+  if (s.comprou) for (const id of s.outros ?? []) somar(l.elogios, id);
   if (s.critica && s.produto) somar((l.criticas[s.produto] ??= {}), s.critica);
   if (s.motivo) somar(l.motivos, s.motivo);
   if (s.area) { const a = (l.areas[s.area] ??= { bom: 0, ruim: 0 }); a[s.comprou ? 'bom' : 'ruim']++; }

@@ -9,9 +9,9 @@ import { AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS } 
 import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, capEstoque, livreNoEstoque, limitarQtd, maxNaArea, custoAmpliar, custoRenomear, naArea, naLoja, nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda } from '@/lib/dominio/regras';
 import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoes-loja';
 import { cuidarPublicidade, cancelarServico, contratarServico } from '@/lib/operacao/acoes-servicos';
-import { ajustarMargem, comprar, expor } from '@/lib/operacao/acoes-estoque';
+import { ajustarMargem, comprar, devolver, expor } from '@/lib/operacao/acoes-estoque';
 import { melhorarQualidade } from '@/lib/operacao/acoes-estoque';
-import { custoCompra, nivelQualidade, qualidadeNivel, maxNiveis, custoMelhoria, qualidadeDe } from '@/lib/dominio/regras';
+import { custoCompra, nivelQualidade, qualidadeNivel, maxNiveis, custoMelhoria, qualidadeDe, devolucao } from '@/lib/dominio/regras';
 import { pagarConta, pagarTudo, transferir } from '@/lib/operacao/acoes-contas';
 import { contratar, demitir } from '@/lib/operacao/acoes-equipe';
 import { CriarRede, GerenciarRede, Gerentes, Gaveta, Selos, IconeRede, type RedeDoc } from '@/components/rede/Rede';
@@ -37,9 +37,9 @@ type Rota =
   | { t: 'redes' | 'criarRede' }
   | { t: 'rede' | 'gerentes'; redeId: string }
   | { t: 'candidatos'; funcao: Funcao } | { t: 'contrato'; id: string } | { t: 'detalhe'; e: { msg: string; detalhes?: string[] } }
-  | { t: 'produto'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
+  | { t: 'produto' | 'devolver'; id: string } | { t: 'area' | 'escolher'; area: AreaId }
   | { t: 'expor'; area?: AreaId; id: string };
-interface Pedido { operacao: string; valor: number; turnos?: number; fazer: () => Promise<void>; volta?: number }
+interface Pedido { operacao: string; valor: number; rotulo?: string; turnos?: number; fazer: () => Promise<void>; volta?: number }
 
 const campo = 'w-full rounded-xl border border-gray-200 bg-white p-3 text-lg';
 
@@ -334,6 +334,7 @@ export default function EmpresaPage() {
         <Quantidade valor={n} max={livre} mudar={setQtd} />
         <Botao desativado={!n} onClick={() => setPedido({ operacao: `Comprar ${n}x ${p.nome}`, valor: unitario * n, volta: 1, fazer: () => comprar(user.uid, empresa.id, p, n, itens) })}>Comprar</Botao>
         {!!item(p.id)?.stock && <Botao leve onClick={() => abrirAjuste(p.id)}>Ajustar margem</Botao>}
+        {!!item(p.id)?.stock && <Botao leve onClick={() => { setQtd(1); ir({ t: 'devolver', id: p.id }); }}>Devolver ao fornecedor</Botao>}
         {proximo ? (
           <Cartao>
             <p className="font-bold">Melhorar qualidade ★ {estrelas(qualidadeNivel(p, nivel))} → ★ {estrelas(qualidadeNivel(p, proximo))}</p>
@@ -344,6 +345,28 @@ export default function EmpresaPage() {
             <Botao desativado={falta > 0} onClick={() => setPedido({ operacao: `Melhorar qualidade: ${p.nome}`, valor: investimento, volta: 0, fazer: () => melhorarQualidade(user.uid, empresa.id, p, itens) })}>Melhorar qualidade</Botao>
           </Cartao>
         ) : <p className="text-center font-bold">Qualidade no máximo.</p>}
+      </>
+    );
+  } else if (rota.t === 'devolver') {
+    const p = produto(rota.id);
+    const i = item(rota.id);
+    const tem = i?.stock ?? 0;
+    const n = limitarQtd(qtd, tem);
+    const { volta, prejuizo } = devolucao(i ?? { cost: 0 }, n);
+    titulo = 'Devolver ao fornecedor';
+    corpo = (
+      <>
+        <Cartao>
+          <div className="flex justify-center"><Icone loja={loja} id={p.id} t={96} /></div>
+          <p className="text-center text-xl font-bold">{p.nome}</p>
+          <Linha rotulo="No estoque" valor={tem} />
+          <Linha rotulo="Quantidade a devolver" valor={n} />
+          <Linha rotulo="Volta ao caixa" valor={<span className="text-green-600">{brl(volta)}</span>} />
+          <Linha rotulo="Prejuízo sobre o custo" valor={<span className="text-red-600">-{brl(prejuizo)}</span>} />
+        </Cartao>
+        <p className="text-gray-500">O fornecedor paga 60% do custo. O que está no mostruário precisa voltar ao estoque antes. Não dá para desfazer.</p>
+        <Quantidade valor={n} max={tem} mudar={setQtd} />
+        <Botao desativado={!n} onClick={() => setPedido({ operacao: `Devolver ${n}x ${p.nome} (prejuízo de ${brl(prejuizo)})`, valor: volta, rotulo: 'Volta ao caixa', volta: 1, fazer: () => devolver(user.uid, empresa.id, p, n, itens) })}>Devolver</Botao>
       </>
     );
   } else if (rota.t === 'areas') {
@@ -409,6 +432,7 @@ export default function EmpresaPage() {
         </>) : (<>
           <Botao onClick={() => setPedido({ operacao: `Ajustar margem de ${p.nome}`, valor: 0, volta: 1, fazer: () => ajustarMargem(user.uid, i, margem) })}>Salvar margem</Botao>
           <Botao leve onClick={() => ir({ t: 'areas' })}>Ir ao mostruário</Botao>
+          {!!item(p.id)?.stock && <Botao leve onClick={() => { setQtd(1); ir({ t: 'devolver', id: p.id }); }}>Devolver ao fornecedor</Botao>}
         </>)}
       </>
     );
@@ -663,7 +687,7 @@ export default function EmpresaPage() {
           <div className="w-full space-y-3 rounded-t-2xl bg-gray-100 p-5" onClick={(e) => e.stopPropagation()}>
             <p className="text-2xl font-bold">{pedido.operacao}?</p>
             <Linha rotulo="Turnos a gastar" valor={pedido.turnos ?? 1} />
-            <Linha rotulo="Valor" valor={brl(pedido.valor)} />
+            <Linha rotulo={pedido.rotulo ?? 'Valor'} valor={brl(pedido.valor)} />
             <Botao onClick={confirmar}>Confirmar</Botao>
             <Botao leve onClick={() => setPedido(null)}>Cancelar</Botao>
           </div>

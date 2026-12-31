@@ -4,8 +4,8 @@ import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
 import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.10.0';
-const NOVIDADES = 'Chegou a Rede de Negócios! Junte lojas do mesmo ramo numa matriz com até 3 filiais, veja o dinheiro de todas num só lugar e contrate gerentes para a rede. O botão fica no topo da tela Negócios.';
+export const VERSAO = '1.10.1';
+const NOVIDADES = 'Comprou demais? Agora dá para devolver ao fornecedor o que está no estoque: ele paga 60% do custo. E tem a Rede de Negócios: junte lojas do mesmo ramo, veja o dinheiro de todas e contrate gerentes, pelo botão no topo da tela Negócios.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

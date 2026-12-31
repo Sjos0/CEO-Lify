@@ -25,11 +25,13 @@ function rodar(margem = 30, levas = 1500) {
   return { eventos, avaliacoes, tamanhos };
 }
 
-test('cesta: várias unidades e vários produtos, com limite', () => {
+test('cesta: várias unidades e vários produtos, sem exagero', () => {
   const linhas = rodar().eventos.filter((e) => e.msg.startsWith('✅')).map((e) => e.detalhes.filter((d: string) => d.startsWith('Produto: ')).map((d: string) => Number(d.slice(9).split('x')[0])));
   assert.ok(linhas.some((l) => l.length === 1 && l[0] >= 3));
   assert.ok(linhas.some((l) => l.length >= 3));
-  assert.ok(linhas.every((l) => l.reduce((a: number, b: number) => a + b, 0) <= R.MAX_UNIDADES));
+  const totais = linhas.map((l) => l.reduce((a: number, b: number) => a + b, 0));
+  assert.ok(totais.reduce((a, b) => a + b, 0) / totais.length < 3.5);
+  assert.ok(totais.filter((n) => n > 10).length < totais.length * 0.03);
 });
 
 test('fluxo varia: levas vazias, pequenas e grandes', () => {

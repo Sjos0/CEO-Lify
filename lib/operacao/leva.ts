@@ -11,7 +11,7 @@ import { coletor, processarSinais } from '@/lib/operacao/feedbacks';
 import { condicoesPrazo, escolherPagamento, fecharPagamento, agendarParcelas, type AReceber } from '@/lib/operacao/pagamentos';
 import { receberVencidos } from '@/lib/operacao/recebimentos';
 import { sortearChegadas, escolherProduto, avaliarInteresse } from '@/lib/operacao/visitantes';
-import { sortearCliente, fatorPreco, quantidade, chanceDoCliente, MAX_UNIDADES } from '@/lib/operacao/clientes';
+import { sortearCliente, fatorPreco, quantidade, chanceDoCliente } from '@/lib/operacao/clientes';
 
 /** Uma leva de visitantes no instante `t`. Altera a loja e os itens recebidos. */
 export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t: number, rodada: number, sorte: () => number = Math.random, bonus: Bonus = { mkt: 0, fin: 0 }) {
@@ -66,7 +66,7 @@ export function simularLeva(c: Empresa, itens: Item[], equipe: Funcionario[], t:
     const levar = (x: ReturnType<typeof olhar>) => {
       // Uma linha sai de um lote só: o que está à venda.
       const cabe = Math.floor((cli.orcamento - cheio) / x.preco);
-      const n = Math.min(quantidade(sorte), x.vaga.qtd, x.alvo.i.lotes?.[0].n ?? x.vaga.qtd, MAX_UNIDADES - unidadesCesta, cabe);
+      const n = Math.min(quantidade(sorte, cli.apetite), x.vaga.qtd, x.alvo.i.lotes?.[0].n ?? x.vaga.qtd, cabe);
       if (n < 1) return;
       cesta.push({ ...x, n });
       cheio = centavos(cheio + x.preco * n);

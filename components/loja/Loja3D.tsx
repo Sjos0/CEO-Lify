@@ -3,24 +3,24 @@
 import { useEffect, useRef, useState } from 'react';
 import cena from './cena3d.json';
 import type { Evento } from '@/lib/dominio/tipos';
-import { ENTRADA, equipe, eventos, novaCena, passo, type P } from '@/lib/loja3d/atores';
+import { OCLUSORES } from '@/lib/loja3d/oclusores';
+import { ENTRADA, equipe, eventos, novaCena, passo, sentado, type P } from '@/lib/loja3d/atores';
 
-// Volumes do balcão (x0, x1, z0, z1, altura em m) redesenhados sobre quem está atrás dele.
-const BALCAO_FRENTE = [[6.55, 9.25, 2.55, 3.25, 1.08], [8.3, 8.8, 2.7, 3.1, 1.58]];
 const ALTURA = 44.7; // pixels por metro na vertical
 const tela2d = (x: number, z: number, y = 0): P => [cena.o[0] + x * cena.x[0] + z * cena.z[0], cena.o[1] + x * cena.x[1] + z * cena.z[1] - y * ALTURA];
 
-function cobrirComBalcao(g: CanvasRenderingContext2D, fundo: HTMLImageElement) {
-  g.save();
-  g.beginPath();
-  for (const [x0, x1, z0, z1, h] of BALCAO_FRENTE) {
-    const pontos = [tela2d(x0, z0), tela2d(x1, z0), tela2d(x1, z0, h), tela2d(x1, z1, h), tela2d(x0, z1, h), tela2d(x0, z1)];
-    pontos.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.closePath();
+/** Apaga do boneco o que um móvel ou parede à frente dele esconde. */
+function esconder(g: CanvasRenderingContext2D, [px, pz]: P, ox: number, oy: number) {
+  g.globalCompositeOperation = 'destination-out';
+  for (const [x, z, w, d, h, y = 0] of OCLUSORES) {
+    const x1 = x + w, z1 = z + d, y1 = y + h;
+    if (!((x1 <= px && z < pz + 0.25) || (z1 <= pz && x < px + 0.25))) continue;
+    g.beginPath();
+    [tela2d(x, z, y), tela2d(x1, z, y), tela2d(x1, z, y1), tela2d(x1, z1, y1), tela2d(x, z1, y1), tela2d(x, z1, y)]
+      .forEach(([a, b], i) => (i ? g.lineTo(a - ox, b - oy) : g.moveTo(a - ox, b - oy)));
+    g.fill();
   }
-  g.clip();
-  g.drawImage(fundo, 0, 0);
-  g.restore();
+  g.globalCompositeOperation = 'source-over';
 }
 
 export default function Loja3D({ feed, funcoes }: { feed: Evento[]; funcoes: string[] }) {
@@ -41,6 +41,9 @@ export default function Loja3D({ feed, funcoes }: { feed: Evento[]; funcoes: str
   useEffect(() => {
     const imgs: Record<string, HTMLImageElement> = {};
     for (const n of ['cena', ...Object.keys(cena.quadros)]) (imgs[n] = new Image()).src = `/loja3d/${n}.png`;
+    const camada = document.createElement('canvas');
+    camada.width = camada.height = 160;
+    const gc = camada.getContext('2d')!;
     let antes = performance.now();
     let id = 0;
     const desenhar = (agora: number) => {
@@ -57,12 +60,17 @@ export default function Loja3D({ feed, funcoes }: { feed: Evento[]; funcoes: str
         g.drawImage(imgs.cena, 0, 0);
         for (const { a, x, y } of fila) {
           const anda = a.espera <= 0 && a.rota.length > 0;
-          const n = `s${a.s}_${anda ? Math.floor(agora / 180) % 2 : 0}_${a.carga ? 1 : 0}`;
+          const descansa = sentado(a);
+          const n = `s${a.s}_${descansa ? 2 : anda ? Math.floor(agora / 180) % 2 : 0}_${a.carga ? 1 : 0}`;
           const [ax, ay] = (cena.quadros as unknown as Record<string, P>)[n];
-          if (imgs[n].complete) g.drawImage(imgs[n], x - ax, y - ay);
+          if (imgs[n].complete) {
+            const ox = Math.round(x) - 80, oy = Math.round(y) - 130;
+            gc.clearRect(0, 0, 160, 160);
+            gc.drawImage(imgs[n], x - ax - ox, y - ay - oy);
+            esconder(gc, a.pos, ox, oy);
+            g.drawImage(camada, ox, oy);
+          }
           if (a.bebendo) { g.font = '26px sans-serif'; g.fillText('💧', x - 10, y - 96); }
-          const [px, pz] = a.pos;
-          if (px > 6 && pz > 3.2 && pz < 5) cobrirComBalcao(g, imgs.cena);
         }
       }
       id = requestAnimationFrame(desenhar);

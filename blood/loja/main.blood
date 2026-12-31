@@ -193,6 +193,9 @@ priv fn cena() -> Vec<Caixa> {
         cx(mut c, x, 0.0, 8.05, 0.5, 0.45, 0.5, roxo, 0)
         cx(mut c, x, 0.45, 8.47, 0.5, 0.5, 0.08, roxo, 0)
     }
+    // cadeira do vendedor
+    cx(mut c, 8.6, 0.0, 8.05, 0.5, 0.45, 0.5, roxo, 0)
+    cx(mut c, 8.6, 0.45, 8.47, 0.5, 0.5, 0.08, roxo, 0)
     for i in 0..4 {
         cx(mut c, 5.35 + i.to_f64() * 0.6, 0.0, 9.45, 0.55, 2.0, 0.55, v(0.45, 0.65, 0.80), 0)
     }
@@ -382,14 +385,30 @@ priv fn render(c: Vec<Caixa>, tr: Vec<Tri>, ms: Vec<Malha>, aramado: bool, alvo:
     out
 }
 
-priv fn boneco(mut t: Vec<Tri>, mut m: Vec<Malha>, roupa: V, passo: u64, carga: bool) {
+// pose: 0 e 1 andando, 2 sentado. Funcionários usam uniforme azul e branco com crachá.
+priv fn boneco(mut t: Vec<Tri>, mut m: Vec<Malha>, mut c: Vec<Caixa>, roupa: V, passo: u64, carga: bool, func: bool, faixa: V) {
     let calca = v(0.2, 0.22, 0.35)
-    let a: f64 = if passo == 0 { 0.0 } else { 0.05 }
-    cilindro(mut t, mut m, v(5.08 - a, a * 0.6, 0.1 + a), 0.09, 0.7, calca)
-    cilindro(mut t, mut m, v(5.32 + a, 0.0, 0.1 - a), 0.09, 0.7, calca)
-    revolucao(mut t, mut m, v(5.2, 0.68, 0.1), [0.0, 0.24, 0.2, 0.0], [0.0, 0.0, 0.66, 0.72], 16, roupa)
-    esfera(mut t, mut m, v(5.2, 1.6, 0.1), 0.23, v(0.96, 0.74, 0.56))
-    esfera(mut t, mut m, v(5.23, 1.72, 0.14), 0.19, v(0.25, 0.14, 0.08))
+    let branco = v(0.97, 0.98, 1.0)
+    let a: f64 = if passo == 1 { 0.05 } else { 0.0 }
+    let q: f64 = if passo == 2 { 0.45 } else { 0.68 }
+    if passo == 2 {
+        cx(mut c, 4.99, 0.43, -0.32, 0.18, 0.17, 0.48, calca, 0)
+        cx(mut c, 5.23, 0.43, -0.32, 0.18, 0.17, 0.48, calca, 0)
+        cilindro(mut t, mut m, v(5.08, 0.0, -0.25), 0.09, 0.45, calca)
+        cilindro(mut t, mut m, v(5.32, 0.0, -0.25), 0.09, 0.45, calca)
+    } else {
+        cilindro(mut t, mut m, v(5.08 - a, a * 0.6, 0.1 + a), 0.09, 0.7, calca)
+        cilindro(mut t, mut m, v(5.32 + a, 0.0, 0.1 - a), 0.09, 0.7, calca)
+    }
+    revolucao(mut t, mut m, v(5.2, q, 0.1), [0.0, 0.24, 0.2, 0.0], [0.0, 0.0, 0.66, 0.72], 16, roupa)
+    if func {
+        cilindro(mut t, mut m, v(5.2, q + 0.02, 0.1), 0.247, 0.09, branco)
+        cilindro(mut t, mut m, v(5.2, q + 0.58, 0.1), 0.222, 0.08, branco)
+        cx(mut c, 4.98, q + 0.3, -0.12, 0.13, 0.17, 0.13, branco, 0)
+        cx(mut c, 4.975, q + 0.42, -0.125, 0.14, 0.055, 0.14, faixa, 0)
+    }
+    esfera(mut t, mut m, v(5.2, q + 0.92, 0.1), 0.23, v(0.96, 0.74, 0.56))
+    esfera(mut t, mut m, v(5.23, q + 1.04, 0.14), 0.19, v(0.25, 0.14, 0.08))
     if carga {
         cilindro(mut t, mut m, v(4.85, 0.85, -0.2), 0.25, 0.35, v(0.82, 0.62, 0.38))
     }
@@ -401,16 +420,20 @@ pub fn main() fails { std.sys.IoError } {
         let m: Vec<Malha> = []
         malhas(mut t, mut m)
         std.sys.Fs.write("cena.rgb", render(cena(), t, m, false, v(3.8, 2.65, -1.15), 11.6, 2400, 1920))?
-        let vazio: Vec<Caixa> = []
-        // cliente a, b, c, repositor, comprador, vendedor
-        let cores: Vec<V> = [v(0.95, 0.42, 0.60), v(0.3, 0.7, 0.45), v(1.0, 0.7, 0.2), v(0.9, 0.35, 0.2), v(0.25, 0.3, 0.7), v(0.25, 0.55, 0.85)]
+        // cliente a, b, c, repositor, comprador, vendedor, operador de caixa
+        let azul = v(0.16, 0.40, 0.88)
+        let cores: Vec<V> = [v(0.95, 0.42, 0.60), v(0.3, 0.7, 0.45), v(1.0, 0.7, 0.2), azul, azul, azul, azul]
+        let faixas: Vec<V> = [azul, azul, azul, v(1.0, 0.55, 0.1), v(0.15, 0.7, 0.35), v(0.9, 0.25, 0.55), v(0.55, 0.2, 0.75)]
         for i in 0..cores.len() {
-            for passo in 0..2 {
+            for passo in 0..3 {
                 for carga in 0..2 {
+                    // o operador de caixa não senta
+                    if passo == 2 && (i < 3 || i > 5 || carga == 1) { continue }
                     let bt: Vec<Tri> = []
                     let bm: Vec<Malha> = []
-                    boneco(mut bt, mut bm, cores[i], passo, carga == 1)
-                    std.sys.Fs.write("s${i}_${passo}_${carga}.rgb", render(vazio, bt, bm, false, v(3.8, 2.65, -1.15), 11.6, 2400, 1920))?
+                    let bc: Vec<Caixa> = []
+                    boneco(mut bt, mut bm, mut bc, cores[i], passo, carga == 1, i > 2, faixas[i])
+                    std.sys.Fs.write("s${i}_${passo}_${carga}.rgb", render(bc, bt, bm, false, v(3.8, 2.65, -1.15), 11.6, 2400, 1920))?
                 }
             }
         }

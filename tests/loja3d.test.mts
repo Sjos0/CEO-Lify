@@ -6,39 +6,41 @@ const rodar = (c: any, s: number, ver?: () => void) => { for (let i = 0; i < s *
 const vend = (c: any) => c.atores.find((a: any) => a.funcao === 'vendedor');
 const venda = (convenceu: boolean) => [{ t: 1, msg: '✅ Ana comprou anel', detalhes: convenceu ? ['Bia convenceu o cliente.'] : [] }, { t: 1, msg: '1 visitante entrou.' }];
 
-test('vendedor só aparece contratado', () => {
+test('cada funcionário só aparece contratado', () => {
   const c = L.novaCena();
-  L.equipe(c, ['vendedor']);
-  assert.ok(vend(c));
+  L.equipe(c, ['caixa']);
+  assert.deepEqual(c.atores.map((a: any) => a.funcao), ['caixa']);
   L.equipe(c, []);
-  assert.equal(vend(c), undefined);
+  assert.equal(c.atores.length, 0);
 });
 
-test('vendedor atende no balcão e volta', () => {
+test('operador de caixa fica no balcão enquanto atende', () => {
   const c = L.novaCena();
   c.pausaAgua = 1e9;
-  L.equipe(c, ['vendedor']);
+  L.equipe(c, ['caixa']);
   L.eventos(c, venda(false), () => 0.5);
   let atendeu = false;
-  rodar(c, 40, () => { if (vend(c).pos === L.ATENDE && c.atores.some((a: any) => a.noBalcao)) atendeu = true; });
+  rodar(c, 40, () => {
+    assert.deepEqual(c.atores[0].pos, L.BASE.caixa);
+    atendeu ||= c.atores.some((a: any) => a.noBalcao);
+  });
   assert.ok(atendeu);
-  assert.deepEqual(vend(c).pos, L.BASE.vendedor);
 });
 
-test('venda do vendedor: vai à vitrine e volta', () => {
+test('venda do vendedor: sai da sala, vai à vitrine e volta a sentar', () => {
   const c = L.novaCena();
   c.pausaAgua = 1e9;
   L.equipe(c, ['vendedor']);
   L.eventos(c, venda(true), () => 0.5);
   let menorZ = 99;
-  rodar(c, 50, () => { menorZ = Math.min(menorZ, vend(c).pos[1]); });
+  rodar(c, 60, () => { menorZ = Math.min(menorZ, vend(c).pos[1]); });
   assert.ok(menorZ < 1.3);
-  assert.deepEqual(vend(c).pos, L.BASE.vendedor);
+  assert.ok(L.sentado(vend(c)));
 });
 
 test('bebedouro: um por vez, todos voltam', () => {
   const c = L.novaCena();
-  L.equipe(c, ['vendedor', 'repositor', 'comprador']);
+  L.equipe(c, ['vendedor', 'repositor', 'comprador', 'caixa']);
   L.eventos(c, [{ t: 1, msg: '3 visitantes entraram.' }], () => 0.5);
   let goles = 0;
   rodar(c, 300, () => {
@@ -49,3 +51,18 @@ test('bebedouro: um por vez, todos voltam', () => {
   assert.ok(goles > 0);
   assert.equal(c.atores.filter((a: any) => !a.funcao).length, 0);
 });
+
+for (const [funcao, msg] of [['repositor', 'Repositor repôs anéis'], ['comprador', 'Comprador comprou anéis']]) {
+  test(`${funcao}: sai da sala da equipe, faz o serviço e volta a sentar`, () => {
+    const c = L.novaCena();
+    c.pausaAgua = 1e9;
+    L.equipe(c, [funcao]);
+    const a = () => c.atores.find((x: any) => x.funcao === funcao);
+    assert.ok(L.sentado(a()));
+    L.eventos(c, [{ t: 1, msg }], () => 0.5);
+    let carregou = false;
+    rodar(c, 90, () => { carregou ||= a().carga; });
+    assert.ok(carregou && !a().carga);
+    assert.ok(L.sentado(a()));
+  });
+}

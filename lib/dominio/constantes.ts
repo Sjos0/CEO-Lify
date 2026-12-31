@@ -3,6 +3,8 @@ import type { Loja } from '@/lib/produtos';
 import type { Funcao } from './tipos';
 
 export const CAPACIDADE = 150;
+/** Fração do custo médio que o fornecedor paga numa devolução. */
+export const RECOMPRA = 0.6;
 export const INTERVALO_VISITA = 20 * 1000;
 export const POR_DOIS_MIN = (2 * 60 * 1000) / INTERVALO_VISITA;
 /** Limite de vendas processadas com o jogo fechado. O resumo avisa quando é atingido. */
@@ -33,6 +35,8 @@ export const CANDIDATOS: Record<Funcao, string[]> = {
   financeiro: ['Joana Reis', 'Paulo Dias', 'Marina Costa'],
   marketing: ['Theo Ramos', 'Bia Campos', 'Vitor Leal'],
   caixa: ['Sara Melo', 'Caio Pires', 'Rita Gomes'],
+  gerenteFinanceiro: ['Davi Rocha', 'Helena Prates', 'Ismael Silva'],
+  gerenteMarketing: ['Luana Freitas', 'Otávio Nery', 'Clara Valente'],
 };
 export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
   comprador: { nome: 'Comprador', faz: 'Compra produtos para o estoque sozinho, respeitando o caixa mínimo.' },
@@ -41,6 +45,8 @@ export const FUNCOES: Record<Funcao, { nome: string; faz: string }> = {
   financeiro: { nome: 'Assistente Financeiro', faz: 'Paga as contas da rodada com 1 turno. Comande em Financeiro > Contas a pagar.' },
   marketing: { nome: 'Assistente de Marketing', faz: 'Contrata ou renova as publicidades escolhidas com 1 turno. Comande em Serviços.' },
   caixa: { nome: 'Operador de Caixa', faz: 'Libera vendas a prazo. Configure em Financeiro > Pagamento.' },
+  gerenteFinanceiro: { nome: 'Gerente Financeiro', faz: 'Coordena a cobrança e o financeiro de toda a rede.' },
+  gerenteMarketing: { nome: 'Gerente de Marketing', faz: 'Coordena o marketing de toda a rede.' },
 };
 export const COMUNS = { vendidos: 'Mais vendidos', qualidade: 'Maior qualidade', equilibrado: 'Equilibrados', menor: 'Menor preço', maior: 'Maior preço' };
 export const ESTRATEGIAS_COMPRA = { ...COMUNS, escolhidos: 'Personalizado' };

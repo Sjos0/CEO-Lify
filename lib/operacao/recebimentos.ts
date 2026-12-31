@@ -3,7 +3,7 @@ import type { Boleto, Evento, Empresa } from '@/lib/dominio/tipos';
 import { centavos, reais } from '@/lib/dominio/regras';
 
 /** Cobra o que venceu: calote, atraso e pagamento. Devolve o total recebido. */
-export function receberVencidos(c: Empresa, rodada: number, t: number, sorte: () => number, eventos: Evento[]) {
+export function receberVencidos(c: Empresa, rodada: number, t: number, sorte: () => number, eventos: Evento[], fin = 0) {
   // O que já venceu entra no caixa mesmo sem funcionário ou com contas atrasadas.
   const vencidas = (c.receber ?? []).filter((x) => x.vence <= rodada);
   let recebido = 0;
@@ -22,11 +22,14 @@ export function receberVencidos(c: Empresa, rodada: number, t: number, sorte: ()
       for (const k of boletos) {
         // O calote só aparece no vencimento e derruba as parcelas seguintes da mesma venda.
         const dado = perdidos.has(k.venda) ? 0 : sorte();
-        if (dado < k.risco) {
+        // O Gerente Financeiro reduz o risco; o que ele evitou (valor esperado) conta como retorno.
+        const risco = k.risco * (1 - fin);
+        if (fin && !perdidos.has(k.venda)) (c.ganhoRede ??= { mkt: 0, fin: 0 }).fin += k.v * k.risco * fin;
+        if (dado < risco) {
           perdidos.add(k.venda);
           c.calotes = centavos((c.calotes ?? 0) + k.v);
           eventos.push({ t, msg: `⚠️ Calote: ${k.d} não foi paga (${reais(k.v)})` });
-        } else if (!k.atrasado && dado < k.risco + 0.08) {
+        } else if (!k.atrasado && dado < risco + 0.08 * (1 - fin)) {
           atrasos.push({ ...k, v: centavos(k.v * 1.02), risco: k.risco * 3, atrasado: true });
           eventos.push({ t, msg: `⏳ Atraso: ${k.d} (${reais(k.v)}) ficou para a próxima rodada, com 2% de multa` });
         } else {

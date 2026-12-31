@@ -1,5 +1,5 @@
 // Acesso aos dados da loja. Só aqui a camada de comércio conversa com o banco local.
-import type { Empresa, Funcionario, ItemSalvo, Usuario } from '@/lib/dominio/tipos';
+import type { Empresa, Funcionario, ItemSalvo, Rede, Usuario } from '@/lib/dominio/tipos';
 import { db, collection, doc, getDoc, getDocs, query, where, writeBatch, increment, setDoc } from '@/lib/localdb';
 
 // Borda com o banco: o documento entra sem tipo e sai daqui já como tipo do domínio.
@@ -10,6 +10,8 @@ const lista = async <T>(col: string, campo: string, valor: string): Promise<{ id
 export const lerUsuario = (id: string) => ler<Usuario>('users', id);
 export const lerLoja = (id: string) => ler<Empresa>('companies', id);
 export const lerFuncionario = (id: string) => ler<Funcionario>('employees', id);
+
+export const lerRede = (id: string) => ler<Rede>('redes', id);
 
 export const listarLojas = (ownerId: string) => lista<Empresa>('companies', 'ownerId', ownerId);
 export const listarItens = (companyId: string) => lista<ItemSalvo>('inventory', 'companyId', companyId);

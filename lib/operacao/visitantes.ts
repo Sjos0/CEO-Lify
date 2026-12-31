@@ -13,7 +13,7 @@ function chegadas(media: number, sorte: () => number) {
 }
 
 /** Quantos visitantes entram nesta leva e quantos vieram de cada campanha. */
-export function sortearChegadas(c: Empresa, t: number, rodada: number, sorte: () => number) {
+export function sortearChegadas(c: Empresa, t: number, rodada: number, sorte: () => number, mkt = 0) {
   const loja = c.offerId as Loja;
   // Mais movimento à tarde e menos de madrugada; a média do dia não muda.
   const agito = 1 + 0.5 * Math.sin((2 * Math.PI * (new Date(t).getHours() - 9)) / 24);
@@ -28,7 +28,7 @@ export function sortearChegadas(c: Empresa, t: number, rodada: number, sorte: ()
   let total = 0;
   const vindos: string[] = [];
   for (const o of origens) {
-    const n = chegadas((o.media * agito) / POR_DOIS_MIN, sorte);
+    const n = chegadas((o.media * agito * (1 + mkt)) / POR_DOIS_MIN, sorte);
     total += n;
     if (n && o.nome) vindos.push(`${n} por ${o.nome}`);
   }

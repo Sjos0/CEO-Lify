@@ -2,7 +2,7 @@
 export const CICLO = 100;
 export const SALARIO_APRENDIZ = 715;
 /** Funções cujo retorno dá para medir: começam como aprendiz até provar resultado. */
-export const FUNCOES_MEDIDAS = ['comprador', 'repositor', 'vendedor', 'caixa'];
+export const FUNCOES_MEDIDAS = ['comprador', 'repositor', 'vendedor', 'caixa', 'gerenteFinanceiro', 'gerenteMarketing'];
 /** Rodadas seguidas para promover ou alertar. */
 export const RODADAS_PROVA = 2;
 

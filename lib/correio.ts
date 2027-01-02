@@ -4,8 +4,8 @@ import { atrasadas, noEstoque, naLoja, normalizar } from '@/lib/dominio/regras';
 import type { Conta } from '@/lib/dominio/tipos';
 import { getCurrentRound } from '@/lib/gameLoop';
 
-export const VERSAO = '1.11.4';
-const NOVIDADES = 'Os clientes ficaram mais variados: podem levar vários produtos, o movimento da loja oscila mais e cada um reage de um jeito ao preço e à qualidade. Na loja em 3D, quem compra volta a ir até o caixa.';
+export const VERSAO = '1.12.0';
+const NOVIDADES = 'Primeira atualização de 2027: os funcionários agora têm foto de perfil em pixel art.';
 const GUARDAR = 7; // rodadas de relatórios e avisos lidos
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const lista = async (col: string, campo: string, valor: string) =>

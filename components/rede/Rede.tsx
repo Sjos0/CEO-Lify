@@ -1,5 +1,6 @@
 'use client';
 
+import FotoFuncionario from '@/components/loja/FotoFuncionario';
 import { useState } from 'react';
 import { ATRIBUTOS, FUNCOES } from '@/lib/dominio/constantes';
 import { nivelDe, salarioDe } from '@/lib/dominio/regras';
@@ -131,6 +132,7 @@ export function Gerentes({ matriz, equipe, contratar, demitir }: { matriz: any; 
             <p className="mb-2 text-sm text-gray-500">{efeito[f]}</p>
             {e ? (
               <>
+                {e.nome && <FotoFuncionario nome={e.nome} />}
                 <Linha rotulo={`${e.nome} (★ ${nivelDe(e).estrelas})`} valor={`${brl(salarioDe(matriz, e))}/rodada`} />
                 {matriz.retorno?.[f]?.ultimo !== undefined && <Linha rotulo="Gerou na última rodada:" valor={brl(matriz.retorno[f].ultimo)} />}
                 <button className="mt-2 self-start text-sm text-red-700 underline" onClick={() => demitir(e.id)}>Demitir</button>

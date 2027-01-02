@@ -5,6 +5,7 @@ import { ajustar } from '@/lib/operacao/acoes-equipe';
 import { ajustes, maxEquipe, nivelDe, salarioDe } from '@/lib/dominio/regras';
 import { daLoja } from '@/lib/dominio/rede';
 import type { Funcao } from '@/lib/dominio/tipos';
+import FotoFuncionario from '@/components/loja/FotoFuncionario';
 import { Botao, Cartao, Linha, brl } from '@/components/loja/ui';
 
 const CORES: Record<Funcao, string> = { comprador: '#2980B9', repositor: '#E67E22', vendedor: '#D35400', financeiro: '#16A085', marketing: '#8E44AD', caixa: '#2C3E50', gerenteFinanceiro: '#1F6FB2', gerenteMarketing: '#B0306A' };
@@ -58,7 +59,9 @@ export default function Equipe({ empresa, equipe, contratar, demitir, abrir, aba
                 <p className="flex justify-between text-xl font-bold">{quem}<span className="text-[#FFA500]">★ {n.estrelas.toFixed(1).replace('.', ',')}</span></p>
                 <div className="my-3 flex gap-3">
                   <div className="flex w-28 flex-col items-center justify-center rounded-lg border border-gray-200 p-2 text-center text-sm">
-                    <span className="mb-2 flex h-16 w-16 items-center justify-center rounded text-2xl text-white" style={{ background: CORES[e.funcao as Funcao] }}>{quem.slice(0, 2).toUpperCase()}</span>
+                    {e.nome
+                      ? <span className="mb-2"><FotoFuncionario nome={e.nome} /></span>
+                      : <span className="mb-2 flex h-16 w-16 items-center justify-center rounded text-2xl text-white" style={{ background: CORES[e.funcao as Funcao] }}>{quem.slice(0, 2).toUpperCase()}</span>}
                     {FUNCOES[e.funcao as Funcao].nome}
                   </div>
                   <div className="flex-1 text-sm">{ATRIBUTOS.map((a, i) => <Linha key={a} rotulo={a} valor={n.atributos[i]} />)}</div>

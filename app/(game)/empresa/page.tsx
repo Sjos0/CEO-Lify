@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { db, collection, doc, query, where, onSnapshot } from '@/lib/localdb';
 import { CATALOGO, CATEGORIAS, MARGEM_SUGERIDA, type Loja, type Produto } from '@/lib/produtos';
+import FotoFuncionario from '@/components/loja/FotoFuncionario';
 import { AREAS, ATRIBUTOS, CAMPANHAS, CANDIDATOS, ESSENCIAIS, FUNCOES, NIVEIS } from '@/lib/dominio/constantes';
 import { ajustes, margemDe, maxEquipe, expostos, ativos, atrasadas, capArea, capEstoque, livreNoEstoque, limitarQtd, maxNaArea, custoAmpliar, custoRenomear, naArea, naLoja, nivelDe, salarioDe, noEstoque, normalizar, patrimonioDe, precoVenda } from '@/lib/dominio/regras';
 import { ampliar, fecharLoja, renomear, fecharResumo } from '@/lib/operacao/acoes-loja';
@@ -476,6 +477,7 @@ export default function EmpresaPage() {
     titulo = FUNCOES[f].nome;
     corpo = NIVEIS.map((n, i) => (
       <Cartao key={n.nome} onClick={() => setPedido({ operacao: `Contratar ${CANDIDATOS[f][i]}`, valor: salarioDe({}, { funcao: f, nivel: i }), volta: 2, fazer: () => contratar(user.uid, empresa.id, f, i) })}>
+        <FotoFuncionario nome={CANDIDATOS[f][i]} />
         <p className="text-xl font-bold">{CANDIDATOS[f][i]} <span className="text-[#FFB400]">★ {n.estrelas}</span></p>
         <p className="text-gray-500">{n.nome}</p>
         {ATRIBUTOS.map((a, j) => <Linha key={a} rotulo={a} valor={n.atributos[j]} />)}
